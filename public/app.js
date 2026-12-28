@@ -1749,7 +1749,7 @@
     L.push('=== VI MOD Diagnostic Report ===');
     L.push('Generated: ' + new Date().toLocaleString());
     L.push('App version: ' + (b.appVersion || 'unknown') + ' · UI language: ' + ((window.XI18N && window.XI18N.lang) || 'zh-CN'));
-    L.push('Author: XI MOD contributors · Feedback: GitHub Issues');
+    L.push('Author: XxxX, NO CAP · Feedback: 3284954548@qq.com · GitHub Issues');
     L.push('');
     L.push('[Environment]');
     L.push('Game folder: ' + ((b.config && b.config.gameDir) || '(unset)'));
@@ -1788,7 +1788,7 @@
       const url = r.downloadUrl || ('/api/feedback/download?name=' + encodeURIComponent(r.name || ''));
       const a = document.createElement('a'); a.href = url; a.download = r.name || 'feedback.zip'; document.body.appendChild(a); a.click(); a.remove();
       const box = $('#feedbackResult');
-      if (box) box.innerHTML = `<div class="fb-ok">${ic('check')}<div><b>反馈日志包已生成并开始下载：${esc(r.name || '')}</b><span>${fmtSize(r.size || 0)} · 已自动脱敏（不包含 GitHub Token）· 可将 ZIP 作为附件提交到 GitHub Issues</span></div></div>`;
+      if (box) box.innerHTML = `<div class="fb-ok">${ic('check')}<div><b>反馈日志包已生成并开始下载：${esc(r.name || '')}</b><span>${fmtSize(r.size || 0)} · 已自动脱敏（不包含 GitHub Token）· 可发送到 3284954548@qq.com 或作为附件提交到 GitHub Issues</span></div></div>`;
       toast('反馈日志包已生成并开始下载', 'ok', 3600);
     } catch (e) { busy(false); toast('打包反馈日志失败：' + (e.message || e), 'err', 6500); }
   }

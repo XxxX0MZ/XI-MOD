@@ -446,7 +446,7 @@ function gameCardHTML(g) {
       <div class="face front">
         ${coverImgTag(g, 'card-cover', true)}
         <div class="game-badges"><div class="gb-left"><span class="g-badge ${installed ? 'ok' : ''}">${installed ? '已安装' : '未安装'}</span>${calib ? `<span class="g-badge ${g.calibrationStatus === 'ready' ? 'ok' : 'warn'}">${g.calibrationStatus === 'ready' ? '已精校' : '待确认'}</span>` : ''}</div><button class="game-fav ${isFav ? 'on' : ''}" data-action="game-fav" data-id="${escAttr(g.id)}" title="${isFav ? '取消收藏' : '收藏游戏'}" aria-label="收藏 ${escAttr(g.name)}">${isFav ? '♥' : '♡'}</button></div>
-        <div class="meta"><div class="g-title">${esc(g.short || g.name)}</div><div class="g-sub"><span>${g.catalogCount ? `${g.catalogCount} 条库内 Mod` : ((g.modSupport && g.modSupport.level === 'none') ? '网游 · 无 Mod 目录' : '暂无 Mod 目录')}</span><span class="g-dot"></span><span>${esc(g.typeLabel || (g.genres || [])[0] || '游戏')}</span>${isFav ? '<span class="g-dot"></span><span>已收藏</span>' : ''}</div>
+        <div class="meta"><div class="g-title">${esc(g.short || g.name)}</div><div class="g-sub"><span>${g.catalogCount ? `${g.catalogCount} 条库内 Mod` : ((g.modSupport && g.modSupport.level === 'none') ? '网游 · 无 Mod 目录' : '暂无 Mod 目录')}</span><span class="g-dot"></span><span>${esc(g.typeLabel || (g.genres || [])[0] || '游戏')}</span>${g.playtime && g.playtime.totalMinutes ? `<span class="g-dot"></span><span>游玩 ${esc(fmtPlaytimeMinutes(g.playtime.totalMinutes))}</span>` : ''}${isFav ? '<span class="g-dot"></span><span>已收藏</span>' : ''}</div>
           <div class="gc-progress" data-gp-row="${escAttr(g.id)}"><div class="gc-progress-bar"><i style="--p:${pct == null ? 0 : pct}"></i><b>${pct == null ? '读取就绪度…' : '就绪度 ' + pct + '%'}</b></div></div>
           <div data-gp-rarest="${escAttr(g.id)}">${rarestBadgeHTML(p)}</div>
         </div>
@@ -916,6 +916,7 @@ function renderTopicHTML() {
         <div class="topic-rail-actions">
           <button class="btn soft" data-action="go-tab" data-tab="mods">${ic('cube', 15)} 管理 Mod</button>
           <button class="btn" data-action="calibrate" data-id="${escAttr(g.id)}">${ic('shield', 15)} ${calStatus === 'none' ? '按需精校' : '重新精校'}</button>
+          <button class="btn ghost small" data-action="xi-game-uninstall" data-id="${escAttr(g.id)}" data-name="${escAttr(g.short || g.name)}" title="卸载本机游戏（优先调用 Steam 或系统官方卸载程序）">${ic('trash', 14)} 卸载游戏</button>
           <button class="btn ghost small" data-action="xi-game-remove" data-id="${escAttr(g.id)}" data-name="${escAttr(g.short || g.name)}" data-builtin="${g.builtin ? '1' : '0'}" title="从游戏库中移除该游戏（不删除本机游戏文件与存档）">${ic('trash', 14)} 从库中移除</button>
         </div>
         <div class="topic-rail-card">
@@ -927,6 +928,7 @@ function renderTopicHTML() {
           <div class="ellipsis" title="${escAttr(g.gameDir || '')}">${esc(g.gameDir || '尚未定位游戏目录')}</div>
           <div class="faint" style="margin-top:5px">${counts.total || 0} 个 Mod 入口 · ${g.launchable ? '可启动' : '未找到启动文件'}</div>
         </div>
+        ${playtimeCardHTML(g)}
       </aside>
       <section class="topic-main">
         <button class="topic-back" data-action="back-library">${ic('back', 16)} 返回游戏库</button>
@@ -1524,6 +1526,27 @@ function launchModeForGame(g) {
   return hasL ? 'launcher' : (hasB ? 'game' : 'launcher');
 }
 function launchExeBase(p) { return String(p || '').split(/[\\/]/).filter(Boolean).pop() || String(p || ''); }
+function fmtPlaytimeMinutes(m) {
+  m = Number(m) || 0;
+  if (m < 1) return '暂无记录';
+  if (m < 60) return Math.round(m) + ' 分钟';
+  const h = m / 60;
+  return (h >= 100 ? h.toFixed(0) : h.toFixed(1).replace(/\.0$/, '')) + ' 小时';
+}
+function playtimeCardHTML(g) {
+  const pt = (g && g.playtime) || {};
+  const total = Number(pt.totalMinutes) || 0;
+  const bits = [];
+  if (pt.steamMinutes) bits.push((pt.steamSource || 'Steam') + ' ' + fmtPlaytimeMinutes(pt.steamMinutes));
+  if (pt.saveMinutes) bits.push('存档 ' + fmtPlaytimeMinutes(pt.saveMinutes));
+  if (pt.trackedMs >= 60000) bits.push('本机计时 ' + fmtPlaytimeMinutes(pt.trackedMs / 60000));
+  const detail = pt.active ? '正在计时 · 关闭游戏后自动结算' : (bits.length ? bits.join(' · ') : '启动任意游戏（不限 Steam）会自动计时，也可读取 Steam 与存档时长');
+  return `<div class="topic-rail-card xi-playtime-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>${ic('play', 14)} 游玩时长</b><button class="btn ghost small" data-action="xi-playtime-sync" data-id="${escAttr(g.id || '')}" title="重新读取 Steam 本地记录、存档记录和本机计时">${ic('refresh', 12)} 同步时长</button></div>
+    <div style="font-size:19px;font-weight:700;margin:7px 0 3px">${esc(fmtPlaytimeMinutes(total))}</div>
+    <div class="faint" style="line-height:1.55">${esc(detail)}</div>
+  </div>`;
+}
 function renderLaunchControlHTML(g) {
   const id = (g && g.id) || '';
   if (!launchChoiceAvailable(g)) return `<button class="btn primary lg" data-action="launch" data-id="${escAttr(id)}">${ic('play', 17)} 启动游戏</button>`;
@@ -3761,7 +3784,7 @@ function renderSettingsHTML() {
       <div class="settings-pane" id="settingsPane">${renderSettingsPane(pane)}</div>
     </div>
     <footer class="settings-footer">
-      <div class="sf-left"><span class="sf-author"><b>XI MOD</b> 开源项目</span><span class="sf-dot">·</span><span>反馈请提交到 GitHub Issues</span></div>
+      <div class="sf-left"><span class="sf-author"><b>XI MOD</b> 开源项目</span><span class="sf-dot">·</span><span>作者 XxxX, NO CAP</span><span class="sf-dot">·</span><span>反馈邮箱 <a href="mailto:3284954548@qq.com">3284954548@qq.com</a></span></div>
       <div class="sf-right"><span>XI MOD v${esc(boot.version || '2.3.12')}</span><span class="sf-dot">·</span><span>本机数据 · MIT 开源项目</span></div>
     </footer>
   </div>`;
@@ -3855,6 +3878,9 @@ function renderSettingsPane(pane) {
   return `<section class="set-section"><h3>XI MOD ${esc(boot.version || '2.3.12')}</h3><p class="set-desc">全游戏 Mod 管理器。</p>
     <div class="set-card">
       <div class="set-row"><div class="set-label"><b>版本</b><small>${esc(boot.version || '2.3.12')}</small></div><div class="set-ctrl"><span class="pill accent">v${esc(boot.version || '2.3.12')}</span><span class="pill">Node 内置服务</span></div></div>
+      <div class="set-row"><div class="set-label"><b>作者</b><small>项目署名</small></div><div class="set-ctrl"><span class="pill accent">XxxX, NO CAP</span></div></div>
+      <div class="set-row"><div class="set-label"><b>反馈邮箱</b><small>问题反馈、反馈日志包请发送到</small></div><div class="set-ctrl"><a class="btn small" href="mailto:3284954548@qq.com">3284954548@qq.com</a></div></div>
+      <div class="set-row"><div class="set-label"><b>GitHub Issues</b><small>项目仓库提交 Issue</small></div><div class="set-ctrl"><button class="btn small ghost" data-action="open-url" data-url="https://github.com/zhangjintao3030-ai/XI-MOD/issues">${ic('external', 14)} 打开反馈</button></div></div>
       <div class="set-row"><div class="set-label"><b>主要功能</b><small>游戏库 · Mod 推荐 · 查毒检测 · 风灵月影修改器 · 多语言界面</small></div><div class="set-ctrl"><button class="btn small" data-action="open-discover">${ic('discover', 14)} 去看 Mod 推荐</button></div></div>
       <div class="set-row"><div class="set-label"><b>经典版入口</b><small>旧版 1.3.3 界面</small></div><div class="set-ctrl"><button class="btn small" data-action="open-classic">${ic('external', 14)} 打开经典版界面</button></div></div>
       <div class="set-row"><div class="set-label"><b>数据位置</b><small>所有数据仅保存在本机</small></div><div class="set-ctrl"><span class="faint" style="font-size:12px">data/v2/ · data/downloads/</span></div></div>
@@ -4146,6 +4172,35 @@ function confirmRemoveGame(id, name, builtin) {
   openModal(`<div class="modal-head"><div><div class="eyebrow">XI MOD · LIBRARY</div><h3 class="modal-title">从游戏库移除「${esc(name || id)}」？</h3><p class="modal-sub">只从游戏库移除，不删除本机文件与存档。</p></div><button class="modal-close" data-action="close-modal">${ic('x', 16)}</button></div>
     <div class="modal-body"><div class="rp-note">可在「添加游戏 → 已从库移除」中恢复。</div></div>
     <div class="modal-foot"><span class="grow"></span><button class="btn ghost" data-action="close-modal">取消</button><button class="btn primary" data-action="xi-game-remove-confirm" data-id="${escAttr(id)}" data-name="${escAttr(name || id)}">${ic('trash', 14)} 确认从库中移除</button></div>`, { wide: true });
+}
+function uninstallPlanBodyHTML(plan, id, name) {
+  const running = plan.runningProcess ? `<div class="calib-banner" style="margin-bottom:12px"><span class="cb-icon">${ic('warn', 18)}</span><div class="grow"><b>游戏正在运行（${esc(plan.runningProcess)}）</b><small>请先退出游戏，再重新打开卸载窗口。</small></div></div>` : '';
+  const dirLine = plan.gameDir ? `<div class="rp-note" style="word-break:break-all">安装目录：${esc(plan.gameDir)}</div>` : '';
+  const destructive = plan.method === 'directory' ? `<div class="calib-banner" style="margin-bottom:12px"><span class="cb-icon">${ic('warn', 18)}</span><div class="grow"><b>将直接删除整个游戏目录，无法恢复</b><small>XI MOD 的存档备份不会被删除；卸载器不会进回收站。</small></div></div>` : '';
+  const extra = plan.method === 'steam' ? `<div class="rp-note">Steam AppID：${esc(String(plan.appid || ''))}</div>` : (plan.method === 'registry' && plan.registryName ? `<div class="rp-note">卸载项：${esc(plan.registryName)}${plan.version ? ' · ' + esc(plan.version) : ''}</div>` : '');
+  return `${running}${destructive}<div class="rp-note" style="font-size:12.5px;line-height:1.75;color:var(--ink)">${esc(plan.description || '')}</div>${dirLine}${extra}`;
+}
+function uninstallPlanFootHTML(plan, id, name) {
+  if (plan.runningProcess) return `<span class="grow"></span><button class="btn ghost" data-action="close-modal">关闭</button>`;
+  if (!plan.canUninstall) return `<span class="grow"></span><button class="btn ghost" data-action="close-modal">取消</button><button class="btn ghost" data-action="xi-game-remove" data-id="${escAttr(id)}" data-name="${escAttr(name)}">${ic('trash', 14)} 仅从库中移除</button>`;
+  const label = plan.method === 'steam' ? '打开 Steam 卸载' : (plan.method === 'registry' ? '运行官方卸载程序' : '删除游戏目录');
+  const cls = plan.method === 'directory' ? 'btn danger' : 'btn primary';
+  return `<span class="grow"></span><button class="btn ghost" data-action="close-modal">取消</button><button class="${cls}" data-action="xi-game-uninstall-confirm" data-id="${escAttr(id)}" data-name="${escAttr(name)}" data-method="${escAttr(plan.method)}">${ic('trash', 14)} ${label}</button>`;
+}
+async function confirmUninstallGame(id, name) {
+  if (!id) return;
+  openModal(`<div class="modal-head"><div><div class="eyebrow">XI MOD · UNINSTALL</div><h3 class="modal-title">卸载「${esc(name || id)}」？</h3><p class="modal-sub">卸载会删除本机游戏文件，存档备份不会被 XI MOD 删除。</p></div><button class="modal-close" data-action="close-modal">${ic('x', 16)}</button></div>
+    <div class="modal-body" id="xiUninstallBody"><div class="scan-loading"><span class="spinner"></span><b>正在检查卸载方式</b><small>查找 Steam 清单与系统登记的官方卸载程序。</small></div></div>
+    <div class="modal-foot" id="xiUninstallFoot"><span class="grow"></span><button class="btn ghost" data-action="close-modal">取消</button></div>`, { wide: true });
+  try {
+    const plan = await api('/api/v2/games/' + encodeURIComponent(id) + '/uninstall-info');
+    const b = $('#xiUninstallBody'), f = $('#xiUninstallFoot');
+    if (!b || !f) return;
+    b.innerHTML = uninstallPlanBodyHTML(plan, id, name);
+    f.innerHTML = uninstallPlanFootHTML(plan, id, name);
+  } catch (e) {
+    const b = $('#xiUninstallBody'); if (b) b.innerHTML = `<div class="calib-banner"><span class="cb-icon">${ic('warn', 18)}</span><div class="grow"><b>读取卸载信息失败</b><small>${esc(e.message || String(e))}</small></div></div>`;
+  }
 }
 async function doRestoreGame(id) {
   if (!id) return;
@@ -4824,6 +4879,44 @@ document.addEventListener('click', async ev => {
     case 'xi-life-open': openModsLifecycleModal(el.dataset.id || state.gameId || ''); break;
     case 'xi-life-rollback': rollbackModSnapshot(el.dataset.id); break;
     case 'xi-upd-diff': openUpdateDiffModal(el); break;
+    case 'xi-game-uninstall': confirmUninstallGame(el.dataset.id || state.gameId || '', el.dataset.name || ''); break;
+    case 'xi-game-uninstall-confirm': {
+      const id = el.dataset.id || '', method = el.dataset.method || '';
+      if (!id) break;
+      const old = el.innerHTML; el.disabled = true; el.innerHTML = '<span class="spinner" style="width:12px;height:12px"></span> 正在处理…';
+      try {
+        const r = await api('/api/v2/games/' + encodeURIComponent(id) + '/uninstall', { method: 'POST', body: { method } });
+        closeModal(true);
+        toast(r.message || '已开始卸载', 'ok');
+        if (method === 'directory') {
+          await reloadBoot(true);
+          if (state.nav === 'topic' && state.gameId === id) {
+            try { const d = await api('/api/v2/games/' + encodeURIComponent(id)); if (state.topic) state.topic.game = d.game; renderCurrentTopicPanel(); } catch {}
+          } else if (state.nav === 'library') await render();
+        }
+      } catch (e) { el.disabled = false; el.innerHTML = old; toast('卸载失败：' + e.message, 'err'); }
+      break;
+    }
+    case 'xi-playtime-sync': {
+      const id = el.dataset.id || state.gameId || '';
+      if (!id) break;
+      const old = el.innerHTML; el.disabled = true; el.innerHTML = '<span class="spinner" style="width:12px;height:12px"></span> 同步中…';
+      try {
+        const r = await api('/api/v2/playtime/sync', { method: 'POST', body: { gameId: id } });
+        if (r.game) {
+          const idx = boot.games.findIndex(x => x.id === id); if (idx >= 0) boot.games[idx] = Object.assign({}, boot.games[idx], r.game);
+          if (state.topic && state.topic.game && state.topic.game.id === id) state.topic.game = Object.assign({}, state.topic.game, r.game);
+        }
+        renderCurrentTopicPanel();
+        const pt = r.playtime || (r.game && r.game.playtime) || {};
+        const bits = [];
+        if (pt.steamMinutes) bits.push((pt.steamSource || 'Steam') + ' ' + fmtPlaytimeMinutes(pt.steamMinutes));
+        if (pt.saveMinutes) bits.push('存档 ' + fmtPlaytimeMinutes(pt.saveMinutes));
+        if (pt.trackedMs >= 60000) bits.push('本机计时 ' + fmtPlaytimeMinutes(pt.trackedMs / 60000));
+        toast('时长已同步：' + (bits.length ? bits.join(' · ') : '暂未发现时长记录'), (r.steamApi && r.steamApi.error) ? 'warn' : 'ok');
+      } catch (e) { el.disabled = false; el.innerHTML = old; toast('同步时长失败：' + e.message, 'err'); }
+      break;
+    }
     case 'xi-game-remove': confirmRemoveGame(el.dataset.id || '', el.dataset.name || '', el.dataset.builtin || '0'); break;
     case 'xi-game-remove-confirm': { const id = el.dataset.id || '', name = el.dataset.name || id; el.disabled = true; try { const r = await api('/api/v2/games/remove', { method: 'POST', body: { gameId: id } }); closeModal(true); await reloadBoot(true); toast(r.message || `已从游戏库移除「${name}」${r.type === 'builtin-hidden' ? '（内置预设仅隐藏，可恢复）' : '，未删除本机文件'}`, 'ok'); if (String(location.hash || '').includes('/game/')) navigate('#/library'); else if (state.nav === 'library') await render(); } catch (e) { el.disabled = false; toast('移除失败：' + e.message, 'err'); } break; }
     case 'xi-game-restore': { const b = el; b.disabled = true; await doRestoreGame(el.dataset.id || ''); b.disabled = false; break; }
