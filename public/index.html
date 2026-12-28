@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="night">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XI MOD · 经典界面</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.5 8.5 4.6L12 12.7 3.5 8.1 12 3.5Z"/><path d="m4 12.5 8 4.4 8-4.4"/><path d="m4 16.5 8 4.4 8-4.4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19.5 6v6c0 4.5-3.2 7.6-7.5 9.2C7.7 19.6 4.5 16.5 4.5 12V6L12 3.2Z"/><path d="m8.7 12.2 2.2 2.2 4.5-4.6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 1.9"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.2 13.9 9l5.9 1.9-5.9 1.9L12 18.7l-1.9-5.9L4.2 10.9 10.1 9 12 3.2Z"/><path d="m18.5 16 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.2 13.6a7.6 7.6 0 0 0 0-3.2l2-1.5-2-3.4-2.4 1a7.8 7.8 0 0 0-2.8-1.6L13.6 2.4h-3.2L10 4.9a7.8 7.8 0 0 0-2.8 1.6l-2.4-1-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3.2l-2 1.5 2 3.4 2.4-1a7.8 7.8 0 0 0 2.8 1.6l.4 2.5h3.2l.4-2.5a7.8 7.8 0 0 0 2.8-1.6l2.4 1 2-3.4-2-1.5Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.2 4.2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.2 10.8 4.8 4.8 4.8-4.8"/><path d="M4.5 19.5h15"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.2A2.2 2.2 0 0 1 5.7 5h4l2 2.3h6.6a2.2 2.2 0 0 1 2.2 2.2v8.3a2.2 2.2 0 0 1-2.2 2.2H5.7a2.2 2.2 0 0 1-2.2-2.2V7.2Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15"/><path d="M9 7V4.5h6V7"/><path d="m6.5 7 .9 12.2h9.2L17.5 7"/><path d="M10 11v4.5M14 11v4.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11.5A8 8 0 1 0 18.2 17"/><path d="M20 4.5v6h-6"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M13.5 5H19v5.5"/><path d="M19 5 10.5 13.5"/><path d="M11 6.5H6.2A1.7 1.7 0 0 0 4.5 8.2v9.6a1.7 1.7 0 0 0 1.7 1.7h9.6a1.7 1.7 0 0 0 1.7-1.7V13"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.7v.4"/></symbol>
+  <symbol id="i-gamepad" viewBox="0 0 24 24"><path d="M7.2 8.2h9.6a5 5 0 0 1 4.7 3.4l.7 3a2.6 2.6 0 0 1-4.6 2.2l-1.3-2.3H7.7l-1.3 2.3a2.6 2.6 0 0 1-4.6-2.2l.7-3a5 5 0 0 1 4.7-3.4Z"/><path d="M8 10.8v2.8M6.6 12.2h2.8"/><path d="M15.5 11.6h.1M17.5 13.2h.1"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M8.5 20h7M12 16v4"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 2-.9 2-2 0-.6-.2-1-.6-1.5-.3-.4-.5-.8-.5-1.4 0-1.1.9-2 2-2h2.1a3.5 3.5 0 0 0 3.5-3.5c0-3.4-3.8-6.6-8.5-6.6Z"/><circle cx="7.8" cy="11.2" r=".8" fill="currentColor" stroke="none"/><circle cx="10.8" cy="7.8" r=".8" fill="currentColor" stroke="none"/><circle cx="15.2" cy="8.2" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5"/><path d="m7.2 9.8 4.8-4.8 4.8 4.8"/><path d="M4.5 19.5h15"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.3 4.3L19 6.8"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.8 21 20H3L12 3.8Z"/><path d="M12 9.5v4.8"/><path d="M12 17.2v.4"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0V4Z"/><path d="M7.5 6H4.2v1.8a3.3 3.3 0 0 0 3.5 3.3M16.5 6h3.3v1.8a3.3 3.3 0 0 1-3.5 3.3"/><path d="M12 13v3.5M8.5 20h7M10 16.5h4"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M20.5 3.8 3.5 10.6l6.7 2.7 2.7 6.7 7.6-16.2Z"/><path d="m10.2 13.3 4.2-4.2"/></symbol>
+  <symbol id="i-paint" viewBox="0 0 24 24"><path d="M4.5 17.5c2 .2 3.2-.6 4-2.2l7.8-7.8-2.8-2.8-7.8 7.8c-1.6.8-2.4 2-2.2 4Z"/><path d="m13.5 4.7 2.8-1 4 4-1 2.8"/><path d="M5.5 19.5h13"/><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.2c-4.8-3.2-8.4-6.2-8.4-10.2A4.6 4.6 0 0 1 12 7.1a4.6 4.6 0 0 1 8.4 2.9c0 4-3.6 7-8.4 10.2Z"/></symbol>
+  <symbol id="i-comment" viewBox="0 0 24 24"><path d="M4.5 5.5h15v10.2h-8.2L7 19.2v-3.5H4.5V5.5Z"/><path d="M8 9.2h8M8 12h5.5"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 4.2h11v16l-5.5-3.6-5.5 3.6v-16Z"/></symbol>
+</svg>
+
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><img src="/icon-192.png" alt="VI MOD"></div>
+      <div class="brand-text">
+        <div class="brand-name">VI MOD</div>
+        <div class="brand-sub">GTA6 模组管理器</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="mainNav">
+      <button class="nav-item active" data-nav="home"><svg class="ic"><use href="#i-home"/></svg><span>Mod 主页</span></button>
+      <button class="nav-item" data-nav="my"><svg class="ic"><use href="#i-grid"/></svg><span>我的 Mod</span><em id="navCount"></em></button>
+      <button class="nav-item" data-nav="launchers"><svg class="ic"><use href="#i-trophy"/></svg><span>启动器</span></button>
+      <button class="nav-item" data-nav="prereqs"><svg class="ic"><use href="#i-shield"/></svg><span>前置环境</span><em id="navPre"></em></button>
+      <button class="nav-item" data-nav="history"><svg class="ic"><use href="#i-clock"/></svg><span>安装记录</span></button>
+      <button class="nav-item" data-nav="ai"><svg class="ic"><use href="#i-spark"/></svg><span>AI 助手</span></button>
+      <button class="nav-item" data-nav="settings"><svg class="ic"><use href="#i-settings"/></svg><span>设置</span></button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="zoom-box">
+        <div class="zoom-head"><span>界面大小</span><b id="zoomLabel">100%</b></div>
+        <input id="zoomSlider" type="range" min="75" max="150" step="1" value="100" aria-label="界面大小">
+        <div class="zoom-hint">Ctrl + 滚轮 / Ctrl+0 恢复</div>
+      </div>
+      <div class="side-sign"><b>XI MOD</b> 开源项目 · <a href="https://github.com" target="_blank" rel="noopener">GitHub Issues</a></div>
+      <div class="side-status" id="sideStatus">
+        <span class="dot"></span><span class="side-status-text">正在检测环境…</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="pageTitle">Mod 主页</h1>
+        <p id="pageSub">搜索、预览并一键安装 GTA6 Mod</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="paletteBtn" title="搜索 Mod、跳转页面、执行操作… (Ctrl+K)"><svg class="ic"><use href="#i-search"/></svg></button>
+        <button class="icon-btn" id="themeQuickBtn" title="切换主题"><svg class="ic"><use href="#i-palette"/></svg></button>
+        <button class="btn btn-ghost" id="importBtn"><svg class="ic"><use href="#i-upload"/></svg><span>导入本地 Mod</span></button>
+        <button class="btn btn-primary" id="searchTopBtn"><svg class="ic"><use href="#i-search"/></svg><span>找 Mod</span></button>
+      </div>
+    </header>
+
+    <section class="view active" id="view-home">
+      <div class="home-wrap">
+        <div class="home-left">
+          <div class="hero-search card">
+            <div class="hero-search-row">
+              <div class="search-input-wrap">
+                <svg class="ic"><use href="#i-search"/></svg>
+                <input id="discoverInput" type="text" autocomplete="off" placeholder="搜索 Mod，或直接粘贴原帖 / GitHub 链接…">
+                <button class="search-clear" id="discoverClear" title="清空"><svg class="ic"><use href="#i-x"/></svg></button>
+              </div>
+              <button class="btn btn-primary" id="discoverBtn"><svg class="ic"><use href="#i-search"/></svg><span>搜索</span></button>
+            </div>
+            <div class="discover-controls">
+              <div class="segmented" id="sourceSeg">
+                <button data-source="all" class="active">全部来源</button>
+                <button data-source="libertycity">LibertyCity</button>
+                <button data-source="github">GitHub</button>
+                <button data-source="nexus">N网</button>
+                <button data-source="web">网页聚合</button>
+              </div>
+              <button class="chip fav-filter-btn" id="favFilterBtn" title="只看我收藏的 Mod"><svg class="ic"><use href="#i-heart"/></svg><span>我的收藏</span><b id="favCount">0</b></button>
+              <select id="sortSelect" class="select" title="排序">
+                <option value="hot">最热门</option>
+                <option value="new">最近更新</option>
+                <option value="name">按名称</option>
+              </select>
+            </div>
+            <div class="chips" id="categoryChips">
+              <button class="chip active" data-cat="all">全部</button>
+              <button class="chip" data-cat="graphics">画质</button>
+              <button class="chip" data-cat="vehicles">载具</button>
+              <button class="chip" data-cat="gameplay">玩法</button>
+              <button class="chip" data-cat="phone">手机 / 外观</button>
+              <button class="chip" data-cat="tools">工具</button>
+              <button class="chip" data-cat="trainers">修改器</button>
+            </div>
+            <div class="hero-tip"><svg class="ic"><use href="#i-info"/></svg><span>主页已接入 GTA6 全量 Mod 目录（自动抓取更新）；点开卡片选择「在内置浏览器中打开并下载」，下载就在 VI MOD 内置浏览器里完成，不需要跳到外部浏览器。下载完把文件拖进窗口，自动识别安装位置并一键安装。</span></div>
+          </div>
+
+          <div class="discover-meta" id="discoverMeta"></div>
+          <div class="home-grid" id="homeGrid"></div>
+          <div id="homeMore" class="home-more hidden"></div>
+          <div id="homeEmpty" class="empty-state hidden"></div>
+        </div>
+
+        <aside class="preview-panel" id="previewPanel">
+          <div class="preview-head">
+            <span class="preview-label">Mod 预览</span>
+            <button class="icon-btn sm preview-close" id="previewCloseBtn" title="关闭预览"><svg class="ic"><use href="#i-x"/></svg></button>
+          </div>
+          <div id="previewBody"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-my">
+      <div class="my-toolbar">
+        <div class="stat-row" id="myStats"></div>
+        <div class="my-actions">
+          <button class="btn btn-ghost" id="importFolderBtn"><svg class="ic"><use href="#i-folder"/></svg><span>导入文件夹</span></button>
+          <button class="btn btn-ghost" id="refreshLibBtn"><svg class="ic"><use href="#i-refresh"/></svg><span>刷新</span></button>
+          <button class="btn btn-primary" id="importBtn2"><svg class="ic"><use href="#i-plus"/></svg><span>导入本地 Mod</span></button>
+        </div>
+      </div>
+      <div class="lib-filters">
+        <div class="chips" id="libFilterChips">
+          <button class="chip active" data-filter="all">全部</button>
+          <button class="chip" data-filter="enabled">已启用</button>
+          <button class="chip" data-filter="disabled">已停用</button>
+          <button class="chip" data-filter="phone_kit_app">手机 App</button>
+          <button class="chip" data-filter="plugin">插件 / 脚本</button>
+          <button class="chip" data-filter="attention">需关注</button>
+        </div>
+        <div class="search-mini"><svg class="ic"><use href="#i-search"/></svg><input id="libSearch" placeholder="筛选已安装 Mod…"></div>
+      </div>
+      <div id="myConflict"></div>
+      <div id="dependencyGraph"></div>
+      <div class="lib-grid" id="libGrid"></div>
+      <div id="libEmpty" class="empty-state hidden"></div>
+    </section>
+
+    <section class="view" id="view-launchers">
+      <div class="section-head">
+        <div><h2>启动器社区排行</h2><p class="muted">当今社区公开榜单与各启动器介绍、链接；本机检测只显示“当前使用/匹配”状态，不计入社区排名。</p></div>
+        <button class="btn btn-ghost" id="refreshLaunchersBtn"><svg class="ic"><use href="#i-refresh"/></svg><span>联网刷新榜单</span></button>
+      </div>
+      <div id="launcherBody"></div>
+    </section>
+
+    <section class="view" id="view-prereqs">
+      <div class="section-head">
+        <div><h2>前置环境</h2><p class="muted">VODKA、VISE、ViceHook、phone-kit、vicerpf 与游戏目录的实时体检。</p></div>
+        <button class="btn btn-ghost" id="refreshPrereqsBtn"><svg class="ic"><use href="#i-refresh"/></svg><span>重新检测</span></button>
+      </div>
+      <div id="prereqBody"></div>
+    </section>
+
+    <section class="view" id="view-history">
+      <div class="section-head">
+        <div><h2>安装记录</h2><p class="muted">每次安装、启停、卸载与备份的操作时间线。</p></div>
+        <button class="btn btn-ghost" id="refreshHistoryBtn"><svg class="ic"><use href="#i-refresh"/></svg><span>刷新</span></button>
+      </div>
+      <div id="historyBody"></div>
+    </section>
+
+    <section class="view" id="view-ai">
+      <div class="ai-layout card">
+        <div class="ai-head">
+          <div class="ai-avatar"><svg class="ic"><use href="#i-spark"/></svg></div>
+          <div><div class="ai-title">VI MOD 智能助手</div><div class="ai-sub">联网读社区排行，结合本机 Mod、前置检测和硬件回答；不擅自改文件</div></div>
+        </div>
+        <div class="ai-messages" id="aiMessages"></div>
+        <div class="ai-suggest" id="aiSuggest">
+          <button class="chip" data-ai="我 4060 适合用什么？">我 4060 适合用什么？</button>
+          <button class="chip" data-ai="现在缺什么前置？">现在缺什么前置？</button>
+          <button class="chip" data-ai="帮我总结一下已安装的 Mod">总结已安装 Mod</button>
+          <button class="chip" data-ai="哪些 Mod 会写同一个文件？">检查路径冲突</button>
+          <button class="chip" data-ai="PhoneUnlock 怎么用？">PhoneUnlock 怎么用？</button>
+          <button class="chip" data-ai="启动器社区排行和推荐哪个版本？">启动器排行与推荐</button>
+        </div>
+        <form class="ai-input-row" id="aiForm">
+          <input id="aiInput" type="text" autocomplete="off" placeholder="问点什么，例如：罪城通安装在哪？/ 这个 Mod 怎么用？">
+          <button class="btn btn-primary" type="submit"><svg class="ic"><use href="#i-send"/></svg><span>发送</span></button>
+        </form>
+      </div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="settings-grid">
+        <div class="card settings-card lang-card">
+          <div class="card-head"><h3>语言与翻译</h3></div>
+          <div class="lang-row">
+            <div class="lang-copy"><b>显示语言</b><span>默认跟随系统语言；界面文字与 Mod 介绍会自动切换为所选语言。</span></div>
+            <div class="lang-pills" id="langPills" data-no-i18n>
+              <button class="lang-pill" data-lang-pick="auto"><span>跟随系统</span><em id="langSysLabel">简体中文</em></button>
+              <button class="lang-pill" data-lang-pick="zh-CN"><span>简体中文</span></button>
+              <button class="lang-pill" data-lang-pick="zh-TW"><span>繁體中文</span></button>
+              <button class="lang-pill" data-lang-pick="en"><span>English</span></button>
+              <button class="lang-pill" data-lang-pick="fr"><span>Français</span></button>
+              <button class="lang-pill" data-lang-pick="ja"><span>日本語</span></button>
+            </div>
+          </div>
+          <div class="lang-foot"><span>Mod 介绍会自动翻译为当前语言并缓存到本机；翻译服务暂时不可用时保留原文，不影响安装与下载。</span><span class="badge" id="langStatus">自动翻译已开启</span></div>
+        </div>
+
+        <div class="card settings-card">
+          <div class="card-head"><h3>路径与连接</h3></div>
+          <div class="field"><label>游戏目录</label><div class="input-row"><input id="setGameDir" type="text" placeholder="D:\Games\GTA6"></div></div>
+          <div class="field"><label>启动器 / VODKA 目录（loaderDir）</label><div class="input-row"><input id="setLoaderDir" type="text" placeholder="D:\VODKA"></div><p class="field-hint">支持 VODKA 0.8.1 / 0.9.x、VISE 独立环境与通用 plugins/scripts/mods 目录结构；安装器只往这个目录写入。</p></div>
+          <div class="field"><label>VODKA 显示版本（选填，未知时留空）</label><input id="setVodkaVersion" type="text" placeholder="例如 0.8.1"></div>
+          <div class="field"><label>GitHub Token（可选，提升 API 限额）</label><input id="setGithubToken" type="password" placeholder="未设置；填写后保存" autocomplete="off"><p class="field-hint" id="tokenHint"></p></div>
+          <label class="switch-row"><span><b>启用网页聚合搜索</b><small>通过 Bing RSS 检索 GTA6 Mod 网页；关闭后只搜 GitHub</small></span><input id="setWebEnabled" type="checkbox" class="switch"><i></i></label>
+          <label class="switch-row"><span><b>自动监听下载并识别安装</b><small>开启后持续监听「下载」文件夹：支持分卷压缩包（.001 等）；新 Mod 自动识别安装位置与前置，就绪时自动安装；遇到覆盖已有文件、缺前置或加密压缩包会停下并弹窗确认/输入密码</small></span><input id="setWatchDownloads" type="checkbox" class="switch"><i></i></label>
+          <div class="settings-actions"><button class="btn btn-primary" id="saveSettingsBtn"><svg class="ic"><use href="#i-check"/></svg><span>保存设置</span></button><button class="btn btn-ghost" id="recheckBtn"><svg class="ic"><use href="#i-refresh"/></svg><span>仅重新检测</span></button><button class="btn btn-ghost hidden" id="clearTokenBtn">清除 Token</button></div>
+        </div>
+
+        <div class="card settings-card">
+          <div class="card-head"><h3>主题与外观</h3></div>
+          <div class="theme-grid" id="themeGrid"></div>
+          <div class="appearance-grid">
+            <div class="field"><label>界面圆角（8 – 24px）</label><div class="range-row"><input id="setRadius" type="range" min="8" max="24" step="1" value="18"><b id="radiusLabel">18px</b></div></div>
+            <div class="field"><label>界面密度</label><div class="seg" id="densityPills"><button type="button" class="chip active" data-density="comfortable">舒适</button><button type="button" class="chip" data-density="compact">紧凑</button></div></div>
+            <div class="field"><label>字体风格</label><select id="setFont" class="select"><option value="default">系统默认</option><option value="rounded">雅黑圆润</option><option value="mono">等宽代码</option><option value="serif">宋体衬线</option></select></div>
+            <label class="switch-row"><span><b>背景光晕</b><small>主界面的主题氛围渐变；关闭后改为纯色背景</small></span><input id="setGlow" type="checkbox" class="switch" checked><i></i></label>
+          </div>
+          <div class="cw-box">
+            <div class="cw-head"><div><b>轮盘自定义配色</b><span>拖动色轮选主色 / 辅色，按钮、高亮、图标和背景光晕会跟着变；可保存到本机</span></div><button class="btn btn-ghost btn-sm" id="resetAccentBtn">恢复主题默认</button></div>
+            <div class="cw-row">
+              <div class="cw-item"><div class="cw-canvas-wrap"><canvas id="cwMain" width="188" height="188"></canvas></div><div class="cw-label"><b>主色</b><span id="cwMainHex">#FF6B4A</span></div></div>
+              <div class="cw-item"><div class="cw-canvas-wrap"><canvas id="cwAux" width="188" height="188"></canvas></div><div class="cw-label"><b>辅色</b><span id="cwAuxHex">#E9B964</span></div></div>
+              <div class="cw-side">
+                <div class="cw-bright"><label>明度 <b id="cwBrightLabel">96%</b></label><input id="cwBright" type="range" min="45" max="100" step="1" value="96"></div>
+                <div class="cw-presets" id="cwPresets"></div>
+                <div class="cw-contrast" id="cwContrast"></div>
+                <div class="cw-preview"><div class="cw-preview-btn">主按钮预览</div><div class="cw-preview-tag">PNG 胶囊 / 高亮</div></div>
+                <div class="cw-actions"><button class="btn btn-ghost btn-sm" id="saveCwPresetBtn" type="button"><svg class="ic"><use href="#i-check"/></svg><span>保存为预设</span></button><button class="btn btn-ghost btn-sm" id="cwExportBtn" type="button"><svg class="ic"><use href="#i-download"/></svg><span>导出主题</span></button><button class="btn btn-ghost btn-sm" id="cwImportBtn" type="button"><svg class="ic"><use href="#i-upload"/></svg><span>导入主题</span></button><input id="cwImportFile" type="file" accept="application/json,.json" hidden></div>
+                <p class="cw-tip">按住色轮拖动即可取色；中心偏白、外圈最鲜艳。点击色块套用内置或自定义预设；右键自定义预设可删除；主题配色可导出 JSON 分享给其他 VI MOD 用户导入。</p>
+              </div>
+            </div>
+          </div>
+          <label class="switch-row"><span><b>柔和动画</b><small>页面切换、卡片入场、弹窗与提示的过渡；关闭后立即切换</small></span><input id="setNoMotion" type="checkbox" class="switch"><i></i></label>
+          <div class="field"><label>界面大小（75% – 150%，也可用 Ctrl + 滚轮）</label><div class="range-row"><input id="setZoom" type="range" min="75" max="150" step="1" value="100"><b id="setZoomLabel">100%</b></div></div>
+          <div class="settings-actions"><button class="btn btn-ghost btn-sm" id="resetAppearanceBtn" type="button"><svg class="ic"><use href="#i-refresh"/></svg><span>恢复默认外观</span></button></div>
+          <div class="about-box">
+            <div class="about-title">关于 VI MOD <span class="badge" id="aboutVersion">v1.3.3</span></div>
+            <p>本地桌面工具。所有安装/停用/卸载都在 VODKA 目录内做备份与回滚；不会执行 Mod 包里的 exe/bat，也不会把文件丢到根目录。数据保存在应用目录 <code>data\</code>。</p>
+            <div class="about-sign">作者：<b>XI MOD contributors</b> · 反馈：GitHub Issues</div>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <div class="card-head"><h3>启动与浏览</h3></div>
+          <div class="field"><label>启动软件时默认打开</label><select id="setStartView" class="select"><option value="home">Mod 主页</option><option value="my">我的 Mod</option><option value="launchers">启动器社区排行</option><option value="settings">设置</option></select></div>
+          <div class="field"><label>Mod 主页默认排序</label><select id="setDefaultSort" class="select"><option value="hot">最热门</option><option value="new">最近更新</option><option value="name">按名称</option></select><p class="field-hint">每次启动后 Mod 主页的默认排序；仍可在主页顶部临时切换。</p></div>
+        </div>
+
+        <div class="card settings-card snap-card">
+          <div class="card-head"><h3>配置快照与诊断</h3></div>
+          <div class="snap-row">
+            <button class="btn btn-primary btn-sm" id="saveSnapshotBtn"><svg class="ic"><use href="#i-layers"/></svg><span>保存当前配置快照</span></button>
+            <button class="btn btn-ghost btn-sm" id="diagBtn"><svg class="ic"><use href="#i-shield"/></svg><span>生成诊断报告</span></button>
+            <span class="snap-hint">快照记录所有已识别 Mod（含扫描发现）的启停状态，可一键还原整套开关组合；诊断只读本机状态，不修改任何文件。</span>
+          </div>
+          <div class="snap-list" id="snapList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<!-- Modal: inspection confirmation -->
+<div class="modal-backdrop hidden" id="inspectModal">
+  <div class="modal modal-lg">
+    <div class="modal-head"><div><div class="eyebrow">安装识别</div><h2 id="inspectTitle">正在识别…</h2></div><button class="icon-btn" data-close-modal="inspectModal"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body" id="inspectBody"></div>
+    <div class="modal-foot" id="inspectFoot"></div>
+  </div>
+</div>
+
+<!-- Modal: mod details -->
+<div class="modal-backdrop hidden" id="detailModal">
+  <div class="modal modal-md">
+    <div class="modal-head"><div><div class="eyebrow">已安装 Mod</div><h2 id="detailTitle"></h2></div><button class="icon-btn" data-close-modal="detailModal"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-foot" id="detailFoot"></div>
+  </div>
+</div>
+
+<!-- Modal: built-in browser -->
+<div class="modal-backdrop hidden browser-backdrop" id="browserModal">
+  <div class="browser-modal">
+    <div class="browser-bar">
+      <div class="browser-dots"><i></i><i></i><i></i></div>
+      <div class="browser-title-wrap"><span class="browser-tag">内置浏览器</span><span class="browser-title" id="browserTitle">加载中…</span><span class="browser-url" id="browserUrl"></span></div>
+      <div class="browser-actions">
+        <button class="btn btn-ghost btn-sm" id="browserBackBtn" title="后退"><svg class="ic"><use href="#i-chevron"/></svg></button>
+        <button class="btn btn-ghost btn-sm" id="browserReloadBtn" title="刷新"><svg class="ic"><use href="#i-refresh"/></svg></button>
+        <button class="btn btn-ghost btn-sm" id="browserExternalBtn" title="在外部浏览器打开"><svg class="ic"><use href="#i-external"/></svg></button>
+        <button class="btn btn-primary btn-sm" id="browserCloseBtn" title="关闭"><svg class="ic"><use href="#i-x"/></svg><span>关闭</span></button>
+      </div>
+    </div>
+    <div class="browser-frame-wrap"><div class="browser-loading" id="browserLoading"><span class="spinner"></span><span>正在加载 Mod 页面…</span></div><div class="browser-inner-page hidden" id="browserPage"></div><iframe id="browserFrame" src="about:blank" title="VI MOD 内置浏览器" allow="clipboard-read; clipboard-write; fullscreen"></iframe></div>
+  </div>
+</div>
+
+<!-- Modal: diagnostics report -->
+<div class="modal-backdrop hidden" id="diagModal">
+  <div class="modal modal-lg">
+    <div class="modal-head"><div><div class="eyebrow">VI MOD</div><h2 id="diagTitle">诊断报告</h2></div><button class="icon-btn" data-close-modal="diagModal"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body"><div class="fb-box"><div><b>反馈日志 ZIP</b><span>自动收集诊断报告、脱敏后的设置、Mod 摘要与最近日志；不包含 GitHub Token。反馈请提交到项目 GitHub Issues</span></div><button class="btn btn-ghost btn-sm" id="packageFeedbackBtn" type="button"><svg class="ic"><use href="#i-upload"/></svg><span>打包反馈日志 ZIP</span></button></div><div id="feedbackResult"></div><pre class="diag-pre" id="diagBody"></pre></div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close-modal="diagModal">关闭</button><button class="btn btn-primary" id="copyDiagBtn"><svg class="ic"><use href="#i-check"/></svg><span>复制报告</span></button></div>
+  </div>
+</div>
+
+<!-- Modal: command palette -->
+<div class="modal-backdrop hidden" id="paletteModal">
+  <div class="modal palette-modal">
+    <div class="palette-head"><svg class="ic"><use href="#i-search"/></svg><input id="paletteInput" type="text" autocomplete="off" placeholder="搜索 Mod、跳转页面、执行操作…"><kbd>Esc</kbd></div>
+    <div class="palette-list" id="paletteList"></div>
+    <div class="palette-foot"><span>↑↓ 选择</span><span>Enter 执行</span><span>Ctrl / ⌘ + K 打开</span></div>
+  </div>
+</div>
+
+<!-- Modal: generic confirm -->
+<div class="modal-backdrop hidden" id="confirmModal">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2 id="confirmTitle">确认</h2><button class="icon-btn" data-close-modal="confirmModal"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body" id="confirmBody"></div>
+    <div class="modal-foot" id="confirmFoot"></div>
+  </div>
+</div>
+
+<!-- Modal: archive password -->
+<div class="modal-backdrop hidden" id="passwordModal">
+  <div class="modal modal-sm">
+    <div class="modal-head"><div><div class="eyebrow">加密压缩包</div><h2>请输入解压密码</h2></div><button class="icon-btn" data-close-modal="passwordModal"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body">
+      <p class="modal-summary" id="passwordMsg">这个压缩包已加密，请输入解压密码。</p>
+      <div class="field"><label>解压密码</label><input id="passwordInput" type="password" autocomplete="off" placeholder="输入密码（不会保存）"></div>
+      <p class="muted" id="passwordHint" style="font-size:12px;margin-top:8px"></p>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" type="button" data-password="cancel">取消</button><button class="btn btn-primary" type="button" data-password="ok"><svg class="ic"><use href="#i-check"/></svg><span>解压并继续识别</span></button></div>
+  </div>
+</div>
+
+<div id="dropOverlay" class="drop-overlay hidden">
+  <div class="drop-inner"><svg class="ic"><use href="#i-upload"/></svg><div class="drop-title">松开即可自动识别并安装</div><div class="drop-sub">自动上传 → 读取说明/功能/前置 → 识别安装位置 → 自动安装启用（缺失前置或需确认时会先停下让你决定）</div></div>
+</div>
+<div id="toastWrap" class="toast-wrap"></div>
+<div id="globalBusy" class="global-busy hidden"><span class="spinner"></span><span id="globalBusyText">处理中…</span></div>
+</div>
+
+<input type="file" id="fallbackFilePicker" multiple hidden>
+
+<script>(function(){var t='';try{var u=new URL(location.href);t=u.searchParams.get('token')||sessionStorage.getItem('xi_auth_token')||'';if(t)sessionStorage.setItem('xi_auth_token',t);}catch(e){}document.write('<script src="/api/ui-prefs.js?token='+encodeURIComponent(t)+'"><\/script>');})();</script>
+<script src="/i18n.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
