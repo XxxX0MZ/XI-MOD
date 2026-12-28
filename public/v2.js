@@ -31,7 +31,7 @@ const state = {
   settingsTab: 'appearance', settingsPreviewTheme: '',
   paletteMods: [], paletteSeq: 0, coverEdit: null, steamResults: [], steamLoading: false, addGamePick: null,
   scanCandidates: [], scanSelected: [], scanRunning: false, scanError: '', scanScanning: false,
-  discover: { q: '', game: '', sites: ['nexus', 'moddb', 'curse', 'thunderstore'], data: null, loading: false, error: '' },
+  discover: { q: '', game: '', sites: ['nexus', 'thunderstore'], data: null, loading: false, error: '', seq: 0, transBusy: false, transDone: 0, transTotal: 0, transErr: '' },
   fling: { loaded: false, q: '', loading: false, data: null, error: '', detail: null, detailId: '', detailLoading: false, targetGame: '', deploying: false, result: null, deployed: [], deployedLoading: false },
   i18n: { status: null, resolved: 'zh-CN', loading: false, pending: false, failedCount: 0, lastError: '', observer: null, timer: null, applying: false },
   radar: null, radarLoading: false,
@@ -2631,6 +2631,7 @@ function renderRecToolbarHTML() {
 /* ------------------------- 2.3.12 Mod 目录自动翻译（统一语言） ------------------------- */
 const recTransCache = Object.create(null); // "目标语言\u0001原文" -> 译文（内存 + 后端 translations.json 持久缓存）
 let recTransTimer = null;
+let discoverTransTimer = null;
 function recTransTarget() { return (window.XI18N && XI18N.translateModTarget) ? XI18N.translateModTarget() : { code: 'zh-CN', native: '中文' }; }
 function recTextLang(s) {
   const t = String(s || '');
@@ -2774,6 +2775,94 @@ function scheduleRecTranslate(delay) {
     recTransTimer = null;
     if (state.nav !== 'discover' || state.rec.tab !== 'lib' || !state.rec.autoTrans) return;
     translateRecPage(false);
+  }, delay == null ? 140 : delay);
+}
+
+/* 全网搜索结果自动翻译：与库内推荐共用同一份译文缓存与开关 */
+function discoverTransPaint() {
+  if (state.nav !== 'discover' || state.rec.tab !== 'web') return;
+  const R = state.rec, D = state.discover;
+  const btn = $('#recAutoTransBtn');
+  if (btn) {
+    btn.classList.toggle('on', !!R.autoTrans);
+    btn.innerHTML = `${ic('globe', 12)} ${D.transBusy ? `翻译中 ${D.transDone}/${D.transTotal || '…'}` : (R.autoTrans ? '自动翻译：开' : '翻译外文')}`;
+  }
+  const meta = $('#discResultMeta'); if (meta) meta.innerHTML = discoverResultMetaInnerHTML();
+  const items = (D.data && D.data.items) || [];
+  $$('#discResults .web-mod-card').forEach(card => {
+    const idx = Number(card.dataset.idx); const it = items[idx]; if (!it) return;
+    const V = recItemView(it);
+    const nameEl = card.querySelector('.mod-name');
+    if (nameEl) {
+      if (nameEl.textContent !== V.title) nameEl.textContent = V.title;
+      const rawTitle = V.titleTranslated ? V.rawTitle : V.title;
+      if (nameEl.title !== rawTitle) nameEl.title = rawTitle;
+    }
+    const sumEl = card.querySelector('.mod-summary'); if (sumEl && sumEl.textContent !== V.summary) sumEl.textContent = V.summary;
+    const top = card.querySelector('.mod-top');
+    if (top) {
+      const tag = top.querySelector('.atlas-trans-tag'); const translated = V.titleTranslated || V.summaryTranslated;
+      if (translated && !tag) top.insertAdjacentHTML('beforeend', '<span class="atlas-trans-tag" title="标题或简介已由机器翻译为当前界面语言">机翻</span>');
+      else if (!translated && tag) tag.remove();
+    }
+  });
+}
+async function translateDiscoverPage(manual) {
+  const D = state.discover; if (D.transBusy) return;
+  const seq = D.seq || 0; const items = (D.data && D.data.items) || [];
+  const MT = recTransTarget(); const target = MT.code;
+  if (!items.length) { if (manual) toast('还没有搜索结果，先点「搜索」', 'warn'); return; }
+  const missing = recVisibleMissing(items, target);
+  if (!missing.length) {
+    D.transErr = '';
+    if (manual) {
+      const cached = items.some(it => { const raw = recItemRaw(it); return recTransGet(raw.title, target) || recTransGet(raw.summary, target); });
+      toast(cached ? `当前结果已显示${MT.native}译文` : '当前结果没有需要翻译的外文', 'ok');
+    }
+    discoverTransPaint(); return;
+  }
+  D.transBusy = true; D.transDone = 0; D.transTotal = missing.length; D.transErr = '';
+  discoverTransPaint();
+  const batches = [];
+  for (let i = 0; i < missing.length; i += 8) batches.push(missing.slice(i, i + 8));
+  let cursor = 0, done = 0, failed = 0, lastPaint = 0;
+  async function worker() {
+    while (cursor < batches.length) {
+      if (seq !== D.seq) return;
+      const batch = batches[cursor++];
+      if (recTransTarget().code !== target) return;
+      try {
+        const r = await api('/api/translate', { method: 'POST', body: { target, texts: batch.map(x => x.text), source: 'auto' } });
+        if (seq !== D.seq) return;
+        const results = (r && r.results) || [];
+        batch.forEach((m, i) => {
+          const out = results[i];
+          if (out && out.translated && out.text && !out.error && out.text !== m.text) { recTransCache[m.key] = out.text; done++; }
+          else if (out && out.unchanged) { recTransCache[m.key] = m.text; done++; }
+          else failed++;
+        });
+      } catch (e) { if (seq !== D.seq) return; failed += batch.length; }
+      D.transDone = done; D.transTotal = missing.length;
+      const now = Date.now();
+      if (now - lastPaint > 140) { lastPaint = now; discoverTransPaint(); }
+    }
+  }
+  await Promise.all([worker(), worker()]);
+  if (seq !== D.seq) return;
+  D.transBusy = false; D.transDone = done;
+  D.transErr = failed ? `${failed} 条未翻译` : '';
+  if (manual) {
+    if (failed) toast(`有 ${failed} 条没翻译成功，已保留原文`, 'warn');
+    else toast(`当前结果已翻译为${MT.native}`, 'ok');
+  }
+  discoverTransPaint();
+}
+function scheduleDiscoverTranslate(delay) {
+  if (discoverTransTimer) clearTimeout(discoverTransTimer);
+  discoverTransTimer = setTimeout(() => {
+    discoverTransTimer = null;
+    if (state.nav !== 'discover' || state.rec.tab !== 'web' || !state.rec.autoTrans) return;
+    translateDiscoverPage(false);
   }, delay == null ? 140 : delay);
 }
 function renderRecMetaHTML() {
@@ -3559,32 +3648,61 @@ function recToWeb() {
   R.tab = 'web';
   if (state.nav === 'discover') { const v = $('#view'); if (v) v.innerHTML = renderDiscoverHTML(); loadDiscover(); }
 }
+function webAvailableSites() {
+  const list = [['nexus', 'Nexus Mods'], ['thunderstore', 'Thunderstore']];
+  if (boot.settings && boot.settings.hasCurseKey) list.push(['curse', 'CurseForge']);
+  return list;
+}
 function renderWebBodyHTML() {
-  const D = state.discover;
-  const sites = [['nexus', 'Nexus Mods'], ['moddb', 'ModDB'], ['curse', 'CurseForge'], ['thunderstore', 'Thunderstore']];
+  const D = state.discover; const R = state.rec;
+  const sites = webAvailableSites();
+  const allowed = sites.map(([k]) => k);
+  const chosen = D.sites.filter(k => allowed.includes(k));
+  if (!chosen.length) chosen.push(...allowed);
+  D.sites = chosen;
   const gameOpts = `<option value="">全部游戏</option>` + boot.games.map(g => `<option value="${escAttr(g.id)}" ${D.game === g.id ? 'selected' : ''}>${esc(g.short || g.name)}</option>`).join('');
+  const transLabel = D.transBusy ? `翻译中 ${D.transDone}/${D.transTotal || '…'}` : (R.autoTrans ? '自动翻译：开' : '翻译外文');
   return `<div class="web-search-wrap">
     <div class="discover-bar">
-      <div class="search-main">${ic('search', 17)}<input id="discQ" class="input" placeholder="在四个主流站点实时搜索 Mod 名称、作者或关键词…" value="${escAttr(D.q)}" autocomplete="off"></div>
+      <div class="search-main">${ic('search', 17)}<input id="discQ" class="input" placeholder="输入 Mod 名称或英文关键词，比如 night sky、save、NSFW…" value="${escAttr(D.q)}" autocomplete="off"></div>
       <select id="discGame" class="input" aria-label="选择游戏">${gameOpts}</select>
       <button class="btn primary lg" data-action="discover-search">搜索</button>
     </div>
-    <div class="source-chips" id="discSites">${sites.map(([k, n]) => `<button class="chip ${D.sites.includes(k) ? 'on' : ''}" data-action="source-toggle" data-site="${k}">${n}</button>`).join('')}</div>
+    <div class="web-tools-row">
+      <div class="source-chips" id="discSites">${sites.map(([k, n]) => `<button class="chip ${D.sites.includes(k) ? 'on' : ''}" data-action="source-toggle" data-site="${k}">${n}</button>`).join('')}</div>
+      <button id="recAutoTransBtn" class="chip rec-toggle ${R.autoTrans ? 'on' : ''}" data-action="rec-auto-trans" title="自动把外文标题和简介翻译为当前界面语言；再点一次可看原文">${ic('globe', 12)} ${transLabel}</button>
+    </div>
     <div id="discStatus">${renderDiscoverStatusHTML()}</div>
     <div id="discResults">${renderDiscoverResultsHTML()}</div>
   </div>`;
 }
 function renderDiscoverStatusHTML() {
-  const D = state.discover;
-  if (!D.data) return `<div class="source-grid">${[['nexus', 'Nexus Mods', '需 API Key'], ['moddb', 'ModDB', '网页索引'], ['curse', 'CurseForge', '需 API Key'], ['thunderstore', 'Thunderstore', '公开接口']].map(([site, name, note]) => `<div class="source-card"><div class="sc-top"><span class="sc-dot"></span><span>${name}</span></div><small>${note} · 搜索后显示连接状态</small></div>`).join('')}</div>`;
+  const D = state.discover; const defs = webAvailableSites();
+  if (!D.data) return `<div class="web-tip-line">${ic('info', 13)} 点一下「搜索」就会同时查询已勾选的站点；带「下载这个 Mod」的结果可直接加入下载，其他结果点「打开原网页」即可。</div>`;
   const srcs = D.data.sources || [];
-  const allDefs = [['nexus', 'Nexus Mods'], ['moddb', 'ModDB'], ['curse', 'CurseForge'], ['thunderstore', 'Thunderstore']];
-  return `<div class="source-grid">${allDefs.map(([k, n]) => {
-    const s = srcs.find(x => x.site === k) || { ok: false, error: '未启用' };
-    const cls = s.ok ? 'ok' : s.requiresKey ? 'warn' : 'err';
-    const desc = s.ok ? `${s.count} 条结果${s.note ? ' · ' + s.note : ''}` : s.requiresKey ? '需要配置 API Key（点击去设置）' : (s.error || '暂无结果');
-    return `<button class="source-card" data-action="${s.requiresKey ? 'goto-sources' : 'open-site-docs'}" data-url="${escAttr(s.docsUrl || '')}"><div class="sc-top"><span class="sc-dot ${cls}"></span><span>${n}</span>${s.ok ? `<span class="pill ok" style="margin-left:auto">在线</span>` : s.requiresKey ? `<span class="pill warn" style="margin-left:auto">需 Key</span>` : `<span class="pill err" style="margin-left:auto">未连接</span>`}</div><small>${esc(desc)}</small></button>`;
-  }).join('')}</div>`;
+  const active = defs.filter(([k]) => D.sites.includes(k));
+  const items = active.map(([k, n]) => {
+    const s = srcs.find(x => x.site === k) || { ok: false, error: '未连接' };
+    const ok = !!s.ok;
+    const label = ok ? `${s.count} 条` : (s.requiresKey ? '需 Key' : '未连接');
+    const tip = ok ? (s.note || '在线') : (s.requiresKey ? '需要到「来源与账号」填写 API Key' : (s.error || '暂时无法连接'));
+    return `<span class="web-src-state ${ok ? 'ok' : 'warn'}" title="${escAttr(tip)}"><i></i>${esc(n)} ${esc(label)}</span>`;
+  });
+  return `<div class="web-status-strip">${items.join('')}<span class="web-status-help">暂不可用或需要 Key 的站点已收起</span></div>`;
+}
+function discoverResultMetaInnerHTML() {
+  const D = state.discover; const items = (D.data && D.data.items) || [];
+  if (!items.length) return '';
+  let tail = '数据来自各站点实时接口';
+  if (state.rec.autoTrans) {
+    const MT = recTransTarget();
+    const n = items.reduce((acc, it) => { const raw = recItemRaw(it); for (const t of [raw.title, raw.summary]) { if (recNeedsTrans(t, MT.code) && recTransGet(t, MT.code)) acc++; } return acc; }, 0);
+    if (n) tail += ` · 已自动译为${MT.code === 'zh-CN' ? '中文' : MT.native} ${n} 处（机器翻译）`;
+  } else tail += ' · 已关闭自动翻译，显示原文';
+  return `<span>共 ${items.length} 条结果 · ${D.game ? '游戏：' + esc((gameById(D.game) || {}).short || D.game) : '全部游戏'}</span><span>${esc(tail)}</span>`;
+}
+function renderDiscoverResultMetaHTML() {
+  return `<div class="disc-result-meta" id="discResultMeta">${discoverResultMetaInnerHTML()}</div>`;
 }
 function renderDiscoverResultsHTML() {
   const D = state.discover;
@@ -3592,24 +3710,25 @@ function renderDiscoverResultsHTML() {
   if (D.error) return `<div class="empty"><b>搜索失败</b>${esc(D.error)}</div>`;
   if (!D.data) return '';
   const items = D.data.items || [];
-  if (!items.length) return `<div class="empty"><b>没有找到匹配的 Mod</b>换个关键词，或勾选更多来源站点；Nexus / CurseForge 需要先在设置里填写 API Key。</div>`;
-  return `<div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 14px"><span class="muted" style="font-size:12.5px">共 ${items.length} 条结果 · ${D.game ? '限定：' + esc((gameById(D.game) || {}).short || D.game) : '全游戏范围'}</span><span class="faint" style="font-size:11.5px">数据来自各站点实时接口 / 网页索引</span></div>
-  <div class="mod-grid">${items.map(it => modCardHTML(it)).join('')}</div>`;
+  if (!items.length) return `<div class="empty"><b>没有找到匹配的 Mod</b>换个英文关键词试试，或者把游戏改成「全部游戏」。</div>`;
+  return `${renderDiscoverResultMetaHTML()}<div class="mod-grid">${items.map((it, i) => modCardHTML(it, i)).join('')}</div>`;
 }
-function modCardHTML(it) {
+function modCardHTML(it, idx) {
   const siteNames = { nexus: 'Nexus Mods', moddb: 'ModDB', curse: 'CurseForge', thunderstore: 'Thunderstore' };
   const suggested = safeDownloadName(it);
+  const V = recItemView(it);
+  const translated = V.titleTranslated || V.summaryTranslated;
   const badges = [];
   if (it.badge) badges.push(`<span class="pill">${esc(it.badge)}</span>`);
   if (it.version) badges.push(`<span class="pill">v${esc(it.version)}</span>`);
-  return `<article class="mod-card web-mod-card">
-    <div class="mod-top"><span class="site-badge ${esc(it.site)}">${esc(siteNames[it.site] || it.siteName || it.site)}</span>${badges.join('')}</div>
-    <h4 class="mod-name">${esc(it.name)}</h4>
-    <p class="mod-summary">${esc(it.summary || '暂无简介')}</p>
+  return `<article class="mod-card web-mod-card" data-idx="${idx == null ? '' : idx}">
+    <div class="mod-top"><span class="site-badge ${esc(it.site)}">${esc(siteNames[it.site] || it.siteName || it.site)}</span>${badges.join('')}${translated ? '<span class="atlas-trans-tag" title="标题或简介已由机器翻译为当前界面语言">机翻</span>' : ''}</div>
+    <h4 class="mod-name" title="${escAttr(translated ? V.rawTitle : V.title)}">${esc(V.title)}</h4>
+    <p class="mod-summary">${esc(V.summary)}</p>
     <div class="mod-meta">${it.author ? `<span>by ${esc(it.author)}</span>` : ''}${Number(it.downloads) > 0 ? `<span>${fmtNum(it.downloads)} 下载</span>` : ''}${it.gameName ? `<span>${esc(it.gameName)}</span>` : '<span>全站</span>'}</div>
     <div class="mod-actions">
-      ${it.url ? `<button class="btn small" data-action="open-url" data-url="${escAttr(it.url)}">${ic('external', 13)} 查看来源</button>` : ''}
-      ${it.downloadUrl ? `<button class="btn small primary" data-action="mod-download" data-url="${escAttr(it.downloadUrl)}" data-name="${escAttr(suggested)}" data-game="${escAttr(it.gameId || '')}">${ic('download', 13)} 转入下载器</button>` : `<span class="pill accent" style="align-self:center">${esc(it.badge || '需在来源页获取文件')}</span>`}
+      ${it.url ? `<button class="btn small" data-action="open-url" data-url="${escAttr(it.url)}">${ic('external', 13)} 打开原网页</button>` : ''}
+      ${it.downloadUrl ? `<button class="btn small primary" data-action="mod-download" data-url="${escAttr(it.downloadUrl)}" data-name="${escAttr(suggested)}" data-game="${escAttr(it.gameId || '')}">${ic('download', 13)} 下载这个 Mod</button>` : `<span class="pill accent" style="align-self:center">${esc(it.badge || '需在原网页下载')}</span>`}
     </div>
   </article>`;
 }
@@ -3620,6 +3739,11 @@ function safeDownloadName(it) {
 async function loadDiscover() {
   const D = state.discover;
   if (D.loading) return;
+  const allowed = webAvailableSites().map(([k]) => k);
+  D.sites = D.sites.filter(k => allowed.includes(k));
+  if (!D.sites.length) D.sites = allowed.slice();
+  D.seq = (D.seq || 0) + 1;
+  D.transBusy = false; D.transDone = 0; D.transTotal = 0; D.transErr = '';
   D.loading = true; D.error = '';
   if (state.nav === 'discover') { const r = $('#discResults'); if (r) r.innerHTML = renderDiscoverResultsHTML(); }
   try {
@@ -3631,6 +3755,8 @@ async function loadDiscover() {
     const s = $('#discStatus'), r = $('#discResults');
     if (s) s.innerHTML = renderDiscoverStatusHTML();
     if (r) r.innerHTML = renderDiscoverResultsHTML();
+    discoverTransPaint();
+    if (state.rec.autoTrans && D.data && (D.data.items || []).length) scheduleDiscoverTranslate(120);
   }
 }
 function collectDiscoverInputs() {
@@ -3871,26 +3997,59 @@ function renderSettingsPane(pane) {
     </section>`;
   }
   if (pane === 'sources') {
-    return `<section class="set-section"><h3>来源接入与网络诊断</h3><p class="set-desc">Mod 来源接入、API Key 与同步控制。</p>
-      <div class="set-card">
-        <div class="set-row"><div class="set-label"><b>Nexus Mods · 官方公开目录</b><small>已接入 · 无需 Key</small></div><div class="set-ctrl"><span class="pill ok">已连接 · 无需 Key</span><button class="btn small primary" data-action="nexus-refresh">${ic('refresh', 13)} 立即刷新 Nexus 目录</button></div></div>
-        <div class="set-row"><div class="set-label"><b>CurseForge API Key（可选）</b><small>${s.hasCurseKey ? '已配置 · 尾号 ' + esc(s.curseKeyTail) : '未配置'}</small></div><div class="set-ctrl"><input id="setCurseKey" class="input" type="password" placeholder="${s.hasCurseKey ? '输入新 Key 可替换；留空保持不变' : '粘贴 CurseForge API Key'}"><button class="btn small primary" data-action="save-api-key" data-key="curseApiKey">保存</button><button class="btn small ghost" data-action="xi-test-key" data-kind="curse" data-key="curseApiKey">测试</button>${s.hasCurseKey ? `<button class="btn small ghost" data-action="clear-api-key" data-key="curseApiKey">清除</button>` : ''}<button class="btn small ghost" data-action="open-url" data-url="https://console.curseforge.com/">申请 ${ic('external', 12)}</button></div></div>
-        <div class="set-row"><div class="set-label"><b>Thunderstore / Modrinth / GameBanana / GitHub</b><small>公开接口 · 可直接使用</small></div><div class="set-ctrl"><span class="pill ok">已适配 · 公开接口</span></div></div>
-        <div class="set-row"><div class="set-label"><b>ModDB / mod.io / Steam 工坊</b><small>ModDB 有 Cloudflare 验证；mod.io 与 Steam 工坊需 Key</small></div><div class="set-ctrl"><span class="pill warn">按实测状态显示</span></div></div>
+    const advCount = [s.hasGithubToken, s.hasVtKey, s.hasModioKey, s.hasSteamKey].filter(Boolean).length;
+    return `<section class="set-section src-simple"><h3>站点与账号</h3><p class="set-desc">不用配置任何 Key 就能搜索和下载常用站点；只有想搜 CurseForge 时才需要填。</p>
+      <div class="src-ready-card">
+        <div class="src-ready-head"><b>已经能用，不用填 Key</b><span class="pill ok">可直接搜索</span></div>
+        <div class="src-ready-list"><span>Thunderstore</span><span>Nexus Mods 公共目录</span><span>Modrinth</span><span>GameBanana</span><span>GitHub</span></div>
+        <div class="src-ready-foot"><span>Nexus Mods 官方公开目录已连接，可随时刷新。</span><button class="btn small ghost" data-action="nexus-refresh">${ic('refresh', 13)} 刷新 Nexus 目录</button></div>
       </div>
-      <div class="set-card" style="margin-top:12px">
-        <div class="set-row"><div class="set-label"><b>GitHub Token（可选）</b><small>${s.hasGithubToken ? '已配置 · 每款游戏上限 1000 个仓库' : '未配置 · 匿名上限 300 个仓库'}</small></div><div class="set-ctrl"><input id="setKey_githubToken" class="input" type="password" placeholder="${s.hasGithubToken ? '已保存，输入新 Token 可替换' : 'ghp_...（可选）'}" autocomplete="off"><button class="btn small primary" data-action="save-xi-key" data-key="githubToken">保存</button><button class="btn small ghost" data-action="xi-test-key" data-kind="github" data-key="githubToken">测试</button>${s.hasGithubToken ? `<button class="btn small ghost" data-action="clear-xi-key" data-key="githubToken">清除</button>` : ''}</div></div>
-        <div class="set-row"><div class="set-label"><b>VirusTotal API Key（可选）</b><small>${s.hasVtKey ? '已配置 · 尾号 ' + esc(s.vtKeyTail || '****') + ' · 按文件哈希查询' : '未配置 · 仅使用本机引擎与静态体检'}</small></div><div class="set-ctrl"><input id="setKey_virusTotalApiKey" class="input" type="password" placeholder="${s.hasVtKey ? '已保存，输入新 Key 可替换' : 'VirusTotal API Key（可选）'}" autocomplete="off"><button class="btn small primary" data-action="save-xi-key" data-key="virusTotalApiKey">保存</button><button class="btn small ghost" data-action="xi-test-key" data-kind="virustotal" data-key="virusTotalApiKey">测试</button>${s.hasVtKey ? `<button class="btn small ghost" data-action="clear-xi-key" data-key="virusTotalApiKey">清除</button>` : ''}<button class="btn small ghost" data-action="open-url" data-url="https://www.virustotal.com/gui/my-apikey">获取 Key ${ic('external', 12)}</button></div></div>
-        <div class="set-row"><div class="set-label"><b>mod.io API Key（可选）</b><small>${s.hasModioKey ? '已配置' : '未配置'}</small></div><div class="set-ctrl"><input id="setKey_modioApiKey" class="input" type="password" placeholder="${s.hasModioKey ? '已保存，输入新 Key 可替换' : 'mod.io API Key（可选）'}" autocomplete="off"><button class="btn small primary" data-action="save-xi-key" data-key="modioApiKey">保存</button><button class="btn small ghost" data-action="xi-test-key" data-kind="modio" data-key="modioApiKey">测试</button>${s.hasModioKey ? `<button class="btn small ghost" data-action="clear-xi-key" data-key="modioApiKey">清除</button>` : ''}</div></div>
-        <div class="set-row"><div class="set-label"><b>Steam Web API Key（创意工坊 / 成就）</b><small>${s.hasSteamKey ? '已配置 · 可同步 Steam 创意工坊并读取成就' : '未配置 · 在 Steam 创意工坊来源上点「需 Key」会跳到这里；未开启工坊的游戏自动跳过'}</small></div><div class="set-ctrl"><input id="setKey_steamWebApiKey" class="input" type="password" placeholder="${s.hasSteamKey ? '已保存，输入新 Key 可替换' : 'Steam Web API Key'}" autocomplete="off"><button class="btn small primary" data-action="save-xi-key" data-key="steamWebApiKey">保存</button><button class="btn small ghost" data-action="xi-test-key" data-kind="steam" data-key="steamWebApiKey">测试</button>${s.hasSteamKey ? `<button class="btn small ghost" data-action="clear-xi-key" data-key="steamWebApiKey">清除</button>` : ''}<button class="btn small ghost" data-action="open-url" data-url="https://steamcommunity.com/dev/apikey">获取 Key ${ic('external', 12)}</button></div></div>
-        <div class="set-row"><div class="set-label"><b>Key 配置向导</b><small>粘贴 Key 后点「测试」验证可用性</small></div><div class="set-ctrl"><span class="pill">请求验证</span></div></div>
-        <div class="set-row"><div class="set-label"><b>同步中心</b><small>限速、续传、缓存与离线目录包</small></div><div class="set-ctrl"><button class="btn small primary" data-action="xi-sync-drawer">${ic('cube', 13)} 打开同步中心</button></div></div>
-        <div class="set-row"><div class="set-label"><b>自动同步全站 Mod 目录</b><small>自动同步库内游戏与新增游戏的目录</small></div><div class="set-ctrl"><span class="pill ${s.autoSyncCatalog !== false ? 'ok' : 'warn'}">${s.autoSyncCatalog !== false ? '已开启' : '已暂停'}</span><button class="btn small primary" data-action="xi-toggle-autosync">${ic('refresh', 13)} ${s.autoSyncCatalog !== false ? '暂停自动同步' : '开启自动同步'}</button><button class="btn small ghost" data-action="xi-sync-all">${ic('globe', 13)} 立即全库同步</button></div></div>
-        <div class="set-row"><div class="set-label"><b>翻译术语词典与术语表</b><small>${xiGlossary().length} 条译文 · ${xiGlossaryTerms().length} 条术语</small></div><div class="set-ctrl"><button class="btn small primary" data-action="xi-glossary-manage">${ic('settings', 13)} 管理术语词典 (${xiGlossaryTerms().length})</button><button class="btn small" data-action="xi-glossary-export" data-format="csv">${ic('download', 13)} 导出 CSV</button><button class="btn small ghost" data-action="xi-glossary-export" data-format="json">${ic('download', 13)} 导出 JSON</button></div></div>
-        <div class="set-row"><div class="set-label"><b>来源连通性诊断</b><small>测试各来源响应与耗时</small></div><div class="set-ctrl"><button class="btn small primary" data-action="diagnose-sources" id="diagSourcesBtn">${ic('shield', 13)} 开始诊断</button></div></div>
-        <div id="sourceDiagResult">${renderSourceDiagHTML()}</div>
+      <div class="src-card">
+        <div class="src-card-head"><div><b>CurseForge API Key</b><small>可选 · 想在 CurseForge 搜 Minecraft 等 Mod 时再填；不填不影响其他站点。</small></div><span class="pill ${s.hasCurseKey ? 'ok' : ''}">${s.hasCurseKey ? '已配置' : '未配置'}</span></div>
+        <div class="src-steps">
+          <div class="src-step"><span>1</span><div><b>打开 CurseForge 控制台</b><small>点下面「去申请」并登录。</small></div></div>
+          <div class="src-step"><span>2</span><div><b>创建 API Key 并复制</b><small>在网页里新建一个 Key，整串复制下来。</small></div></div>
+          <div class="src-step"><span>3</span><div><b>粘贴保存，再点测试</b><small>看到「测试通过」就配置好了。</small></div></div>
+        </div>
+        <div class="src-input-row"><input id="setCurseKey" class="input" type="password" placeholder="${s.hasCurseKey ? '已保存，输入新 Key 可替换；留空不变' : '把 CurseForge API Key 粘贴到这里'}" autocomplete="off"><button class="btn primary" data-action="save-api-key" data-key="curseApiKey">保存</button><button class="btn ghost" data-action="xi-test-key" data-kind="curse" data-key="curseApiKey">测试</button>${s.hasCurseKey ? `<button class="btn ghost" data-action="clear-api-key" data-key="curseApiKey">清除</button>` : ''}</div>
+        <div class="src-card-foot"><button class="btn small ghost" data-action="open-url" data-url="https://console.curseforge.com/">去申请 CurseForge Key ${ic('external', 12)}</button><span class="src-foot-note">${s.hasCurseKey ? '已保存 · 尾号 ' + esc(s.curseKeyTail || '****') : '不填也能正常使用其他站点'}</span></div>
       </div>
-      <div class="engine-note">Nexus Mods 使用官方公开 GraphQL 接口；CurseForge 需要个人 API Key。</div>
+      <details class="src-more" ${advCount ? 'open' : ''}>
+        <summary><span><b>更多可选 Key</b><small>GitHub Token / Steam 创意工坊 / 病毒扫描 / mod.io · 一般不用填</small></span><span class="src-more-state">${advCount ? `已配置 ${advCount} 项` : '全部未配置 · 可跳过'}</span></summary>
+        <div class="src-more-body">
+          <div class="src-opt">
+            <div class="src-opt-head"><div><b>Steam Web API Key</b><small>想同步 Steam 创意工坊、读取 Steam 成就时再填；不填会跳过相关功能。</small></div><span class="pill ${s.hasSteamKey ? 'ok' : ''}">${s.hasSteamKey ? '已配置' : '未配置'}</span></div>
+            <div class="src-input-row"><input id="setKey_steamWebApiKey" class="input" type="password" placeholder="${s.hasSteamKey ? '已保存，输入新 Key 可替换' : '粘贴 Steam Web API Key'}" autocomplete="off"><button class="btn primary" data-action="save-xi-key" data-key="steamWebApiKey">保存</button><button class="btn ghost" data-action="xi-test-key" data-kind="steam" data-key="steamWebApiKey">测试</button>${s.hasSteamKey ? `<button class="btn ghost" data-action="clear-xi-key" data-key="steamWebApiKey">清除</button>` : ''}</div>
+            <div class="src-opt-foot"><button class="btn small ghost" data-action="open-url" data-url="https://steamcommunity.com/dev/apikey">去申请 Steam Key ${ic('external', 12)}</button><span class="faint">未开启创意工坊的游戏会自动跳过。</span></div>
+          </div>
+          <div class="src-opt">
+            <div class="src-opt-head"><div><b>VirusTotal API Key</b><small>查毒时额外查询 VirusTotal 云端结果；不填仍会用本机引擎和静态体检。</small></div><span class="pill ${s.hasVtKey ? 'ok' : ''}">${s.hasVtKey ? '已配置' : '未配置'}</span></div>
+            <div class="src-input-row"><input id="setKey_virusTotalApiKey" class="input" type="password" placeholder="${s.hasVtKey ? '已保存，输入新 Key 可替换' : '粘贴 VirusTotal API Key'}" autocomplete="off"><button class="btn primary" data-action="save-xi-key" data-key="virusTotalApiKey">保存</button><button class="btn ghost" data-action="xi-test-key" data-kind="virustotal" data-key="virusTotalApiKey">测试</button>${s.hasVtKey ? `<button class="btn ghost" data-action="clear-xi-key" data-key="virusTotalApiKey">清除</button>` : ''}</div>
+            <div class="src-opt-foot"><button class="btn small ghost" data-action="open-url" data-url="https://www.virustotal.com/gui/my-apikey">去申请 VirusTotal Key ${ic('external', 12)}</button><span class="faint">${s.hasVtKey ? '已保存 · 尾号 ' + esc(s.vtKeyTail || '****') : '只按文件哈希查询，不上传 Mod 文件。'}</span></div>
+          </div>
+          <div class="src-opt">
+            <div class="src-opt-head"><div><b>GitHub Token</b><small>让 GitHub 搜索返回更多仓库；不填也能搜，只是数量少一些。</small></div><span class="pill ${s.hasGithubToken ? 'ok' : ''}">${s.hasGithubToken ? '已配置' : '未配置'}</span></div>
+            <div class="src-input-row"><input id="setKey_githubToken" class="input" type="password" placeholder="${s.hasGithubToken ? '已保存，输入新 Token 可替换' : '粘贴 GitHub Token（ghp_...）'}" autocomplete="off"><button class="btn primary" data-action="save-xi-key" data-key="githubToken">保存</button><button class="btn ghost" data-action="xi-test-key" data-kind="github" data-key="githubToken">测试</button>${s.hasGithubToken ? `<button class="btn ghost" data-action="clear-xi-key" data-key="githubToken">清除</button>` : ''}</div>
+            <div class="src-opt-foot"><button class="btn small ghost" data-action="open-url" data-url="https://github.com/settings/tokens">去申请 GitHub Token ${ic('external', 12)}</button><span class="faint">${s.hasGithubToken ? '每款游戏上限 1000 个仓库' : '匿名上限 300 个仓库，够用可不填。'}</span></div>
+          </div>
+          <div class="src-opt">
+            <div class="src-opt-head"><div><b>mod.io API Key</b><small>想搜索 mod.io 上的 Mod 时再填；不填不影响常用站点。</small></div><span class="pill ${s.hasModioKey ? 'ok' : ''}">${s.hasModioKey ? '已配置' : '未配置'}</span></div>
+            <div class="src-input-row"><input id="setKey_modioApiKey" class="input" type="password" placeholder="${s.hasModioKey ? '已保存，输入新 Key 可替换' : '粘贴 mod.io API Key'}" autocomplete="off"><button class="btn primary" data-action="save-xi-key" data-key="modioApiKey">保存</button><button class="btn ghost" data-action="xi-test-key" data-kind="modio" data-key="modioApiKey">测试</button>${s.hasModioKey ? `<button class="btn ghost" data-action="clear-xi-key" data-key="modioApiKey">清除</button>` : ''}</div>
+            <div class="src-opt-foot"><button class="btn small ghost" data-action="open-url" data-url="https://mod.io/me/access">去申请 mod.io Key ${ic('external', 12)}</button></div>
+          </div>
+        </div>
+      </details>
+      <details class="src-more">
+        <summary><span><b>同步、翻译术语与诊断（高级）</b><small>自动同步目录、同步中心、术语词典和网络诊断</small></span><span class="src-more-state">一般不用动</span></summary>
+        <div class="src-more-body src-utility-body">
+          <div class="set-row"><div class="set-label"><b>同步中心</b><small>限速、续传、缓存与离线目录包</small></div><div class="set-ctrl"><button class="btn small primary" data-action="xi-sync-drawer">${ic('cube', 13)} 打开同步中心</button></div></div>
+          <div class="set-row"><div class="set-label"><b>自动同步全站 Mod 目录</b><small>自动同步库内游戏与新增游戏的目录</small></div><div class="set-ctrl"><span class="pill ${s.autoSyncCatalog !== false ? 'ok' : 'warn'}">${s.autoSyncCatalog !== false ? '已开启' : '已暂停'}</span><button class="btn small primary" data-action="xi-toggle-autosync">${ic('refresh', 13)} ${s.autoSyncCatalog !== false ? '暂停自动同步' : '开启自动同步'}</button><button class="btn small ghost" data-action="xi-sync-all">${ic('globe', 13)} 立即全库同步</button></div></div>
+          <div class="set-row"><div class="set-label"><b>翻译术语词典与术语表</b><small>${xiGlossary().length} 条译文 · ${xiGlossaryTerms().length} 条术语</small></div><div class="set-ctrl"><button class="btn small primary" data-action="xi-glossary-manage">${ic('settings', 13)} 管理术语词典 (${xiGlossaryTerms().length})</button><button class="btn small" data-action="xi-glossary-export" data-format="csv">${ic('download', 13)} 导出 CSV</button><button class="btn small ghost" data-action="xi-glossary-export" data-format="json">${ic('download', 13)} 导出 JSON</button></div></div>
+          <div class="set-row"><div class="set-label"><b>来源连通性诊断</b><small>测试各来源响应与耗时</small></div><div class="set-ctrl"><button class="btn small primary" data-action="diagnose-sources" id="diagSourcesBtn">${ic('shield', 13)} 开始诊断</button></div></div>
+          <div id="sourceDiagResult">${renderSourceDiagHTML()}</div>
+        </div>
+      </details>
+      <div class="engine-note">Key 只保存在本机；粘贴后先点「保存」，再点「测试」确认可用。</div>
     </section>`;
   }
   if (pane === 'download') {
@@ -4907,6 +5066,7 @@ document.addEventListener('click', async ev => {
         if (state.rec.tab === 'lib') { if (!state.rec.data) loadRec(); else { refreshRecDOM(true); if (state.rec.selectedId && !state.rec.detail) loadRecDetail(state.rec.selectedId, true); } }
         else if (state.rec.tab === 'fling') flingInit();
         else if (!state.discover.data && !state.discover.loading) loadDiscover();
+        else { discoverTransPaint(); if (state.rec.autoTrans) scheduleDiscoverTranslate(80); }
       }
       break;
     }
@@ -5027,14 +5187,20 @@ document.addEventListener('click', async ev => {
       saveRecPrefs(); loadRec(); break;
     }
     case 'rec-auto-trans': {
-      const R = state.rec; R.autoTrans = !R.autoTrans; R.transErr = '';
+      const R = state.rec; R.autoTrans = !R.autoTrans; R.transErr = ''; state.discover.transErr = '';
       try { localStorage.setItem('xi_auto_translate_mods', R.autoTrans ? '1' : '0'); } catch {}
-      recTransPaint();
-      if (R.autoTrans) { toast('已开启自动翻译：外文标题和简介会显示为当前界面语言（机器翻译）', 'ok'); scheduleRecTranslate(40); }
-      else { toast('已关闭自动翻译，显示原文', 'ok'); }
+      if (R.tab === 'web') {
+        discoverTransPaint();
+        if (R.autoTrans) { toast('已开启自动翻译：外文标题和简介会显示为当前界面语言（机器翻译）', 'ok'); scheduleDiscoverTranslate(40); }
+        else { toast('已关闭自动翻译，显示原文', 'ok'); }
+      } else {
+        recTransPaint();
+        if (R.autoTrans) { toast('已开启自动翻译：外文标题和简介会显示为当前界面语言（机器翻译）', 'ok'); scheduleRecTranslate(40); }
+        else { toast('已关闭自动翻译，显示原文', 'ok'); }
+      }
       break;
     }
-    case 'rec-trans-retry': { state.rec.transErr = ''; translateRecPage(true); break; }
+    case 'rec-trans-retry': { state.rec.transErr = ''; state.discover.transErr = ''; if (state.rec.tab === 'web') translateDiscoverPage(true); else translateRecPage(true); break; }
     case 'rec-open-detail': openModDetail(el.dataset.id || state.rec.selectedId); break;
     case 'rec-fav': { ev.preventDefault(); ev.stopPropagation(); toggleRecFavorite(el.dataset.id || state.rec.selectedId); break; }
     case 'rec-page': { const p = Math.max(1, Number(el.dataset.page) || 1); const old = state.rec.page || 1; state.rec.page = p; state.rec.selectedId = ''; state.rec.detail = null; const appending = p > old; loadRec({ append: appending }); if (!appending) { const v = $('#view'); if (v) v.scrollTo({ top: 0, behavior: state.reduceMotion ? 'auto' : 'smooth' }); } break; }
@@ -5108,11 +5274,11 @@ document.addEventListener('click', async ev => {
       el.disabled = true;
       try {
         const r = await api('/api/v2/downloads/start', { method: 'POST', body: { url, name, gameId, catalogId, source } });
-        toast(r.task && r.task.cacheHit ? '命中本地缓存，已秒传' : '已转入内置下载器，完成后可在下载页点「导入到游戏」', 'ok');
+        toast(r.task && r.task.cacheHit ? '命中本地缓存，已秒传' : '已开始下载，完成后去「下载」页点「导入到游戏」', 'ok');
         await fetchDownloads(true).catch(() => {}); const b = $('#dlActiveBadge'); if (b) b.textContent = String(((boot.downloads || []).filter(t => ['queued', 'connecting', 'downloading', 'paused'].includes(t.status)).length) || 1);
         if (r.task && r.task.status === 'completed' && gameId && r.task.filePath && $('#modalRoot') && !$('#modalRoot').classList.contains('hidden')) { startImportFromLocalPaths(gameId, [r.task.filePath], { catalogId, source }); }
       }
-      catch (e) { toast('转入下载失败：' + e.message, 'err'); }
+      catch (e) { toast('下载失败：' + e.message, 'err'); }
       el.disabled = false; break;
     }
     case 'dl-start': startDownloadFromForm(); break;

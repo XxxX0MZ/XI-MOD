@@ -1,5 +1,12 @@
 # XI MOD 更新说明
 
+## 2.3.23 更新：全网搜索接入自动翻译，站点与账号配置小白化
+
+- **全网搜索支持自动翻译**：搜索结果的标题和简介接入与「库内推荐」同一套自动翻译与译文缓存，默认显示当前界面语言（机器翻译），带「机翻」标记；工具栏可开关「自动翻译」，关闭后显示原文。
+- **全网搜索页简化**：默认只查询可直接使用的 Nexus Mods、Thunderstore（配置 CurseForge Key 后自动出现 CurseForge），未连接或需 Key 的站点不再占用大版面；「转入下载器」改为「下载这个 Mod」，「查看来源」改为「打开原网页」，搜索框和空状态提示也改得更直白。
+- **设置 → 站点与账号小白化**：顶部先说明「不填 Key 也能用哪些站点」；CurseForge Key 给出 1-2-3 三步操作；Steam / VirusTotal / GitHub Token / mod.io 收进「更多可选 Key」折叠区；同步中心、自动同步、翻译术语词典和连通性诊断收进「高级」折叠区。
+- **GitHub 仓库 About**：已填写包含 GTAVIMOD 与 GTA VI 的仓库描述，并添加 `gtavimod`、`gta6`、`gta-vi`、`gta6mods`、`mod-manager` 等 Topics。
+
 ## 2.3.22 更新：署名改为「作者 XxxX · 感谢 NO cap」
 
 - 全站署名统一为「作者 XxxX · 感谢 NO cap」，反馈邮箱保持 3284954548@qq.com。

@@ -1,14 +1,20 @@
-# XI MOD 2.3.22 · 全游戏 Mod 管理器（GTAVIMOD / GTA VI Mod Manager）
+# XI MOD 2.3.23 · 全游戏 Mod 管理器（GTAVIMOD / GTA VI Mod Manager）
 
 GTAVIMOD（XI MOD）是面向 Windows 的本地全游戏 Mod 平台：从 GTA6 专用管理器升级为不限游戏数量的 Mod 库（内置预设 + 本机扫描/手动添加 + 联网目录），保留 GTA VI 深度适配，同时为每款游戏提供独立专题页、攻略玩法、按需精校、Steam 风格进度与真实 Mod 目录。
 
-当前版本：**2.3.22**（2026-12-28） · 开源许可证：[MIT](./LICENSE)
+当前版本：**2.3.23**（2026-12-28） · 开源许可证：[MIT](./LICENSE)
 
 作者：**XxxX** · 感谢：**NO cap** · 反馈邮箱：**3284954548@qq.com** · 项目 GitHub Issues
 
 > 开源与发布指南见 [OPEN_SOURCE.md](./OPEN_SOURCE.md)，参与开发见 [CONTRIBUTING.md](./CONTRIBUTING.md)，安全策略见 [SECURITY.md](./SECURITY.md)。
 
 ---
+
+## 2.3.23 更新：全网搜索接入自动翻译，站点与账号配置小白化
+
+- **全网搜索支持自动翻译**：搜索结果标题和简介接入与「库内推荐」同一套自动翻译与译文缓存，默认显示当前界面语言（机器翻译），带「机翻」标记；工具栏可开关「自动翻译」，关闭后显示原文。
+- **全网搜索页简化**：默认只查询可直接使用的 Nexus Mods、Thunderstore（配置 CurseForge Key 后自动出现 CurseForge），未连接或需 Key 的站点不再占用大版面；「转入下载器」改为「下载这个 Mod」，「查看来源」改为「打开原网页」。
+- **设置 → 站点与账号小白化**：顶部先说明「不填 Key 也能用哪些站点」；CurseForge Key 给出 1-2-3 三步操作；Steam / VirusTotal / GitHub Token / mod.io 收进「更多可选 Key」折叠区；同步中心、自动同步、翻译术语词典和连通性诊断收进「高级」折叠区。
 
 ## 2.3.22 更新：署名改为「作者 XxxX · 感谢 NO cap」，补充 GTAVIMOD 搜索关键词
 
