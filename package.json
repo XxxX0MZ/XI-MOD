@@ -1,11 +1,11 @@
 {
   "name": "xi-mod",
-  "version": "2.3.21",
+  "version": "2.3.22",
   "private": true,
   "description": "XI MOD · 本地全游戏 Mod 管理器（Windows 桌面 Web UI，Node 内置模块零依赖）",
   "main": "server.js",
   "license": "MIT",
-  "author": "XxxX, NO CAP",
+  "author": "XxxX · Thanks NO cap",
   "scripts": {
     "start": "node server.js",
     "check": "node scripts/check.js",

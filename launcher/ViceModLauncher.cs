@@ -14,18 +14,18 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: System.Reflection.AssemblyTitle("XI MOD")]
 [assembly: System.Reflection.AssemblyProduct("XI MOD")]
-[assembly: System.Reflection.AssemblyCompany("XxxX, NO CAP")]
-[assembly: System.Reflection.AssemblyCopyright("© 2026 XxxX, NO CAP · MIT License")]
-[assembly: System.Reflection.AssemblyVersion("2.3.21.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.3.21.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("2.3.21")]
+[assembly: System.Reflection.AssemblyCompany("XxxX · Thanks NO cap")]
+[assembly: System.Reflection.AssemblyCopyright("© 2026 XxxX · Thanks NO cap · MIT License")]
+[assembly: System.Reflection.AssemblyVersion("2.3.22.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.3.22.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("2.3.22")]
 
 namespace VIMODLauncher
 {
     static class Program
     {
         static readonly string AppTitle = "XI MOD";
-        static readonly string AppVersion = "2.3.21";
+        static readonly string AppVersion = "2.3.22";
         static string BaseDir;
         static string WebViewDir;
         static string NodeExe;

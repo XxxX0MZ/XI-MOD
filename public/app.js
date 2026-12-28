@@ -1749,7 +1749,7 @@
     L.push('=== VI MOD Diagnostic Report ===');
     L.push('Generated: ' + new Date().toLocaleString());
     L.push('App version: ' + (b.appVersion || 'unknown') + ' · UI language: ' + ((window.XI18N && window.XI18N.lang) || 'zh-CN'));
-    L.push('Author: XxxX, NO CAP · Feedback: 3284954548@qq.com · GitHub Issues');
+    L.push('Author: XxxX · Thanks: NO cap · Feedback: 3284954548@qq.com · GitHub Issues');
     L.push('');
     L.push('[Environment]');
     L.push('Game folder: ' + ((b.config && b.config.gameDir) || '(unset)'));

@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  /* VI MOD i18n — XxxX, NO CAP · feedback via GitHub Issues
+  /* VI MOD i18n — XxxX · Thanks NO cap · feedback via GitHub Issues
      Languages: 简体中文 (source), 繁體中文, English, Français, 日本語
      UI strings use the dictionary below; unseen runtime text falls back to /api/translate + local cache.
      Mod descriptions are translated separately (data-mod-desc) by translateModNodes(). */
@@ -455,7 +455,7 @@
     "这组色相/饱和度无法达标，请降低饱和度后重试": "This hue/saturation cannot reach the target; lower saturation and retry",
     "反馈日志 ZIP": "Feedback log ZIP",
     "打包反馈日志 ZIP": "Package feedback log ZIP",
-    "自动收集诊断报告、脱敏后的设置、Mod 摘要与最近日志；不包含 GitHub Token。作者 XxxX, NO CAP · GitHub Issues": "Collects diagnostics, redacted settings, mod summary and recent logs; excludes GitHub Token. Author XxxX, NO CAP · GitHub Issues",
+    "自动收集诊断报告、脱敏后的设置、Mod 摘要与最近日志；不包含 GitHub Token。作者 XxxX · 感谢 NO cap · GitHub Issues": "Collects diagnostics, redacted settings, mod summary and recent logs; excludes GitHub Token. Author XxxX · Thanks NO cap · GitHub Issues",
     "反馈日志包已生成并开始下载": "Feedback log package created and downloading",
     "反馈日志包已生成并开始下载：": "Feedback log package created and downloading: ",
     "打包反馈日志失败：": "Failed to package feedback logs: ",
@@ -820,7 +820,7 @@
     "这组色相/饱和度无法达标，请降低饱和度后重试": "Cette teinte/saturation ne peut pas atteindre la cible ; réduisez la saturation et réessayez",
     "反馈日志 ZIP": "ZIP des journaux de retour",
     "打包反馈日志 ZIP": "Créer le ZIP de retour",
-    "自动收集诊断报告、脱敏后的设置、Mod 摘要与最近日志；不包含 GitHub Token。作者 XxxX, NO CAP · GitHub Issues": "Collecte le diagnostic, les paramètres expurgés, le résumé des mods et les journaux récents ; sans jeton GitHub. Auteur XxxX, NO CAP · GitHub Issues",
+    "自动收集诊断报告、脱敏后的设置、Mod 摘要与最近日志；不包含 GitHub Token。作者 XxxX · 感谢 NO cap · GitHub Issues": "Collecte le diagnostic, les paramètres expurgés, le résumé des mods et les journaux récents ; sans jeton GitHub. Auteur XxxX · Merci NO cap · GitHub Issues",
     "反馈日志包已生成并开始下载": "Paquet de journaux créé et téléchargement lancé",
     "反馈日志包已生成并开始下载：": "Paquet de journaux créé et téléchargement lancé : ",
     "打包反馈日志失败：": "Échec de la création du paquet de journaux : ",
@@ -1185,7 +1185,7 @@
     "这组色相/饱和度无法达标，请降低饱和度后重试": "この色相/彩度では基準に届きません。彩度を下げて再試行してください",
     "反馈日志 ZIP": "フィードバックログ ZIP",
     "打包反馈日志 ZIP": "フィードバックログ ZIP を作成",
-    "自动收集诊断报告、脱敏后的设置、Mod 摘要与最近日志；不包含 GitHub Token。作者 XxxX, NO CAP · GitHub Issues": "診断レポート、秘匿化した設定、Mod 概要、最近のログを収集します。GitHub Token は含みません。作者 XxxX, NO CAP · GitHub Issues",
+    "自动收集诊断报告、脱敏后的设置、Mod 摘要与最近日志；不包含 GitHub Token。作者 XxxX · 感谢 NO cap · GitHub Issues": "診断レポート、秘匿化した設定、Mod 概要、最近のログを収集します。GitHub Token は含みません。作者 XxxX · 感謝 NO cap · GitHub Issues",
     "反馈日志包已生成并开始下载": "フィードバックログ ZIP を作成してダウンロードを開始しました",
     "反馈日志包已生成并开始下载：": "フィードバックログ ZIP を作成してダウンロードを開始：",
     "打包反馈日志失败：": "フィードバックログの作成に失敗：",

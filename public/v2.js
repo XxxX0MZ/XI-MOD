@@ -3825,7 +3825,7 @@ function renderSettingsHTML() {
       <div class="settings-pane" id="settingsPane">${renderSettingsPane(pane)}</div>
     </div>
     <footer class="settings-footer">
-      <div class="sf-left"><span class="sf-author"><b>XI MOD</b> 开源项目</span><span class="sf-dot">·</span><span>作者 XxxX, NO CAP</span><span class="sf-dot">·</span><span>反馈邮箱 <a href="mailto:3284954548@qq.com">3284954548@qq.com</a></span></div>
+      <div class="sf-left"><span class="sf-author"><b>XI MOD</b> 开源项目</span><span class="sf-dot">·</span><span>作者 XxxX · 感谢 NO cap</span><span class="sf-dot">·</span><span>反馈邮箱 <a href="mailto:3284954548@qq.com">3284954548@qq.com</a></span></div>
       <div class="sf-right"><span>XI MOD v${esc(boot.version || '2.3.12')}</span><span class="sf-dot">·</span><span>本机数据 · MIT 开源项目</span></div>
     </footer>
   </div>`;
@@ -3919,7 +3919,7 @@ function renderSettingsPane(pane) {
   return `<section class="set-section"><h3>XI MOD ${esc(boot.version || '2.3.12')}</h3><p class="set-desc">全游戏 Mod 管理器。</p>
     <div class="set-card">
       <div class="set-row"><div class="set-label"><b>版本</b><small>${esc(boot.version || '2.3.12')}</small></div><div class="set-ctrl"><span class="pill accent">v${esc(boot.version || '2.3.12')}</span><span class="pill">Node 内置服务</span></div></div>
-      <div class="set-row"><div class="set-label"><b>作者</b><small>项目署名</small></div><div class="set-ctrl"><span class="pill accent">XxxX, NO CAP</span></div></div>
+      <div class="set-row"><div class="set-label"><b>署名</b><small>作者 XxxX · 感谢 NO cap</small></div><div class="set-ctrl"><span class="pill accent">XxxX · 感谢 NO cap</span></div></div>
       <div class="set-row"><div class="set-label"><b>反馈邮箱</b><small>问题反馈、反馈日志包请发送到</small></div><div class="set-ctrl"><a class="btn small" href="mailto:3284954548@qq.com">3284954548@qq.com</a></div></div>
       <div class="set-row"><div class="set-label"><b>GitHub Issues</b><small>项目仓库提交 Issue</small></div><div class="set-ctrl"><button class="btn small ghost" data-action="open-url" data-url="https://github.com/zhangjintao3030-ai/XI-MOD/issues">${ic('external', 14)} 打开反馈</button></div></div>
       <div class="set-row"><div class="set-label"><b>主要功能</b><small>游戏库 · Mod 推荐 · 查毒检测 · 风灵月影修改器 · 多语言界面</small></div><div class="set-ctrl"><button class="btn small" data-action="open-discover">${ic('discover', 14)} 去看 Mod 推荐</button></div></div>

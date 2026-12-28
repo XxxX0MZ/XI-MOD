@@ -1,14 +1,19 @@
-# XI MOD 2.3.21 · 全游戏 Mod 管理器
+# XI MOD 2.3.22 · 全游戏 Mod 管理器（GTAVIMOD / GTA VI Mod Manager）
 
-面向 Windows 的本地全游戏 Mod 平台：从 GTA6 专用管理器升级为不限游戏数量的 Mod 库（内置预设 + 本机扫描/手动添加 + 联网目录），保留 GTA VI 深度适配，同时为每款游戏提供独立专题页、攻略玩法、按需精校、Steam 风格进度与真实 Mod 目录。
+GTAVIMOD（XI MOD）是面向 Windows 的本地全游戏 Mod 平台：从 GTA6 专用管理器升级为不限游戏数量的 Mod 库（内置预设 + 本机扫描/手动添加 + 联网目录），保留 GTA VI 深度适配，同时为每款游戏提供独立专题页、攻略玩法、按需精校、Steam 风格进度与真实 Mod 目录。
 
-当前版本：**2.3.21**（2026-12-28） · 开源许可证：[MIT](./LICENSE)
+当前版本：**2.3.22**（2026-12-28） · 开源许可证：[MIT](./LICENSE)
 
-作者：**XxxX, NO CAP** · 反馈邮箱：**3284954548@qq.com** · 项目 GitHub Issues
+作者：**XxxX** · 感谢：**NO cap** · 反馈邮箱：**3284954548@qq.com** · 项目 GitHub Issues
 
 > 开源与发布指南见 [OPEN_SOURCE.md](./OPEN_SOURCE.md)，参与开发见 [CONTRIBUTING.md](./CONTRIBUTING.md)，安全策略见 [SECURITY.md](./SECURITY.md)。
 
 ---
+
+## 2.3.22 更新：署名改为「作者 XxxX · 感谢 NO cap」，补充 GTAVIMOD 搜索关键词
+
+- **修改全站署名**：按作者要求，将设置页、关于、页面页脚、经典界面、反馈日志包、启动器元数据与 `package.json` 的署名统一改为「作者 XxxX · 感谢 NO cap」，反馈邮箱保持 `3284954548@qq.com`。
+- **方便 GitHub 搜索**：README 顶部加入 `GTAVIMOD` / `GTA VI Mod Manager` 关键词；建议同时在仓库 About 的 Description 和 Topics 里填写 `GTAVIMOD`、`GTA VI Mod Manager`、`gta6`、`mod-manager`。
 
 ## 2.3.21 更新：修复界面重叠与内置浏览器拦截，重做下载页和推荐三入口
 
@@ -22,13 +27,13 @@
 
 - **修复一键卸载误拦截**：修正安全目录检查把其它盘符路径长度与 Program Files 比较的问题；E:\GTA6\GTA6.Xbox 等非系统盘游戏目录现在能正确进入卸载确认；仍保护磁盘根目录、Program Files / Windows / WindowsApps / Users 根等系统位置。
 - **Steam 本地时长读取去重**：多个账号与大小写重复路径只读取一次 localconfig.vdf，避免重复扫描；Steam 游戏从本机账号读取累计时长，非 Steam 游戏、GTA VI、VALORANT 等通过 XI MOD 本机进程计时与可读存档字段统计。
-- **版本**：2.3.20 替代 2.3.19 发布包，包含游玩时长同步、一键卸载、内置仓库与 XxxX, NO CAP 署名。
+- **版本**：2.3.20 替代 2.3.19 发布包，包含游玩时长同步、一键卸载、内置仓库与 XxxX · 感谢 NO cap 署名。
 ## 2.3.19 更新：游玩时长同步、一键卸载、内置更新仓库与署名
 
 - **游玩时长同步（全游戏，不局限 Steam）**：自动监听所有已安装游戏的运行进程，无论从 XI MOD、Steam、桌面快捷方式还是其他启动器启动都会记录时长；同时读取本机 Steam `localconfig.vdf`（配置 Steam Web API Key 后也会同步官方账号 `playtime_forever`）以及存档中可读的 `playtime` 字段。游戏专题页和游戏卡片显示累计游玩时长，可点「同步时长」重新读取，数据来源会如实标注，读不到不会伪造。
 - **一键卸载游戏**：游戏专题页新增「卸载游戏」，先给出卸载方式确认：Steam 游戏调用官方 `steam://uninstall/<appid>`，其他游戏查找 Windows 注册表登记的系统官方卸载程序；没有官方卸载器且目录可安全删除时提供明确的「删除游戏目录」确认。游戏运行中会阻止卸载，XI MOD 的存档备份不会被删除。
 - **内置更新仓库**：`catalog/app-meta.json` 默认写入 `zhangjintao3030-ai/XI-MOD`，安装后设置页直接显示已配置仓库，可检查并接收 GitHub Release 更新。
-- **作者与反馈署名**：作者署名更新为 **XxxX, NO CAP**，设置页页脚与「关于 XI MOD」、经典版界面及反馈日志包均显示作者与反馈邮箱 **3284954548@qq.com**。
+- **作者与反馈署名**：作者署名更新为 **XxxX · 感谢 NO cap**，设置页页脚与「关于 XI MOD」、经典版界面及反馈日志包均显示作者与反馈邮箱 **3284954548@qq.com**。
 - **更新说明**：本版本同步更新 `package.json`、服务端、界面、启动器与发布工作流所需的版本信息，用于发布 2.3.19 安装包。
 
 ## 2.3.18 更新：新手引导只展示一次，本地偏好重启不丢
@@ -370,7 +375,7 @@
 - 窗口可自由拖拽缩放，`<800px` 自动窄屏布局（预览抽屉、单列卡片）。
 - 完整柔和动画（卡片入场、悬停、弹窗、Toast、主题过渡），可在设置中关闭动画（`no-motion`）。
 - 软件图标为自研黑白配色：黑色圆角底 + 白色细描边 + 白色 X 交叉与中心菱形节点（16–256 多尺寸 ICO，同时用于 `VI MOD.exe`、浏览器标签页与侧栏 Logo）。
-- 界面全部自研，深黑高对比、圆角胶囊；侧栏底部与「设置 → 关于」标注作者 XxxX, NO CAP 与反馈邮箱。
+- 界面全部自研，深黑高对比、圆角胶囊；侧栏底部与「设置 → 关于」标注作者 XxxX · 感谢 NO cap 与反馈邮箱。
 
 ---
 
@@ -378,7 +383,7 @@
 
 ```
 XI MOD\
-├─ XI MOD.exe              双击启动（C# 启动器，源码：launcher\ViceModLauncher.cs，作者 XxxX, NO CAP）
+├─ XI MOD.exe              双击启动（C# 启动器，源码：launcher\ViceModLauncher.cs，作者 XxxX · 感谢 NO cap）
 ├─ launcher\
 │  ├─ ViceModLauncher.cs   Windows 启动器源码（.NET Framework 4.x WinForms）
 │  └─ README.md            启动器构建与自检说明
