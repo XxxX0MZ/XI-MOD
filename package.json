@@ -1,6 +1,6 @@
 {
   "name": "xi-mod",
-  "version": "2.3.20",
+  "version": "2.3.21",
   "private": true,
   "description": "XI MOD · 本地全游戏 Mod 管理器（Windows 桌面 Web UI，Node 内置模块零依赖）",
   "main": "server.js",

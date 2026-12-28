@@ -2303,13 +2303,30 @@ function renderDiscoverHTML() {
       </div>
       <aside class="disc-hero-side">
         <div class="disc-hero-top">
-          <div class="segmented rec-tabs"><button class="${R.tab === 'lib' ? 'on' : ''}" data-action="rec-tab" data-tab="lib">库内推荐</button><button class="${R.tab === 'web' ? 'on' : ''}" data-action="rec-tab" data-tab="web">全网搜索</button><button class="${R.tab === 'fling' ? 'on' : ''}" data-action="rec-tab" data-tab="fling">风灵月影修改器</button></div>
+          <span class="disc-mode-caption">当前浏览方式</span>
           <button class="btn small ghost" data-action="goto-sources">${ic('settings', 14)} 来源与账号</button>
         </div>
         <div class="disc-hero-stats" id="recHeroStats">${renderRecHeroStatsHTML()}</div>
-        <p class="disc-hero-note">已接入 Nexus Mods、Modrinth、Thunderstore、GameBanana、GitHub。CurseForge / mod.io / Steam 创意工坊需配置 Key；Steam 创意工坊会在设置 → 站点与账号中填写免费的 Web API Key。</p>
+        <p class="disc-hero-note">已接入 Nexus Mods、Modrinth、Thunderstore、GameBanana、GitHub；CurseForge / mod.io / Steam 创意工坊在「来源与账号」配置 Key 后可用。</p>
       </aside>
     </section>
+    <div class="rec-mode-bar" role="tablist" aria-label="Mod 推荐方式">
+      <button class="rec-mode-tab ${R.tab === 'lib' ? 'on' : ''}" role="tab" aria-selected="${R.tab === 'lib'}" data-action="rec-tab" data-tab="lib">
+        <span class="rmt-ic">${ic('library', 18)}</span>
+        <span class="rmt-copy"><b>库内推荐</b><small>只看自己游戏库里已装的 Mod</small></span>
+        ${R.tab === 'lib' ? '<span class="rmt-check">当前</span>' : ''}
+      </button>
+      <button class="rec-mode-tab ${R.tab === 'web' ? 'on' : ''}" role="tab" aria-selected="${R.tab === 'web'}" data-action="rec-tab" data-tab="web">
+        <span class="rmt-ic">${ic('search', 18)}</span>
+        <span class="rmt-copy"><b>全网搜索</b><small>跨多个 Mod 网站找新 Mod</small></span>
+        ${R.tab === 'web' ? '<span class="rmt-check">当前</span>' : ''}
+      </button>
+      <button class="rec-mode-tab ${R.tab === 'fling' ? 'on' : ''}" role="tab" aria-selected="${R.tab === 'fling'}" data-action="rec-tab" data-tab="fling">
+        <span class="rmt-ic">${ic('cube', 18)}</span>
+        <span class="rmt-copy"><b>风灵月影修改器</b><small>从 FLiNG 官网搜索并部署修改器</small></span>
+        ${R.tab === 'fling' ? '<span class="rmt-check">当前</span>' : ''}
+      </button>
+    </div>
     ${R.tab === 'lib' ? renderRecBodyHTML() : R.tab === 'fling' ? renderFlingBodyHTML() : renderWebBodyHTML()}
   </div>`;
 }
@@ -3625,26 +3642,38 @@ function collectDiscoverInputs() {
 /* ============================== 下载中心 ============================== */
 function renderDownloadsHTML() {
   const conns = boot.settings.connections || 8;
-  return `<div class="page">
+  const tasks = state.downloads || [];
+  return `<div class="page dl-page">
     <div class="page-head">
-      <div><div class="eyebrow">DOWNLOAD CENTER</div><h1 class="page-title">下载与<em>任务</em></h1><p class="page-sub">多连接下载、断点续传与本地缓存。</p></div>
-      <div class="head-actions"><span class="pill accent">当前 ${conns} 连接 / 任务</span></div>
+      <div><div class="eyebrow">DOWNLOAD CENTER</div><h1 class="page-title">下载 <em>Mod</em></h1><p class="page-sub">粘贴下载链接，点「开始下载」就行。</p></div>
     </div>
-    <div class="dl-stats" id="dlStats">${renderDlStatsHTML()}</div>
-    <div class="dl-form">
-      <div><label class="field-label">下载链接（http / https）</label><input id="dlUrl" class="input" placeholder="Mod 压缩包直链，例如 https://…/mod.zip"></div>
-      <div><label class="field-label">保存名称（可选）</label><input id="dlName" class="input" placeholder="自动识别"></div>
-      <div><label class="field-label">归属游戏（可选）</label><select id="dlGame" class="input"><option value="">不指定</option>${boot.games.map(g => `<option value="${escAttr(g.id)}">${esc(g.short || g.name)}</option>`).join('')}</select></div>
-      <div><label class="field-label">备用镜像（可选，每行一个）</label><textarea id="dlMirrors" class="input" rows="1" placeholder="镜像直链，每行一个"></textarea></div>
-      <div><label class="field-label">期望 SHA256（可选，64 位十六进制）</label><input id="dlSha256" class="input" placeholder="可选，下载完成后校验" spellcheck="false"></div>
-      <button class="btn primary lg" data-action="dl-start">${ic('download', 16)} 开始下载</button>
+    <div class="dl-simple-card">
+      <div>
+        <label class="field-label dl-step-label" for="dlUrl"><span class="dl-step-num">1</span> 粘贴 Mod 下载链接</label>
+        <div class="dl-url-row">
+          <input id="dlUrl" class="input" placeholder="https:// 开头的下载链接，例如 https://…/mod.zip" spellcheck="false" autocomplete="off">
+          <button class="btn ghost" data-action="dl-paste" title="从剪贴板读取链接">粘贴</button>
+        </div>
+      </div>
+      <div>
+        <label class="field-label dl-step-label" for="dlGame"><span class="dl-step-num">2</span> 保存到哪个游戏（可选）</label>
+        <select id="dlGame" class="input"><option value="">先不指定</option>${boot.games.map(g => `<option value="${escAttr(g.id)}">${esc(g.short || g.name)}</option>`).join('')}</select>
+      </div>
+      <button class="btn primary lg dl-start-btn" data-action="dl-start">${ic('download', 17)} 开始下载</button>
+      <details class="dl-advanced">
+        <summary>高级选项（一般不用改）</summary>
+        <div class="dl-adv-grid">
+          <div><label class="field-label">保存名称（可选）</label><input id="dlName" class="input" placeholder="默认自动识别"></div>
+          <div><label class="field-label">期望 SHA256（可选）</label><input id="dlSha256" class="input" placeholder="64 位校验码，通常不用填" spellcheck="false"></div>
+          <div class="dl-adv-span2"><label class="field-label">备用镜像（可选，每行一个）</label><textarea id="dlMirrors" class="input" rows="2" placeholder="主链接下载失败时使用，每行一个备用链接"></textarea></div>
+          <div class="dl-adv-span2"><label class="field-label">同时下载连接数</label><div class="dl-conn-row">${[4, 8, 16].map(n => `<button class="btn small ${conns === n ? 'soft' : 'ghost'}" data-action="dl-conn" data-n="${n}">${n} 连接</button>`).join('')}<span class="faint">默认 8 连接即可。</span></div></div>
+        </div>
+      </details>
     </div>
+    <div class="dl-stat-bar" id="dlStatsWrap" style="display:${tasks.length ? 'flex' : 'none'}"><div class="dl-stats" id="dlStats">${renderDlStatsHTML()}</div></div>
+    <div class="dl-tasks-head"><h3>下载任务</h3><span class="faint" id="dlTaskCount">${tasks.length ? `共 ${tasks.length} 个` : ''}</span></div>
     <div class="dl-tasks" id="dlTaskList">${renderDlTasksHTML()}</div>
-    <div class="engine-note">
-      <b>传输说明</b>：${conns} 连接分片 · 断点续传 · 缓存秒传。<br>
-      缓存目录：${esc((boot.cache && boot.cache.downloadsDir) || 'data/downloads')}　
-      <span style="display:inline-flex;gap:6px;margin-left:8px">${[4, 8, 16].map(n => `<button class="btn small ${conns === n ? 'soft' : 'ghost'}" data-action="dl-conn" data-n="${n}">${n} 连接</button>`).join('')}</span>
-    </div>
+    <div class="dl-cache-note">下载完成后，点任务右侧的「导入到游戏」即可；也可以点「打开文件」自己处理。保存位置：<code>${esc((boot.cache && boot.cache.downloadsDir) || 'data/downloads')}</code></div>
   </div>`;
 }
 function dlStats() {
@@ -3656,11 +3685,19 @@ function dlStats() {
 }
 function renderDlStatsHTML() {
   const st = dlStats();
-  return `<div class="dl-stat"><b>${fmtSpeed(st.speed)}</b><span>当前总速度</span></div><div class="dl-stat"><b>${st.active}</b><span>进行中</span></div><div class="dl-stat"><b>${st.done}</b><span>已完成</span></div><div class="dl-stat"><b>${boot.settings.connections || 8}</b><span>并发连接 / 任务</span></div>`;
+  return `<div class="dl-stat"><b>${fmtSpeed(st.speed)}</b><span>总速度</span></div><div class="dl-stat"><b>${st.active}</b><span>下载中</span></div><div class="dl-stat"><b>${st.done}</b><span>已完成</span></div><div class="dl-stat"><b>${st.total}</b><span>全部任务</span></div>`;
 }
 function renderDlTasksHTML() {
   const tasks = state.downloads || [];
-  if (!tasks.length) return `<div class="empty"><b>还没有下载任务</b>粘贴 Mod 直链，或从「Mod 推荐 → 全网搜索」下载。</div>`;
+  if (!tasks.length) return `<div class="dl-guide">
+    <b>还没有下载任务</b>
+    <p>按上面两步操作即可；也可以从「Mod 推荐」里直接点下载。</p>
+    <div class="dl-guide-steps">
+      <div class="dl-guide-step"><span class="dl-step-num">1</span><div><strong>复制下载链接</strong><small>http:// 或 https:// 开头的压缩包链接</small></div></div>
+      <div class="dl-guide-step"><span class="dl-step-num">2</span><div><strong>粘贴并开始下载</strong><small>粘贴到上面的输入框，点「开始下载」</small></div></div>
+      <div class="dl-guide-step"><span class="dl-step-num">3</span><div><strong>完成后导入游戏</strong><small>在任务卡片上点「导入到游戏」</small></div></div>
+    </div>
+  </div>`;
   return tasks.map(t => {
     const pct = t.total ? Math.min(100, Math.round((t.received / t.total) * 100)) : 0;
     const stLabel = ({ queued: '排队中', connecting: '探测链接', downloading: '下载中', paused: '已暂停', completed: '已完成', error: '出错', cancelled: '已取消' })[t.status] || t.status;
@@ -3691,8 +3728,11 @@ function renderDlTasksHTML() {
 }
 function updateDownloadsDynamic() {
   if (state.nav !== 'downloads') return;
-  const st = $('#dlStats'), list = $('#dlTaskList');
+  const tasks = state.downloads || [];
+  const st = $('#dlStats'), list = $('#dlTaskList'), wrap = $('#dlStatsWrap'), cnt = $('#dlTaskCount');
   if (st) st.innerHTML = renderDlStatsHTML();
+  if (wrap) wrap.style.display = tasks.length ? 'flex' : 'none';
+  if (cnt) cnt.textContent = tasks.length ? `共 ${tasks.length} 个` : '';
   if (list) list.innerHTML = renderDlTasksHTML();
   updateDlBadge();
 }
@@ -3729,8 +3769,9 @@ async function startDownloadFromForm() {
   const gameId = ($('#dlGame') || {}).value || '';
   const mirrors = String(($('#dlMirrors') || {}).value || '').split(/\r?\n/).map(x => x.trim()).filter(x => /^https?:\/\//i.test(x));
   const sha256 = String(($('#dlSha256') || {}).value || '').trim().toLowerCase();
-  if (!/^https?:\/\//i.test(url.trim())) { toast('请输入以 http:// 或 https:// 开头的下载链接', 'err'); return; }
-  if (sha256 && !/^[a-f0-9]{64}$/.test(sha256)) { toast('期望 SHA256 必须是 64 位十六进制字符串', 'err'); return; }
+  if (!url.trim()) { toast('请先粘贴 Mod 下载链接', 'warn'); const inp = $('#dlUrl'); if (inp) inp.focus(); return; }
+  if (!/^https?:\/\//i.test(url.trim())) { toast('链接要以 http:// 或 https:// 开头', 'err'); return; }
+  if (sha256 && !/^[a-f0-9]{64}$/.test(sha256)) { toast('SHA256 校验码需要 64 位，不校验就留空', 'err'); return; }
   try {
     const r = await api('/api/v2/downloads/start', { method: 'POST', body: { url: url.trim(), name: name.trim(), gameId, mirrors, sha256 } });
     if ($('#dlUrl')) $('#dlUrl').value = ''; if ($('#dlName')) $('#dlName').value = ''; if ($('#dlMirrors')) $('#dlMirrors').value = ''; if ($('#dlSha256')) $('#dlSha256').value = '';
@@ -4604,13 +4645,13 @@ function inAppBrowserHTML() {
     <div class="iab-top">
       <button class="iab-btn" data-action="browser-back" title="后退" ${B.history.length <= 1 ? 'disabled' : ''}>${ic('back', 16)}</button>
       <button class="iab-btn" data-action="browser-reload" title="刷新">${ic('refresh', 16)}</button>
-      <div class="iab-urlwrap">${ic('globe', 14)}<input id="inAppUrl" class="iab-url" value="${escAttr(B.url)}" spellcheck="false" autocomplete="off" aria-label="地址"></div>
-      <button class="btn small primary" data-action="browser-go">前往</button>
-      <button class="btn small primary" data-action="browser-download-import" title="从当前来源页提取所有压缩包直链，可单个或批量加入下载队列">${ic('download', 14)} 提取下载链接</button>
-      <button class="iab-btn iab-ext" data-action="browser-external" title="在系统浏览器打开">${ic('external', 15)}</button>
+      <div class="iab-urlwrap">${ic('globe', 14)}<input id="inAppUrl" class="iab-url" value="${escAttr(B.url)}" placeholder="输入网址，按回车打开" spellcheck="false" autocomplete="off" aria-label="网址"></div>
+      <button class="btn small" data-action="browser-go" title="在当前窗口打开输入的网址">打开网址</button>
+      <button class="btn small primary iab-ext" data-action="browser-external" title="在系统默认浏览器（Edge / Chrome 等）中打开当前网址">${ic('external', 15)} 用系统浏览器打开</button>
+      <button class="btn small ghost" data-action="browser-download-import" title="从当前来源页提取所有压缩包直链，可单个或批量加入下载队列">${ic('download', 14)} 提取下载链接</button>
       <button class="modal-close" data-action="close-modal" title="关闭">${ic('x', 16)}</button>
     </div>
-    <div class="iab-subbar"><span class="iab-dot"></span><b>App 内置浏览器</b><span>${esc(host || '')}</span><span class="grow"></span><span class="iab-note">页面经本机代理渲染 · 登录与复杂脚本可能受限</span></div>
+    <div class="iab-subbar"><span class="iab-dot"></span><b>内置浏览器</b><span>${esc(host || '')}</span><span class="grow"></span><span class="iab-note">复杂网页或登录页请用上方「用系统浏览器打开」</span></div>
     ${renderBrowserLinksHTML()}
     <div class="iab-frame-wrap"><div class="iab-loading"><span class="spinner"></span> 正在加载 ${esc(host)}…</div><iframe id="inAppFrame" class="iab-frame" sandbox="allow-scripts allow-forms allow-popups" referrerpolicy="no-referrer" title="App 内置浏览器"></iframe></div>
   </div>`;
@@ -4636,6 +4677,16 @@ function bindBrowserFrame() {
   const key = B.frameKey;
   clearTimeout(browserHideTimer);
   browserHideTimer = setTimeout(hideBrowserLoading, 7000);
+  const urlInp = $('#inAppUrl');
+  if (urlInp) urlInp.addEventListener('keydown', ev => {
+    if (ev.key !== 'Enter') return;
+    ev.preventDefault();
+    const v = urlInp.value.trim();
+    if (!v) { toast('请先输入网址', 'warn'); return; }
+    const u = normalizeWebUrl(v);
+    if (!u) { toast('网址格式不正确，例如 https://example.com', 'err'); return; }
+    loadInAppPage(u);
+  });
   f.addEventListener('load', () => {
     if (state.browser && state.browser.frameKey === key) { state.browser.loading = false; hideBrowserLoading(); }
   });
@@ -4650,7 +4701,7 @@ function bindBrowserFrame() {
     } catch (e) {
       if (state.browser && state.browser.frameKey === key) {
         const msg = String((e && e.message) || e || '加载失败').replace(/[<>&]/g, '');
-        f.srcdoc = '<!doctype html><meta charset="utf-8"><body style="margin:0;background:#0c0d14;color:#d7d9e6;font:14px/1.8 system-ui,sans-serif;padding:32px">页面加载失败：' + msg + '<br><br>可以点顶部右侧按钮在系统浏览器打开。</body>';
+        f.srcdoc = '<!doctype html><meta charset="utf-8"><body style="margin:0;background:#0c0d14;color:#d7d9e6;font:14px/1.8 system-ui,sans-serif;padding:32px">页面加载失败：' + msg + '<br><br>可以点上方「用系统浏览器打开」查看完整页面。</body>';
         hideBrowserLoading();
       }
     }
@@ -4663,7 +4714,7 @@ window.addEventListener('message', ev => {
   if (d.type === 'vi-browser-ready') hideBrowserLoading();
   if (d.type === 'vi-browser-external' && d.url) {
     const u = normalizeWebUrl(d.url);
-    if (u) api('/api/open-url', { method: 'POST', body: { url: u } }).catch(e => toast('无法打开系统浏览器：' + e.message, 'err'));
+    if (u) api('/api/open-url', { method: 'POST', body: { url: u } }).then(() => toast('已用系统浏览器打开', 'ok')).catch(e => toast('无法打开系统浏览器：' + e.message, 'err'));
   }
   if (d.type === 'vi-browser-nav' && state.browser && state.browser.open && d.url) {
     const u = normalizeWebUrl(d.url); if (u) loadInAppPage(u);
@@ -4995,10 +5046,24 @@ document.addEventListener('click', async ev => {
     case 'copy-link': { const url = el.dataset.url || ''; if (!url) break; try { await navigator.clipboard.writeText(url); toast('已复制来源链接', 'ok'); } catch (e) { toast('复制失败，请手动复制：' + url, 'err'); } break; }
     case 'open-url': { const url = el.dataset.url; if (!url) break; try { await api('/api/open-url', { method: 'POST', body: { url } }); } catch (e) { toast('无法打开链接：' + e.message, 'err'); } break; }
     case 'open-link': { ev.preventDefault(); openInAppBrowser(el.dataset.url || '', el.dataset.game || ''); break; }
-    case 'browser-go': { const inp = $('#inAppUrl'); if (inp && inp.value.trim()) loadInAppPage(inp.value.trim()); break; }
+    case 'browser-go': {
+        const inp = $('#inAppUrl'); const v = inp ? inp.value.trim() : '';
+        if (!v) { toast('请先输入网址', 'warn'); break; }
+        const u = normalizeWebUrl(v);
+        if (!u) { toast('网址格式不正确，例如 https://example.com', 'err'); break; }
+        loadInAppPage(u);
+        break;
+      }
     case 'browser-back': { if (state.browser.history.length > 1) { state.browser.history.pop(); const prev = state.browser.history[state.browser.history.length - 1]; loadInAppPage(prev, true); } break; }
     case 'browser-reload': loadInAppPage(state.browser.url); break;
-    case 'browser-external': if (state.browser.url) { try { await api('/api/open-url', { method: 'POST', body: { url: state.browser.url } }); } catch (e) { toast(e.message, 'err'); } } break;
+    case 'browser-external': {
+        const inp = $('#inAppUrl');
+        const u = normalizeWebUrl((inp && inp.value.trim()) || (state.browser && state.browser.url) || '');
+        if (!u) { toast('请先输入要打开的网址', 'warn'); break; }
+        try { await api('/api/open-url', { method: 'POST', body: { url: u } }); toast('已用系统浏览器打开', 'ok'); }
+        catch (e) { toast('无法打开系统浏览器：' + e.message, 'err'); }
+        break;
+      }
     case 'update-check': checkAppUpdate(false, true); break;
     case 'update-open': openUpdateModal(); break;
     case 'update-goto-settings': { closeModal(true); state.settingsTab = 'update'; navigate('#/settings'); break; }
@@ -5051,6 +5116,17 @@ document.addEventListener('click', async ev => {
       el.disabled = false; break;
     }
     case 'dl-start': startDownloadFromForm(); break;
+      case 'dl-paste': {
+        try {
+          const txt = await readClipboardPath();
+          const m = String(txt || '').match(/https?:\/\/[^\s"'<>]+/i);
+          const link = m ? m[0] : String(txt || '').trim();
+          if (!link) { toast('剪贴板里没有链接，请先复制下载链接', 'warn'); break; }
+          const inp = $('#dlUrl'); if (inp) { inp.value = link; inp.focus(); }
+          toast(m ? '已粘贴下载链接' : '已粘贴剪贴板内容', 'ok');
+        } catch (e) { toast(e.message || '读取剪贴板失败', 'err'); }
+        break;
+      }
     case 'dl-pause': case 'dl-resume': case 'dl-cancel': case 'dl-remove': case 'dl-open': downloadAction(act, el.dataset.id); break;
     case 'dl-conn': { const n = Number(el.dataset.n); if (await saveSetting({ connections: n })) { boot.settings.connections = n; toast('已设置每任务 ' + n + ' 连接', 'ok'); $('#view').innerHTML = renderDownloadsHTML(); afterDownloadsRender(); } break; }
     case 'ai-send': { const inp = $('#aiInput'); const q = inp ? inp.value : ''; if (inp) inp.value = ''; sendAI(q); break; }
