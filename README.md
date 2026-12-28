@@ -1,25 +1,312 @@
-# XI MOD 2.3.23 · 全游戏 Mod 管理器（GTAVIMOD / GTA VI Mod Manager）
+# XI MOD 2.3.23 · 有史以来最强的全游戏 Mod 管理器 / The Most Powerful All-in-One Mod Manager for Windows
 
-GTAVIMOD（XI MOD）是面向 Windows 的本地全游戏 Mod 平台：从 GTA6 专用管理器升级为不限游戏数量的 Mod 库（内置预设 + 本机扫描/手动添加 + 联网目录），保留 GTA VI 深度适配，同时为每款游戏提供独立专题页、攻略玩法、按需精校、Steam 风格进度与真实 Mod 目录。
+**GTAVIMOD / GTA VI Mod Manager / 全游戏 Mod 平台**
 
-当前版本：**2.3.23**（2026-12-28） · 开源许可证：[MIT](./LICENSE)
+[简体中文](#简体中文) · [English](#english) · [更新说明 / Release Notes](#更新说明--release-notes)
 
-作者：**XxxX** · 感谢：**NO cap** · 反馈邮箱：**3284954548@qq.com** · 项目 GitHub Issues
+当前版本 / Version：**2.3.23**（2026-12-28）  
+作者 / Author：**XxxX** · 感谢 / Thanks：**NO cap**  
+反馈邮箱 / Feedback：**3284954548@qq.com**  
+开源许可证 / License：[MIT](./LICENSE)
 
-> 开源与发布指南见 [OPEN_SOURCE.md](./OPEN_SOURCE.md)，参与开发见 [CONTRIBUTING.md](./CONTRIBUTING.md)，安全策略见 [SECURITY.md](./SECURITY.md)。
+> 相关文档 / Docs：[OPEN_SOURCE.md](./OPEN_SOURCE.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [SECURITY.md](./SECURITY.md) · [CHANGELOG.md](./CHANGELOG.md)
 
 ---
 
+# 简体中文
+
+## 这是什么
+
+**XI MOD（GTAVIMOD）** 是有史以来最强的 Windows 全游戏 Mod 管理器，也是目前对 **GTA VI 移植版 / PC 兼容环境**支持最完整的 Mod 平台。它最初为 GTA VI 深度适配，现在已经升级成不限游戏数量的全能 Mod 工作台：
+
+- 深度支持 **GTA VI 移植版与社区启动/加载器生态**：VODKA、Vodka Continued、Larp More Better（LMB）、VIctory、Darner、VISE、ViceHook、phone-kit、RPF 覆写、Luau 脚本与社区修改器都能统一识别和管理。
+- 统一管理你电脑上的游戏库与 Mod，支持 GTA VI、Minecraft、Skyrim、赛博朋克 2077、艾尔登法环、影之刃零、星露谷、博德之门 3 等不限数量的游戏。
+- 内置真实的 Mod 目录与多站点搜索：Nexus Mods 公共目录、Thunderstore、Modrinth、GameBanana、GitHub 等，支持全网搜索、自动翻译和一键下载。
+- 把顶级 Mod 管理器该有的功能全部装进一个本地 App：找 Mod、下载、导入、启用/停用、文件级冲突检测、依赖图、存档备份还原、查毒、游玩时长、Steam 成就、启动游戏与自动更新，一站式完成。
+- 数据全部保存在本机 `data/`，不需要注册 XI MOD 账号，也不会上传你的 Mod 文件或游戏存档。
+
+## 第一次使用：5 分钟上手
+
+### 1. 下载与启动
+
+1. 下载最新版压缩包并解压到一个空文件夹，例如 `D:\XI-MOD-2.3.18`（不要解压到桌面或系统目录里）。
+2. 双击 **`XI MOD.exe`**。
+3. 启动器会自动启动随包附带的本地服务 `runtime\node.exe`（只监听 `127.0.0.1`），并用 WebView2 / Edge 窗口打开界面。
+4. 关闭窗口即退出 App，本地服务也会一起结束。
+5. **不需要自己安装 Node.js**，`runtime\node.exe` 已随包附带；如果 Windows 提示缺少 WebView2，可安装 Microsoft Edge WebView2 Runtime，或让启动器回退到 Edge 窗口。
+
+> 第一次打开会自动扫描本机已安装的游戏、Steam 库和常见启动器；之后可在「设置 → 游戏目录更新源」或游戏专题页里修改路径。
+
+### 2. 游戏库
+
+- **查看游戏**：主页展示你库里已有的游戏，每张卡片显示就绪度、游玩时长与配置状态。
+- **扫描本机**：游戏库顶部「扫描本机」会只读检查 Steam、Epic、WeGame、Riot、腾讯游戏与 Windows 注册表，勾选后加入游戏库。
+- **添加游戏**：点「添加游戏」可按名称搜索内置目录、GameBanana 公开总表和 Steam 官方商店，也可以手动填写游戏名和安装路径。
+- **游戏专题页**：点任意游戏卡片进入专题页，可管理该游戏的 Mod、路径与适配、前置环境、启动器排行、攻略玩法、进度与成就、存档备份。
+
+### 3. 按需精校（路径与适配）
+
+第一次给某款游戏装 Mod 前，进入专题页的「路径与适配」点「按需精校」：
+
+1. App 会真实检查游戏安装目录、启动 exe、Mod 目录、加载器/前置与存档目录。
+2. 检查结果会让你确认或补选路径；GTA VI 支持 VODKA / Vodka Continued / LMB / VISE / ASI 通用目录等多启动器环境。
+3. 确认后写入该游戏的专属配置，之后才能安全导入或启停 Mod。
+4. 不想导入错位置时，先精校一次，再回来装 Mod。
+
+### 4. Mod 推荐：三种找 Mod 方式
+
+进入顶部「Mod 推荐」，上方有三个大入口：
+
+1. **库内推荐**：浏览已收录的 Mod 目录，可按游戏、主分类、标签、来源、收藏、已安装等筛选；支持分页、卡片详情、自动翻译和来源页跳转。
+2. **全网搜索**：跨外部站点实时搜索 Mod。
+   - 默认搜索 **Nexus Mods** 与 **Thunderstore**（无需 Key，直接可用）；配置 CurseForge Key 后会自动出现 CurseForge。
+   - 输入英文关键词通常更容易搜到，例如 `night sky`、`save`、`NSFW`、`sandbox`。
+   - 结果卡片会显示来源、版本和是否可下载；标题与简介默认自动翻译成当前界面语言，并带「机翻」标签。
+   - 右上角可切换「自动翻译：开 / 翻译外文」，关闭后查看原文；点卡片标题可看原始标题。
+   - 带「下载这个 Mod」按钮的结果会直接进入下载页；没有直链的结果点「打开原网页」查看或登录下载。
+3. **风灵月影修改器**：从官方站 `flingtrainer.com` 搜索修改器，选择目标游戏后可「下载并部署」到游戏目录的 `Trainers/`（仅建议单机模式使用）。
+
+### 5. 导入本地 Mod
+
+- 直接把 `.zip / .7z / .rar` 压缩包或整个文件夹**拖进窗口**，或点顶部「导入 Mod」选择文件。
+- 流程：上传 → 解压/识别结构 → 安装计划预览 → 备份并确认覆盖 → 安装启用。
+- App 会区分 VISE 插件、phone-kit App、RPF 覆写、Luau 脚本、ASI/DLL Mod、KAW 武器包等类型，并把文件放入对应 Mod 目录。
+- **安全规则**：
+  - 不执行 Mod 包内的 `exe / bat / cmd / ps1` 安装器。
+  - 不覆盖加载器核心文件（如 `vise_core.dll`、`vise-*.asi`、`phone-kit.asi`）。
+  - 覆盖同名文件前会先备份到 `data/v2/import-backups/`，并二次确认。
+  - 游戏或启动器正在运行时，会阻止安装、启停和卸载。
+
+### 6. 下载 Mod
+
+顶部「下载」页：
+
+1. 把 Mod 下载链接粘贴到「1. 粘贴 Mod 下载链接」，也可以点「粘贴」读取剪贴板。
+2. 可选「2. 保存到哪个游戏」。
+3. 点「开始下载」。
+4. 下载完成后，在下载任务右侧点「导入到游戏」；也可以点「打开文件」自己处理。
+
+高级选项默认折叠，一般不用改：保存名称、期望 SHA256、备用镜像、同时下载连接数（4 / 8 / 16，默认 8）。下载器支持断点续传、暂停/继续、多连接分片和本地缓存秒传。
+
+### 7. 设置 → 站点与账号（怎么配置）
+
+**新手记住一句话：不填任何 Key 也能正常搜索和下载常用站点。**
+
+- 已经能用、无需配置：Thunderstore、Nexus Mods 公共目录、Modrinth、GameBanana、GitHub。
+- **CurseForge API Key（可选）**：只有想搜 CurseForge 的 Mod（如 Minecraft）时才需要填。
+  1. 点「去申请 CurseForge Key」打开官网并登录。
+  2. 在控制台创建一个 API Key 并整串复制。
+  3. 回到 XI MOD 粘贴到输入框，点「保存」，再点「测试」；显示测试通过即可。
+- **更多可选 Key（一般不用填）**：Steam Web API Key（Steam 创意工坊 / 成就）、VirusTotal API Key（云端查毒补充）、GitHub Token（增加 GitHub 搜索仓库数量）、mod.io API Key。这些 Key 全部只保存在本机，不会提交到仓库。
+- **高级折叠区**：同步中心、自动同步全站目录、翻译术语词典与术语表、来源连通性诊断都在「同步、翻译术语与诊断（高级）」里，一般不用动。
+
+### 8. 启动游戏与 GTA VI 多启动器
+
+- 游戏专题页左侧有「启动游戏」按钮，可选择通过启动器启动或直接启动游戏本体。
+- **GTA VI 移植版/PC 兼容环境全覆盖**：支持自动识别多种社区启动器与加载器环境，包括 VODKA、Vodka Continued、Larp More Better（LMB）、LarpCity / LARP、larp-amd、VODKA-RDNA、MiniXS、VIctory、Darner、VISE 等。
+- 支持 GTA VI 常见 Mod 形态：VISE 插件、phone-kit 手机 App、RPF 覆写、Luau 脚本、ASI/DLL 与社区修改器；前置检测会按当前启动器真实目录动态判断。
+- 启动失败时会告诉你缺少哪个 exe 或路径不对，并引导到「路径与适配」修正。
+- XI MOD 不会自动下载或替换启动器版本，也不会修改游戏画质设置。
+
+### 9. 存档备份与还原
+
+- 专题页「存档备份」可一键备份当前存档，并在列表中查看快照。
+- 还原前会自动再做一份 `pre-restore-` 安全快照，再覆盖回原存档目录。
+- **还原前请先退出游戏**；XI MOD 不会修改或上传你的存档内容。
+
+### 10. Mod 安全检查（查毒）
+
+专题页「Mod 管理」提供单条或批量查毒：
+
+- Windows Defender（系统开启时调用只读扫描）、ClamAV（本机安装时自动加入）以及可选的 VirusTotal API 哈希查询会显示真实明细。
+- 没有可用杀毒引擎时只显示「静态风险体检」，并明确说明不是安全结论，不会把静态体检伪装成杀毒结果，也不会自动删除 Mod。
+- VirusTotal 只按文件 SHA256 查询，不上传 Mod 文件本体。
+
+### 11. 外观、语言与更新
+
+- **外观与主题**：深色 / 浅色 / 跟随系统；可按游戏切换氛围色、调整 UI 缩放（75%–150%，`Ctrl + =` / `Ctrl + -` / `Ctrl + 0`）、封面焦点与减少动画。
+- **界面语言**：支持跟随系统、简体中文、繁體中文、English、日本語、한국어、Deutsch、Français、Español、Português、Русский、Italiano、العربية、Türkçe、Tiếng Việt、ไทย、Bahasa Indonesia 等 16 种界面；外文 Mod 标题和简介会随界面语言自动翻译。
+- **自动更新**：设置 → 更新与开源里可以看到内置 GitHub 仓库 `zhangjintao3030-ai/XI-MOD`，支持自动检查 Release、查看更新说明并下载更新包。
+- **快捷键**：`Ctrl+K` 打开命令面板；`Esc` 关闭弹窗；拖拽压缩包到窗口可直接导入；`Ctrl + 滚轮` 缩放界面。
+
+### 12. 常见问题
+
+- **打开后提示缺少 WebView2 / 没有出现窗口**：检查是否解压完整（包含 `runtime\node.exe` 和 `XI MOD.exe`），并确认系统里有 Microsoft Edge 或 WebView2 Runtime。
+- **杀毒软件误报**：XI MOD 会启动本地 Node 服务和本地 HTTP 服务，部分杀软可能误报；请把整个解压目录加入信任，但不要从陌生来源下载二次打包版本。
+- **某个站点搜不到**：先在「设置 → 站点与账号」确认该站点是否需要 Key；全网搜索只显示当前可用站点。ModDB 有 Cloudflare 验证，可能临时不可用，属正常现象。
+- **自动翻译没生效**：确认右上角显示「自动翻译：开」；翻译接口限流或断网时会保留原文并提示未翻译数量，稍后重试即可。
+- **下载按钮点了没反应**：确认链接是直链且来源站允许下载；需要登录的来源请点「打开原网页」登录后下载，再把文件拖进 XI MOD 导入。
+- **游戏运行中不能安装/启停 Mod**：先关闭游戏和对应启动器（如 VODKA），再回到 XI MOD 重新检测。
+- **反馈问题**：到仓库 GitHub Issues 提交，或发邮件到 `3284954548@qq.com`；设置 → 诊断报告可生成反馈日志 ZIP，附在反馈里即可。
+
+### 使用边界（如实说明）
+
+- Nexus Mods 使用官方公开目录与匿名 GraphQL 接口，下载仍取决于来源站是否允许直接下载或要求登录。
+- CurseForge 需要你自己的个人 API Key；mod.io 与 Steam 创意工坊也需要各自的 Key。
+- ModDB 走网页索引，可能遇到 Cloudflare 人机验证而失败，XI MOD 会如实显示失败原因，不伪造结果。
+- 自动翻译是机器翻译，已缓存的结果会优先复用；专业术语和 Mod 专有名词可能存在翻译偏差，可关闭自动翻译看原文。
+- XI MOD 不提供盗版游戏、绕过反作弊或在线联机作弊功能；在线游戏（如战地、无畏契约、PUBG）会明确标注不支持 Mod。
+
+---
+
+# English
+
+## What is XI MOD?
+
+**XI MOD (GTAVIMOD)** is the most powerful all-in-one mod manager ever built for Windows — and the most complete mod platform for **GTA VI ports and PC-compatible environments**. It started as a deep GTA VI mod manager and has grown into an unlimited multi-game mod workstation:
+
+- **Deep support for GTA VI ports and community launcher/loader stacks**: VODKA, Vodka Continued, Larp More Better (LMB), VIctory, Darner, VISE, ViceHook, phone-kit, RPF overrides, Luau scripts, and community trainers are detected and managed in one place.
+- Manage every game in your library with no fixed game limit — GTA VI, Minecraft, Skyrim, Cyberpunk 2077, ELDEN RING, Phantom Blade Zero, Stardew Valley, Baldur's Gate 3, and more.
+- Discover mods from real catalogs and live sources: Nexus Mods public catalog, Thunderstore, Modrinth, GameBanana, GitHub, and more — with web search, auto-translation, and one-click downloads.
+- Everything a top-tier mod manager should have, in one local app: discovery, downloads, imports, enable/disable, file-level conflict detection, dependency graph, save backup/restore, malware scans, playtime tracking, Steam achievements, game launching, and auto-updates.
+- Everything runs locally. Your data stays in `data/` on your PC; no XI MOD account is required, and your mod files and saves are not uploaded.
+
+## Quick Start (5 Minutes)
+
+### 1. Download and launch
+
+1. Download the latest release ZIP and extract it into an empty folder, e.g. `D:\XI-MOD-2.3.18` (avoid Desktop or system folders).
+2. Double-click **`XI MOD.exe`**.
+3. The launcher starts the bundled local service `runtime\node.exe` (listening only on `127.0.0.1`) and opens the UI in a WebView2 / Edge window.
+4. Closing the window exits the app and stops the local service.
+5. **No separate Node.js installation is needed** — `runtime\node.exe` is bundled. If WebView2 is missing on your system, install Microsoft Edge WebView2 Runtime or let the launcher fall back to an Edge app window.
+
+> On first launch, XI MOD scans installed games, Steam libraries, and common launcher folders. You can adjust paths later under Settings → Game Catalog Sources or on each game's topic page.
+
+### 2. Game library
+
+- **Library**: the home screen shows your games with readiness, playtime, and configuration status.
+- **Scan this PC**: reads Steam, Epic, WeGame, Riot/Tencent games, and the Windows registry (read-only), then lets you add discovered games.
+- **Add game**: search built-in catalogs, the public GameBanana index, or the official Steam Store, or enter a name and install folder manually.
+- **Game topic page**: manage mods, paths & calibration, prerequisites, launcher rankings, guides, progress/achievements, and save backups for each game.
+
+### 3. On-demand calibration (Paths & Calibration)
+
+Before installing mods for a game for the first time, open the game's topic page → **Paths & Calibration** → **Calibrate**:
+
+1. XI MOD checks the real game folder, launch executable, mod folders, loaders/prerequisites, and save locations.
+2. Confirm or pick the correct paths. GTA VI supports multiple community launchers/loaders such as VODKA, Vodka Continued, LMB, VISE, and generic ASI folders.
+3. After confirmation, the profile is saved for that game so imports and toggles write to the right place.
+4. Calibrate first, then import mods — this prevents mods from being placed in the wrong folder.
+
+### 4. Mod recommendations: three ways to find mods
+
+Open **Mod Recommendations** in the top bar. You will see three large tabs:
+
+1. **Library recommendations**: browse the local mod atlas with filters for game, category, tags, source, favorites, and installed mods. Cards show details, source links, and automatic translations.
+2. **Web search**: search external mod sites in real time.
+   - Searches **Nexus Mods** and **Thunderstore** by default (no key required). CurseForge appears automatically once you configure its API key.
+   - English keywords usually work best, e.g. `night sky`, `save`, `NSFW`, `sandbox`.
+   - Result cards show source, version, and download availability. Titles and summaries are automatically translated into your UI language and marked **机翻 / MT**.
+   - Use **Auto translate: On / Translate** at the top right to toggle translations. Hover a translated title to see the original.
+   - Click **Download this Mod** (下载这个 Mod) to send a direct result to the downloader. If no direct link is available, click **Open original page** (打开原网页) to view it or sign in on the source site.
+3. **FLiNG Trainer**: search trainers from the official `flingtrainer.com` site and deploy them to `<game folder>/Trainers/` for the selected game. Use single-player only.
+
+### 5. Import local mods
+
+- Drag and drop `.zip / .7z / .rar` archives or whole folders into the window, or click **Import Mod** in the top bar.
+- Flow: upload → extract/inspect structure → review install plan → back up and confirm overwrite → install & enable.
+- XI MOD recognizes VISE plugins, phone-kit apps, RPF overrides, Luau scripts, ASI/DLL mods, KAW weapon packs, and more, placing files in the correct mod folders.
+- **Safety rules**:
+  - Installers inside mod archives (`exe / bat / cmd / ps1`) are never executed.
+  - Core loader files (such as `vise_core.dll`, `vise-*.asi`, `phone-kit.asi`) are protected.
+  - Existing files are backed up to `data/v2/import-backups/` before overwrite and require confirmation.
+  - Installing, toggling, and uninstalling are blocked while the game or its launcher is running.
+
+### 6. Downloads
+
+Open **Downloads** in the top bar:
+
+1. Paste a mod download URL under **1. Paste mod download link** (or click **Paste** to read the clipboard).
+2. Optionally choose **2. Save to game**.
+3. Click **Start Download**.
+4. When finished, click **Import to game** on the task row, or **Open file** to handle it manually.
+
+Advanced options are collapsed by default: filename, expected SHA256, mirror URLs, and simultaneous connections (4 / 8 / 16, default 8). The downloader supports resumable downloads, pause/resume, multi-connection ranges, and local cache hits.
+
+### 7. Settings → Sites & Accounts (how to configure)
+
+**Rule of thumb: you do not need any API key to search and download from the common sites.**
+
+- Ready to use, no key required: Thunderstore, Nexus Mods public catalog, Modrinth, GameBanana, GitHub.
+- **CurseForge API Key (optional)** — only needed if you want to search CurseForge (e.g. Minecraft):
+  1. Click **Get CurseForge Key** and sign in to the official console.
+  2. Create an API key and copy the whole key.
+  3. Paste it into XI MOD, click **Save**, then **Test**. A passing test means it works.
+- **More optional keys (usually skip)**: Steam Web API Key (Steam Workshop / achievements), VirusTotal API Key (cloud hash lookup), GitHub Token (higher GitHub search quota), and mod.io API Key. These keys are stored locally and are never committed to the repository.
+- **Advanced (collapsed)**: sync center, automatic catalog sync, translation glossary/terms, and source connectivity diagnostics.
+
+### 8. Launching games & GTA VI launchers
+
+- The **Launch Game** button on a game's topic page can launch through a configured launcher or directly through the game executable.
+- **Full GTA VI port / PC-compatible coverage**: XI MOD recognizes community launchers/loaders including VODKA, Vodka Continued, Larp More Better (LMB), LarpCity / LARP, larp-amd, VODKA-RDNA, MiniXS, VIctory, Darner, and VISE.
+- Supports common GTA VI mod formats: VISE plugins, phone-kit apps, RPF overrides, Luau scripts, ASI/DLL mods, and community trainers. Prerequisite checks dynamically follow the active launcher folder.
+- If launching fails, XI MOD reports the missing executable or invalid path and points you to **Paths & Calibration**.
+- XI MOD does not download or replace launchers automatically, and does not change your game graphics settings.
+
+### 9. Save backups & restore
+
+- Use **Save Backups** on a game topic page to create snapshots and browse existing ones.
+- Before restoring, XI MOD creates a `pre-restore-` safety snapshot, then writes the selected backup back to the save folder.
+- **Exit the game before restoring.** XI MOD never uploads your saves.
+
+### 10. Mod safety / antivirus scan
+
+On a game topic page → **Mod Management**, scan one mod or all installed mods:
+
+- Real engines are used when available: Windows Defender (read-only scan), ClamAV if installed, and optional VirusTotal hash lookup.
+- If no antivirus engine is available, the result is clearly labeled **static risk check only — not a safety verdict**. XI MOD does not pretend static checks are antivirus scans and never deletes mods automatically.
+- VirusTotal only queries file SHA256 hashes; mod files themselves are not uploaded by XI MOD.
+
+### 11. Appearance, language & updates
+
+- **Appearance**: dark / light / follow system, per-game accent palettes, UI scale 75%–150% (`Ctrl + =` / `Ctrl + -` / `Ctrl + 0`), cover focus, and reduced motion.
+- **UI languages**: Follow system, Simplified Chinese, Traditional Chinese, English, Japanese, Korean, German, French, Spanish, Portuguese, Russian, Italian, Arabic, Turkish, Vietnamese, Thai, Indonesian (16 languages). Foreign mod titles and summaries are automatically translated to match the UI language.
+- **Auto-update**: Settings → Updates & Open Source shows the built-in GitHub repository `zhangjintao3030-ai/XI-MOD`, checks Releases, shows release notes, and downloads update packages.
+- **Shortcuts**: `Ctrl+K` opens the command palette; `Esc` closes dialogs; drag archives onto the window to import; `Ctrl + wheel` zooms the UI.
+
+### 12. FAQ
+
+- **No window / missing WebView2**: make sure the ZIP was fully extracted (`XI MOD.exe` + `runtime\node.exe` present) and Microsoft Edge or WebView2 Runtime is installed.
+- **Antivirus warning**: XI MOD starts a local Node service and local HTTP server, which some scanners flag. Add the extracted folder to your trust list, and only download builds from this official repository.
+- **A source returns nothing**: check whether that site needs an API key under Settings → Sites & Accounts. Only available sources are shown in Web Search. ModDB uses web indexing and may temporarily fail Cloudflare verification.
+- **Auto translation didn't appear**: make sure **Auto translate: On** is enabled. If the translation service is rate-limited or offline, original text is kept and the number of untranslated entries is reported; retry later.
+- **Download button does nothing**: the source may require login or not offer a direct link. Click **Open original page**, download there, then drag the file into XI MOD.
+- **Cannot install/toggle while game is running**: close the game and launcher (e.g. VODKA), then re-check in XI MOD.
+- **Feedback**: open a GitHub Issue or email `3284954548@qq.com`. Settings → Diagnostics can generate a feedback log ZIP to attach.
+
+### Honest boundaries
+
+- Nexus Mods uses its public catalog and anonymous GraphQL endpoints; actual downloading depends on whether the source allows direct downloads or requires sign-in.
+- CurseForge requires your own personal API key; mod.io and Steam Workshop also require their own keys.
+- ModDB relies on web indexing and may hit Cloudflare verification; failures are reported honestly rather than faked.
+- Auto translation is machine translation. Cached results are reused first; proper nouns and mod-specific terms may vary — turn auto translation off to see the original text.
+- XI MOD does not provide pirated games, anti-cheat bypasses, or online cheating. Competitive online games (Battlefield, VALORANT, PUBG, etc.) are explicitly marked as not supporting mods.
+
+---
+
+# 更新说明 / Release Notes
+
 ## 2.3.23 更新：全网搜索接入自动翻译，站点与账号配置小白化
 
+### 中文
+
 - **全网搜索支持自动翻译**：搜索结果标题和简介接入与「库内推荐」同一套自动翻译与译文缓存，默认显示当前界面语言（机器翻译），带「机翻」标记；工具栏可开关「自动翻译」，关闭后显示原文。
-- **全网搜索页简化**：默认只查询可直接使用的 Nexus Mods、Thunderstore（配置 CurseForge Key 后自动出现 CurseForge），未连接或需 Key 的站点不再占用大版面；「转入下载器」改为「下载这个 Mod」，「查看来源」改为「打开原网页」。
+- **全网搜索页简化**：默认只查询可直接使用的 Nexus Mods、Thunderstore（配置 CurseForge Key 后自动出现 CurseForge），未连接或需 Key 的站点不再占用大版面；「转入下载器」改为「下载这个 Mod」，「查看来源」改为「打开原网页」，搜索框和空状态提示也改得更直白。
 - **设置 → 站点与账号小白化**：顶部先说明「不填 Key 也能用哪些站点」；CurseForge Key 给出 1-2-3 三步操作；Steam / VirusTotal / GitHub Token / mod.io 收进「更多可选 Key」折叠区；同步中心、自动同步、翻译术语词典和连通性诊断收进「高级」折叠区。
+- **GitHub 仓库 About**：已填写包含 GTAVIMOD 与 GTA VI 的仓库描述，并添加 `gtavimod`、`gta6mod`、`gtamod`、`gta6mods`、`mod-manager` 等 Topics。
+
+### English
+
+- **Auto translation for Web Search**: titles and summaries in web search results now use the same auto-translation pipeline and cache as Library Recommendations. They display in the current UI language (machine translation) with an **MT** badge, and can be toggled from the toolbar.
+- **Simplified Web Search page**: only usable sources are shown by default — Nexus Mods and Thunderstore (CurseForge appears automatically after its API key is configured). Unavailable or key-required sources no longer take up a large status panel. **Send to downloader** was renamed to **Download this Mod**, and **View source** to **Open original page**; search and empty-state copy were also simplified.
+- **Beginner-friendly Settings → Sites & Accounts**: the page first explains which sites work without keys; CurseForge key setup is a 1-2-3 guide; Steam / VirusTotal / GitHub Token / mod.io are folded under **More optional keys**; Sync Center, auto catalog sync, translation glossary, and connectivity diagnostics are folded under **Advanced**.
+- **GitHub repository About**: repository description now includes GTAVIMOD and GTA VI, with topics including `gtavimod`, `gta6mod`, `gtamod`, `gta6mods`, `mod-manager`, and more.
 
 ## 2.3.22 更新：署名改为「作者 XxxX · 感谢 NO cap」，补充 GTAVIMOD 搜索关键词
 
 - **修改全站署名**：按作者要求，将设置页、关于、页面页脚、经典界面、反馈日志包、启动器元数据与 `package.json` 的署名统一改为「作者 XxxX · 感谢 NO cap」，反馈邮箱保持 `3284954548@qq.com`。
-- **方便 GitHub 搜索**：README 顶部加入 `GTAVIMOD` / `GTA VI Mod Manager` 关键词；建议同时在仓库 About 的 Description 和 Topics 里填写 `GTAVIMOD`、`GTA VI Mod Manager`、`gta6`、`mod-manager`。
+- **方便 GitHub 搜索**：README 顶部加入 `GTAVIMOD` / `GTA VI Mod Manager` 关键词；同时在仓库 About 的 Description 和 Topics 里填写 `GTAVIMOD`、`GTA VI Mod Manager`、`gta6`、`mod-manager` 等关键词。
 
 ## 2.3.21 更新：修复界面重叠与内置浏览器拦截，重做下载页和推荐三入口
 
@@ -31,423 +318,60 @@ GTAVIMOD（XI MOD）是面向 Windows 的本地全游戏 Mod 平台：从 GTA6 �
 
 ## 2.3.20 更新：修复非系统盘卸载判断，Steam 时长读取去重
 
-- **修复一键卸载误拦截**：修正安全目录检查把其它盘符路径长度与 Program Files 比较的问题；E:\GTA6\GTA6.Xbox 等非系统盘游戏目录现在能正确进入卸载确认；仍保护磁盘根目录、Program Files / Windows / WindowsApps / Users 根等系统位置。
-- **Steam 本地时长读取去重**：多个账号与大小写重复路径只读取一次 localconfig.vdf，避免重复扫描；Steam 游戏从本机账号读取累计时长，非 Steam 游戏、GTA VI、VALORANT 等通过 XI MOD 本机进程计时与可读存档字段统计。
-- **版本**：2.3.20 替代 2.3.19 发布包，包含游玩时长同步、一键卸载、内置仓库与 XxxX · 感谢 NO cap 署名。
-## 2.3.19 更新：游玩时长同步、一键卸载、内置更新仓库与署名
+- 修复一键卸载误拦截：修正安全目录检查把其它盘符路径长度与 Program Files 比较的问题；非系统盘游戏目录现在能正确进入卸载确认，仍保护磁盘根目录、Program Files / Windows / WindowsApps / Users 根等系统位置。
+- Steam 本地时长读取去重：多个账号与大小写重复路径只读取一次 localconfig.vdf；非 Steam 游戏通过本机进程计时与可读存档字段统计。
+- 包含 2.3.19 的游玩时长同步、一键卸载、内置更新仓库与 XxxX · 感谢 NO cap 署名。
 
-- **游玩时长同步（全游戏，不局限 Steam）**：自动监听所有已安装游戏的运行进程，无论从 XI MOD、Steam、桌面快捷方式还是其他启动器启动都会记录时长；同时读取本机 Steam `localconfig.vdf`（配置 Steam Web API Key 后也会同步官方账号 `playtime_forever`）以及存档中可读的 `playtime` 字段。游戏专题页和游戏卡片显示累计游玩时长，可点「同步时长」重新读取，数据来源会如实标注，读不到不会伪造。
-- **一键卸载游戏**：游戏专题页新增「卸载游戏」，先给出卸载方式确认：Steam 游戏调用官方 `steam://uninstall/<appid>`，其他游戏查找 Windows 注册表登记的系统官方卸载程序；没有官方卸载器且目录可安全删除时提供明确的「删除游戏目录」确认。游戏运行中会阻止卸载，XI MOD 的存档备份不会被删除。
-- **内置更新仓库**：`catalog/app-meta.json` 默认写入 `zhangjintao3030-ai/XI-MOD`，安装后设置页直接显示已配置仓库，可检查并接收 GitHub Release 更新。
-- **作者与反馈署名**：作者署名更新为 **XxxX · 感谢 NO cap**，设置页页脚与「关于 XI MOD」、经典版界面及反馈日志包均显示作者与反馈邮箱 **3284954548@qq.com**。
-- **更新说明**：本版本同步更新 `package.json`、服务端、界面、启动器与发布工作流所需的版本信息，用于发布 2.3.19 安装包。
-
-## 2.3.18 更新：新手引导只展示一次，本地偏好重启不丢
-
-- **引导不再每次打开都弹**：新手引导是否看过改为写入本地数据目录的 `settings.json`（`welcomeSeen`），不再只依赖浏览器 localStorage；点击跳过、完成引导或关闭窗口后，下次启动直接进入游戏库。
-- **老用户升级不重复弹引导**：启动时检测到已有游戏库 / 配置 / Mod 记录的旧数据，会自动视为已看过引导，升级到 2.3.18 后不会再被当成新用户。
-- **固定首选服务端口**：启动器优先使用本地端口 47826（被占用时自动顺延），WebView2 的 origin 不再每次重启变化，每页条数、启动方式、手柄映射、术语表和自动翻译开关等本地偏好也能稳定保留。
-
-## 2.3.17 更新：原生窗口与自适应标题栏，修复拖拽导入与 Nexus 浏览
-
-- **窗口标题简化**：标题统一为「XI MOD」，不再显示冗长的版本号和「全游戏 Mod 管理器」后缀；品牌小字只在应用左上角显示当前版本。
-- **标题横条随画面自适应**：启动器改为原生 WebView2 窗口，页面切换或切换游戏时把当前氛围色发送给窗口，标题栏、标题文字和窗口边框平滑过渡到同色系，不再是一整条突兀的深色横条；浅色主题也会同步变浅。WebView2 Runtime 缺失时自动回退到 Edge 应用窗口。
-- **修复拖入 Mod 没反应**：修复导入弹窗渲染时变量初始化顺序导致的异常；拖入遮罩不再拦截放下事件，文件读取失败时会在界面给出提示。GTA VI 专题页拖入压缩包后可直接打开「导入 Mod · GTA VI」并生成导入前体检。
-- **内置浏览器可正常浏览 Nexus**：Nexus Mod 页面改由官方匿名 GraphQL 接口原生渲染，Mod 详情（标题、作者、版本、标签、统计、预览图、简介与文件列表）和热门 Mod 列表不再返回 HTTP 403；需要登录的下载页会提示在系统浏览器登录下载后再拖进 XI MOD 导入。
-- **细节修复**：内置浏览器深色滚动条；清理 Nexus 简介里的 Markdown / BBCode 标记；Nexus 预览图和列表缩略图加载时显示占位动画。
-
-## 2.3.16 更新：导航与页面切换更顺滑，修复“每页条数”点不开
-
-- **顶部导航不再消失**：移除会隐藏整页根快照的 View Transitions，切换页面时顶栏常驻，只有内容区做轻量过渡。
-- **导航滑块动效**：当前选中的栏目由一条共享高亮滑块跟随移动，切换时横向滑到新栏目，语言或窗口尺寸变化后自动重新对齐。
-- **颜色平滑过渡**：主题背景与强调色使用 CSS 自定义属性渐变，切换游戏或页面时氛围色平缓变化，不再瞬间跳色。
-- **“每页条数”改为应用内菜单**：替换容易弹出透明系统菜单的原生下拉框，点击弹出清晰的 48 / 96 / 120 条选项；自动同步刷新时也不会把菜单强行关闭。
-
-## 2.3.15 更新：自动翻译不再整页重绘，修复画面抽搐与按键延迟
-
-- **自动翻译改为局部更新**：翻译进度、`翻译中 x/y` 按钮和已翻译的标题 / 简介只更新对应文字节点，不再每 140ms 重建整个推荐页工具栏、卡片网格、封面图片与分页栏。
-- **保留输入与滚动状态**：自动翻译过程中可以正常输入搜索框、切换筛选和滚动页面，卡片 DOM 与图片节点保持稳定，不再闪烁或抢焦点。
-- **开关自动翻译即时生效**：关闭时恢复原文、开启时显示已缓存译文，都通过局部文字更新完成，不重建卡片。
-
-## 2.3.14 更新：修复首次扫描把 GTA VI 启动链绕过启动器的问题
-
-- **自动扫描不再覆盖 GTA VI 启动链**：首次扫描自动发现 GTA VI 时，不再把游戏本体 `game_scarlett_master.exe` 写进 `overrides.launchExe`；存在 VODKA / Vodka Continued / LMB 等启动器时，默认启动会正确走启动器。
-- **兼容旧版自动记录**：2.3.13 及更早版本留下的「启动 exe 恰好等于游戏本体 exe，且同目录已识别到启动器」记录会被自动忽略，不需要用户手动清空；用户仍可在启动方式下拉中选择「直接启动游戏本体」。
-- 该修复来自 2.3.13 干净包桌面首启验收：首次自动扫描后，路径与适配页错误显示「自定义启动器（game_scarlett_master.exe）」，启动干跑也绕过了 VODKA。
-
-## 2.3.13 更新：多启动器适配 · Vodka Continued · Steam 创意工坊真实接入
-
-- **多启动器识别与启动链**：除 VODKA 外，新增识别 **Vodka Continued（VODKA 继续）1.1.x**、Larp More Better（LMB）、LarpCity / LARP、larp-amd、VODKA-RDNA、MiniXS、VIctory / victory-bogdy、Darner；各启动器按实际存在的 exe / `.cmd` 启动，启动失败会返回明确原因，不再写死 VODKA。路径与适配页会显示识别出的启动器名称、候选启动文件和版本号，也支持手动指定 / 清空启动 exe。
-- **Vodka Continued 适配**：识别 `vodka-continued-launcher.exe` / `vodka-continued.exe`，支持 `vodka-continued-1.1.x` 目录与版本号读取，进程监控、前置环境检查同步覆盖；更新自旧版时按官方说明保留设置、存档与 Mod，删除旧 `vodka.exe` / `vodka-launcher.exe` 即可。
-- **Steam 创意工坊**：接入 Steam 官方 `IPublishedFileService.QueryFiles`，配置免费的 Steam Web API Key 后可按游戏同步工坊标题、简介、预览图、标签、作者与订阅数；未配置 Key 时来源标签显示「需 Key」并可直接跳转设置页，设置页新增「获取 Key」入口。同步前会先查 Steam 商店分类：未开启创意工坊的游戏（如影之刃零 AppID 4115450）会标为「无分区」并跳过，不再显示误导性的「待接入」。
-- **前置环境检测**：运行环境按当前启动器实际目录动态判断，进程监控覆盖 Vodka Continued 等启动器；VISE / ViceHook 作为按需组件检查，不再对所有启动器强制要求 VODKA / VISE。
-
-## 2.3.12 更新：存档目录自动识别 · 路径复制/粘贴 · 启动按钮真实报错 · Mod 目录统一中文翻译
-
-- **GTA VI / VODKA 存档目录自动识别**：修正存档只查 `Documents\Rockstar Games\GTA VI` 的问题。现在优先查找 VODKA / VISE `data\<账号ID>\saves`（含直接子目录与多账号按更新时间排序），同时检查本机「文档」注册表实际路径、`Documents`、所有 `OneDrive*` 目录与加载器 `profiles`，并用 `0009…` 存档目录、`SARC000`、`SGTA` 等真实文件结构校验，不再把只有配置 json 的 `profiles` 误当存档目录。自动识别 VODKA / VISE `data\<账号ID>\saves` 等真实存档目录，校准页/存档页一致显示。
-- **所有路径输入支持复制 / 粘贴**：路径与适配页的游戏安装目录、加载器目录、存档目录、启动 exe，以及指定存档目录弹窗、添加游戏弹窗都新增「粘贴 / 复制」按钮；新增本地 `/api/clipboard`（PowerShell `Get-Clipboard` / `Set-Clipboard`，UTF-8 编码，受访问令牌保护）。「指定存档目录」改为直接粘贴路径的弹窗，支持粘贴 `...\saves` 或上一级 `...\data\<账号ID>`（自动补全 saves），保存时校验文件夹里确实有 GTA VI 存档；错误会直接显示在弹窗内。
-- **「启动游戏」不再是假按钮**：启动接口现在等待真实进程启动结果：找不到 exe / 路径不在游戏或加载器目录内 / 进程创建失败都返回明确的 `ok:false` 与错误说明；前端按失败原因弹出对应错误并跳到「路径与适配」，不再把失败显示成“已启动”。已用隔离的假 exe 验证真实 spawn 成功并生成标记文件，且验证无 exe 时真实返回 `NO_EXE`。
-- **启动方式可切换并记住选择**：GTA6 等同时存在启动器与游戏本体的游戏，「启动游戏」按钮旁有下拉选项，可选「通过启动器启动」或「直接启动游戏本体」；按钮上的小标签实时显示当前方式，选择会保存到本机并自动记住，游戏本体模式会提示依赖启动器的 Mod 不会加载。后端 `/api/v2/games/:id/launch` 支持 `mode: auto | launcher | game`，缺少对应程序时返回明确错误（`NO_LAUNCHER` / `NO_EXE`）。
-- **Mod 目录统一语言 / 自动中文翻译**：Mod 推荐页默认开启「自动翻译」，外文标题与简介自动显示为当前界面语言（简体中文），卡片带「机翻」标记，元信息展示「已自动译为中文 N 处 · 机器翻译」；可随时点工具栏按钮关闭自动翻译、显示原文或重试失败项。随包内置 `catalog/mod-translations.seed.json`（GTA6 目录已预翻译 1470+ 条，离线也可显示中文），新出现的外文条目通过 `/api/translate` 用有道公开词典接口补译（译名会写入本机缓存）。Mod 详情弹窗默认显示中文标题与简介，提供「看原文 / 重新翻译」切换。未译出的条目保留原文并明确提示数量，不伪造译文。
-- **开源仓库**：新增 `launcher/ViceModLauncher.cs`（启动器源码，已移除个人邮箱）、`launcher/README.md`、`scripts/build_launcher.ps1`；`npm run check` 会校验启动器源码版本、内置译文种子与 `.gitignore` 排除项；README / CONTRIBUTING / OPEN_SOURCE 更新到 2.3.12。
-
-## 2.3.7 更新：开源仓库准备 · GitHub Actions 自动发布 · 自动检查更新与顶部推送提示
-
-- **开源仓库文件与安全排除**：新增 `LICENSE`（MIT）、`.gitignore`（排除 `data/`、`_dev/`、`_sandbox/`、`dist/`、`runtime/`、`screenshots/`、`design/`、`*.zip`、`.env` 与本机密钥/日志/缓存）、`.gitattributes`、`package.json`、`scripts/check.js`（语法 + 版本一致性 + 必需文件检查）、`scripts/build_release.py`（白名单构建 Windows 发布包并附带官方 Node 运行时）、`CONTRIBUTING.md`、`SECURITY.md` 与 `OPEN_SOURCE.md`。仓库只保留源码、资源种子与公开启动器，**绝不提交本机 API Key、Steam 配置与下载缓存**。
-- **GitHub Actions 自动构建与发布**：
-  - `.github/workflows/ci.yml`：每次 push / PR 自动运行 `npm run check`。
-  - `.github/workflows/release.yml`：推送 `v*` 标签后校验标签与 `package.json`/`V2_APP_VERSION` 一致，运行检查，构建 `XI-MOD-版本.zip` 与 `.sha256`，并自动创建 GitHub Release（zip 与校验文件一并上传）。发布包会把真实仓库写入 `catalog/app-meta.json`，作为客户端默认更新源。
-- **自动检查更新与推送提示**：
-  - 后端 `lib/v2.js`：新增更新源优先级（设置里的 `githubRepo` > 环境变量 `VIMOD_GITHUB_REPO` > 发布包内置 `catalog/app-meta.json`）、5 分钟成功结果缓存与 `?force=1` 强制刷新；资产匹配兼容 `XI-MOD` / `VI-MOD` 等命名；一键更新解压后生成的 `apply-update.bat` 会同步更新 `lib/public/catalog/runtime`、启动器与文档。
-  - 前端：启动后约 3.5 秒自动检查一次（之后每 4 小时，以及窗口聚焦/可见时按 30 分钟节流），发现新版本时顶栏出现「发现新版本」按钮并首次 toast 提示；点击按钮弹出更新弹窗，可查看更新说明、跳转 Release 或「一键更新」下载到待应用目录；设置 → 检查更新与开源新增「自动接收更新推送」开关与仓库状态。
-  - 诚实边界：没有内置/配置仓库、网络失败或 Release 没附带 zip 时都会如实提示；更新包只下载解压并生成 `apply-update.bat`，需关闭 App 后运行脚本完成覆盖，不在运行时强制替换文件。模拟测试与真实 GitHub Release 结果会明确区分。
-
-## 2.3.6 更新：库内 Mod 查毒检测 · 风灵月影官网直连部署 · 15 种界面语言
-
-- **库内 Mod 查毒检测（真实引擎优先，不拿静态体检冒充杀毒）**：游戏专题「Mod 管理」新增查毒工具条与每条 Mod 的「查毒 / 重查」按钮，可单条查毒或一键查毒当前游戏全部已安装 Mod，结果持久化在 `data/v2/antivirus-results.json`。
-  - **Windows Defender**：若本机防病毒功能处于开启状态，调用 `MpCmdRun.exe` 对 Mod 目录做自定义只读扫描（仅检测，不自动清除/修改文件）；若被系统关闭，会如实显示原因，绝不擅自改系统安全设置。
-  - **ClamAV**：检测到本机已安装 `clamscan` / `clamdscan` 时自动加入扫描。
-  - **VirusTotal API v3（可选）**：设置 → 站点与账号 可填个人免费 Key，按文件 SHA-256 查询 70+ 引擎公开报告（免费 Key 每次最多查询 4 个未缓存哈希，12 小时缓存，不上传 Mod 文件本体）。
-  - **静态风险体检（不是杀毒）**：按文件类型识别双扩展名/可执行/脚本/快捷方式，检测 EICAR 测试串与脚本高危行为（PowerShell 编码/下载执行、certutil/bitsadmin/mshta、删除卷影、关闭杀软/加排除、Base64 eval、Run 键、计划任务等）并给出行号与代码片段；没有可用引擎时结果只标「仅静态体检 · 不是安全结论」，绝不显示“安全”，也不自动删除 Mod。报告弹窗展示三引擎明细、命中项、检查文件哈希与免责声明。
-- **风灵月影（FLiNG Trainer）官网接入**：Mod 推荐页新增「风灵月影修改器」标签页，数据与下载只走官方站 `flingtrainer.com`：
-  - 实时搜索官网 WordPress 公开 REST 接口，卡片展示真实标题、修改项数量、对应游戏版本与更新时间；详情弹窗解析官网条目页的修改项列表与官方下载附件（新版本优先）。
-  - 选择目标游戏后点「下载并部署」，服务端从官网 `downloads` 入口下载文件，校验 Windows 可执行头（MZ/PE）后写入 `<游戏目录>/Trainers/`，不覆盖游戏本体；找不到游戏目录或选「仅下载」时落到 `data/downloads/fling-trainers` 并明确提示未部署到游戏目录。
-  - 提供「打开风灵月影官网」入口链接、打开所在目录、启动修改器与已部署记录列表；UI 明示第三方 EXE 仅用于单机模式、可能被杀软误报。
-- **软件界面多语言（默认跟随系统语言）**：设置 → 外观与主题新增语言面板，默认「跟随系统」（按 Windows / 浏览器语言自动匹配），可手动切换 15 种目标语言：繁體中文、English、日本語、한국어、Deutsch、Français、Español、Português、Русский、Italiano、العربية、Türkçe、Tiếng Việt、ไทย、Bahasa Indonesia（含简体中文共 16 种界面），阿拉伯语自动切换 RTL。
-  - 新增 `public/v2-i18n.js` 界面翻译层：自动收集可见中文文本 / placeholder / title / aria-label，批量调用后端 `/api/v2/i18n/translate`（MyMemory 公开接口 + `data/v2/ui-translations.json` 持久缓存 + 浏览器本地缓存），动态界面（弹窗、提示）也会自动翻译；接口失败/限流时保留中文原文并在右下角如实提示未翻译数量，不伪造译文。随包内置 `catalog/ui-translations.seed.json` 常用界面种子（设置页 81 条 × 15 种目标语言全部预先翻好），首次切换语言免联网即可完整显示；日文 / 俄文 / 阿拉伯文 / 韩文 / 法文 / 德文 / 西班牙文 / 葡萄牙文 / 英文 / 繁體中文 已在真实界面逐一验证 82–83 条全部成功，阿拉伯语自动 RTL 排版。
-  - **Mod 简介翻译同步跟随界面语言**：Mod 详情里的按钮改为「翻译成 <当前语言>」，`/api/translate` 目标语言扩展到 16 种并修复长文本按 UTF-8 字节安全切分（不再截断长简介）；简体/繁體目标仍应用术语词典替换。
-- **修复与收尾**：统一版本显示 2.3.6；补充 2.3.5 / 2.3.6 CSS 与浅色主题样式；风灵月影查询对纯中文游戏名（如影之刃零）自动使用官网英文名 Phantom Blade Zero 搜索。
-
-## 2.3.5 更新：添加游戏诚实性 · GTA 6 Hub 等社区启动器
-
-- **添加游戏不再把本地索引包装成“所有游戏”**：输入关键词时并行实时请求 Steam 官方商店搜索（最多前 10 条匹配，含官方封面/类型/年份/开发商），与本地索引（内置/已收录 + GameBanana 公开总表 4,928 条）合并去重，并分别标明「本地命中 X 条 + Steam 在线 Y 条」；Steam 请求失败会明确提示，不伪装成功。
-- **GTA VI 启动器页补齐社区启动器资料**：新增「其他社区启动器与整合工具」与「配套 Mod 管理器 / 脚本框架」折叠区，收入 GTA 6 Hub（按公开截图 v0.9.8 资料展示，未核实官网所以不编造外链）、AmericasLauncher、VI Launcher、Tequila、Foxhound、Darner、ReVIctory、VISE、ViceHook、Play 'n' Mod 等，不与移植内核性能主榜混排。
-- **目录与前端修复**：修复 Steam 匹配字段、GameBanana 按名称去重、Steam 搜索结果过滤原声带；侧栏宽度与窄屏表现调整。
-
-## 2.3.4 更新：搜索式添加游戏 · 社区启动器主榜 · 全站下拉框与浅色顶栏修复
-
-- **添加游戏改为 Nexus 风格搜索选择器**：参考 Nexus Mods「所有游戏」页，左侧按游戏来源（全部 / 内置与已收录 / GameBanana 公开总表 / Steam 在线搜索）、库状态（全部 / 已加入 / 本机已安装 / 未加入 / 已从库移除）、游戏类型筛选；右侧显示结果数、默认排序与 3:4 海报卡片墙，支持分页和搜索防抖。可搜索 4,946 款内置与 GameBanana 公开游戏分区；Steam 源走在线搜索，返回真实封面/类型/年份/开发商。点已入库卡片直接进入专题，点未入库卡片可先加入库（安装目录可选，之后可在专题「路径与适配」补上），不再强制长表单。
-- **GTA VI 启动器排行改为真实社区实测主榜**：数据来自 Vice Port Radar 公开日报并交叉参考 gta6pclab，当前主榜为 PengVIn、Larp More Better（LMB）、VIctory Bogdy、Suspect、coroq、Darner、VODKA-RDNA、LarpCity/LARP、Kelvaroq、ReVive；本机当前环境（VODKA 0.8.1 + VISE 0.9.9）单独一条展示、不参与排名；往期上榜与候选（VODKA、DarlingLucia、larp-amd、yotikz、kestrel-next）收进折叠区，不再拿本机适配组合冒充社区榜。
-- **原生下拉框深色可读性**：全站 `<select>` 显式声明 `color-scheme` 与 `option/optgroup` 前景色/背景色，修复「跨游戏精选」「限速间隔（不限速）」等下拉弹层在深色界面里变成纯白底、看不清选项的问题；浅色主题则切回白底深字。
-- **浅色主题顶栏修复**：移除 2.3.2 性能优化遗留的 `.dock` / `.sidebar` 深色 `!important` 覆盖，浅色设置页顶部导航、搜索框、导入按钮与主题按钮恢复浅色玻璃样式。
-- **保留 2.3.3 全部能力**：逐游戏真实前置检测、在线游戏反作弊提示、未知游戏引擎识别、GTA 多启动器动态适配等。
-
-## 2.3.3 更新：真正理解每款游戏的 Mod 前置
-
-- **不再套“通用加载器”模板**：每款游戏按自己的真实 Mod 加载体系检测，并把项目分为 必需 / 按 Mod 类型 / 可选 / 无需 / 在线不支持，逐项显示真实路径、用途说明与放置位置。
-- **影之刃零**：区分 UE5 运行环境（当前版本 UE 5.7.4，社区统称的“UE4 前置”实际是 UE4SS）与 UE4SS 加载器；检测 PBZ.exe 同目录是否同时存在 `dwmapi.dll` + `ue4ss` 文件夹；识别 PAK（`ProjectPBZ\Content\Paks\~mods`）、Blueprint（`LogicMods`）与 Lua（`ue4ss\Mods`）的真实位置；另列可选的 PBZModLoader。本机实测已正确识别到用户实际安装的 UE4SS。
-- **GTA VI（多启动器动态适配）**：不再写死 VODKA，按当前设置的加载器目录（loaderDir）自动识别 VODKA / VISE 独立版 / 通用 ASI-DLL 目录：VODKA 环境要求 VODKA + VISE + ViceHook；VISE 独立版不要求 VODKA；通用 plugins/scripts/mods 目录只要求环境目录就绪、VISE/ViceHook 按 Mod 类型按需；切换 loaderDir 后前置页会重新检测，并自动扫描同级可切换环境（VODKA、VISE、loader 目录）。vicerpf_mods、phone-kit、VISE Luau 按 Mod 类型需要，KAW 可选。本机 VODKA 环境实测读出 VODKA 0.8.1、VISE 0.9.9、ViceHook 0.30.0（3/3），VISE 独立与通用目录环境已用临时真实文件回归。
-- **更多真实游戏规则**：星露谷 SMAPI；Balatro Lovely + Steamodded；黑神话 UE5 + 可选 UE4SS/脚本加载器；赛博朋克 CET/RED4ext/REDscript/ArchiveXL/TweakXL；艾尔登法环 Mod Engine 2 + 离线提醒；Minecraft 加载器（Fabric/Forge/NeoForge/Quilt）与 Java；RDR2 ScriptHookRDR2 + LML；Skyrim SKSE64 + Address Library；BG3 Script Extender；质量效应 ME1 ASI；巫师 3 无统一加载器 + Script Merger 工具提示；战神无统一前置。
-- **在线游戏如实标注**：战地 1/6、无畏契约、PUBG 检测反作弊（EAAntiCheat/EasyAntiCheat/BattlEye/ACE）并明确显示“不支持 Mod”，不伪造加载器、不提供绕过。
-- **未知游戏引擎识别**：自动识别 Unreal Engine / Unity / GameMaker / RAGE 结构并给出对应探测（Pak/UE4SS、BepInEx/MelonLoader 等）；识别不了就说明按 Mod 作者说明，不瞎猜。
-- **来源按钮走 App 内浏览器**：前置缺失项的下载/说明按钮统一调用内置浏览器；保留无 Source 时只给真实放置路径与适配器入口。
-- **使用逻辑与排版清晰化**：游戏库移除重复的刷新 / Steam 按钮，卡片只保留一处「就绪度」百分比（不再与精校徽章挤在一起）；专题页标签按「准备（总览 / 路径与适配 / 前置环境）→ 使用（Mod 管理 / 启动器排行 / 攻略玩法）→ 记录（进度与成就 / 存档备份）」排序并加分组分隔，原「适配器」统一改名为「路径与适配」；GTA VI 在专题内修改 loaderDir 后，前置检测与启动器报告读取同一个有效目录并立即按新环境重算。
-- **保留 2.3.2 全部能力**：低内存流式目录（常驻约 50–95MB）、大游戏流式查询、页面/专题/共享封面动画、全按钮按钮化、2.3.1 全库同步与离线包等。
-
-## 2.3.2 更新：动画更顺 · 占用更轻 · 全按钮按钮化 · 卡片到专题共享转场
-
-- **后端低内存**：排查发现原版 `/catalog/sync/status` 与热索引重建会把全库 32.5 万条目录解析后长期驻留内存（实测服务常驻约 740MB）。2.3.2 改为流式分块与 Top-K，常驻占用降到约 50–80MB；全库热索引重建峰值约 120MB；离线目录包流式导出 32.5 万条（约 50MB gz）峰值约 119MB；离线导入按游戏写临时 JSONL 再分块，坏包校验失败不会清掉旧数据。
-- **大游戏流式查询**：Skyrim（12.8 万条）、Minecraft（8.2 万条）等按块解压、即时统计分类/标签/来源分面，只保留当前页 Top-K，不再把整款游戏复制进 `classifiedItems`（原查询峰值 800MB–1.2GB，现约 155–185MB）。
-- **动画/转场流畅**：移除整页快照 ViewTransition、卡片/侧栏/顶栏高频 `backdrop-filter`、无限背景模糊动画与 `scroll-behavior: smooth` 抢滚动；页面/面板/专题改为短促的 transform+opacity 入场；手柄轮询未连接时约 4 次/秒、连接 30fps、虚拟指针 60fps、后台标签页不空转，右摇杆逐帧平滑滚动。
-- **游戏卡片 → 专题衔接**：点击游戏卡后封面以共享元素 FLIP 从卡片位置平滑放大到专题页封面，不再等待 0.7 秒翻卡；返回与页面切换带顶部流光扫过。
-- **全 App 按钮按钮化**：筛选条、专题标签页、设置左侧导航、侧栏文字入口、链接与 ghost 按钮全部统一为有底色/描边/圆角/按压反馈的按钮样式，深浅主题均适配。
-- **开启动画与欢迎页**：0.5 秒开启动画与 5 页欢迎幻灯片只动 transform/opacity，去掉高开销模糊，玻璃感改用更实的半透明渐变。
-- **回归验证**：流式目录/热索引/离线导入导出/坏包拒绝/共享封面转场/按钮审计均实机验证；保留 2.3.1 的全部同步中心、冷热分层、术语词典、手柄增强、成就徽章、删除/恢复游戏与更新功能。
-## 2.3.1 更新：全库同步中心 · 20 项优化与新设计 · 删除/恢复游戏
-
-- **同步中心独立抽屉**：单来源暂停/恢复/限速、队列与活动任务 ETA、按游戏重试失败来源、缓存压缩与清孤立分块、热索引重建、离线目录包导出/下载/上传导入。
-- **冷热分层目录**：旧 JSON 分块自动转 gzip，5732 个分块从约 247.8MB 压到 55.8MB；每款游戏 Top 360 热索引常驻，全量条目按需读取，全库 325,270+ 条真实目录可用。
-- **GitHub 匿名同步**：每款游戏上限 300 仓库，遇到 429 自动保留断点约 65 秒后续传；填 Token 提高到 1000。
-- **下载增强**：真实 SHA256 计算与期望 SHA256 强校验、备用镜像回退、失败自动续传一次；内置浏览器可一次提取多条链接并批量入队。
-- **翻译增强**：单词条术语词典（增改删 / CSV 导入导出 / 长词优先 / 不区分大小写），翻译后自动替换；整段译文术语表继续保留。
-- **集合增强**：一键安装计划（直链 / 需来源页 / 缺失 / Minecraft 前置检查）、按顺序批量下载并自动进入导入确认、写入加载顺序与 Bethesda 真实 `plugins.txt`。
-- **生命周期更新**：版本差异字段前后对比、新版说明与直达下载。
-- **游戏库**：每张卡片显示 Steam 最稀有成就徽章；专题页与添加游戏弹窗支持**从库中移除**与**恢复到游戏库**（内置游戏仅隐藏；自定义/联网游戏定义归档可恢复；不删除游戏文件、Mod 或存档）。
-- **手柄增强**：虚拟鼠标指针、LB+RB 命令面板、LT+RT 指针开关、L3+R3 回游戏库、DS5 触控板手势识别、映射配置一键导出/导入。
-- **响应式与文案**：1024 窄屏新增组件无横向溢出；品牌统一 XI MOD，关于页更新到 2.3.1，页脚展示 XI MOD 开源项目与 GitHub Issues 反馈入口。
-
-### 历史更新
-
-## 2.3.0 / 2.2.0 更新：品牌 XI MOD · 欢迎幻灯片 · 紧凑 Atlas · 全站 Mod 同步
-
-1. **Mod Atlas 重排，不再用巨型分类卡**：8 个主分类从大卡片压成一排带色点的紧凑胶囊（玩法与机制 / 角色与装备 / 世界与载具 / 画面与音频 / 界面与本地化 / 工具与框架 / 修复与优化 / 内容扩展），标签默认单行显示 10 个、可一键展开全部 29 个；Hero、统计卡、左侧游戏栏与 Mod 卡片一起压缩，首屏能直接看到 Mod 网格。筛选条件会记忆到本机，搜索防抖保留。
-2. **真正接入 Nexus Mods（不需要加速器，也不需要 Key）**：实测网页与 API v1 被 Cloudflare/Key 拦住后，改用 Nexus 官方 GraphQL 公开接口匿名读取「公开、已发布、非成人」目录。库内新增 **458 条真实 Nexus 条目**（覆盖 16 款游戏，457 条带 Nexus 官方图床真实封面），全库真实条目从 1324 增至 **1782 条**，来源增至 6 个；Nexus 官方分类映射到 8 个主分类与细分标签，全网搜索也能按关键词实时查询 Nexus。没有安装任何第三方加速器或来路不明软件。
-3. **来源诊断如实展示**：设置 → 站点与账号新增「来源连通性诊断」，实际发请求测试 Nexus GraphQL、Thunderstore、CurseForge、ModDB 并显示耗时与状态；Nexus 目录可一键刷新。CurseForge 仍需个人 API Key，ModDB / mod.io / Steam 工坊按实测状态标注，不伪造条目。
-4. **进度排行并入游戏库**：移除独立「进度排行」导航页（旧链接 `#/progress` 自动跳回游戏库）；游戏库顶部新增紧凑「本机就绪度排行」条（平均环 + 前 6 名 + 刷新/同步 Steam），每张游戏卡都显示进度 pill 与进度条，并新增「进度优先」排序。库内进度与单游戏专题页的「进度成就」共用同一套 `buildTasks` 计算，数值一致；单游戏页仍保留任务清单与 Steam 成就区块（Steam 成就需自备 Web API Key）。
-5. **无极界面缩放与多窗口适配**：设置 → 外观与主题新增 75%–150% 连续滑杆、6 个快捷预设与 `Ctrl + = / Ctrl + - / Ctrl + 0` 快捷键，缩放立即生效并保存；1380 / 1220 / 1080 / 860 / 620 多断点下自动重排，已验证 1600、1920、1024、820 宽度与 125% 缩放下无横向溢出。
-6. **拖入 / 选择文件导入 Mod 真正可用**：顶部新增「导入 Mod」按钮，支持把 `.zip / .7z / .rar` 或整个文件夹直接拖进窗口；在游戏专题页或已选游戏的 Mod 推荐页拖入会直接进入识别，在游戏库拖入则先选目标游戏。流程为「上传 → 解压/复制识别 → 计划预览 → 备份覆盖 → 安装」，文件夹拖入会保留相对目录层级；自动跳过 exe / msi / bat / ps1 等安装器，不运行任何脚本；同名文件先备份到 `data/v2/import-backups/` 并二次确认后才覆盖；GTA VI 继续走深度识别引擎，其它游戏通用导入要求目标游戏先完成「按需精校」以防放错 Mod 目录。
-7. **App 内全局手柄导航**：DS5 / DualSense / Xbox 等标准手柄即插即用——十字键或左摇杆移动焦点，A（×）确认/点击，B（○）关闭弹窗或返回，LB / RB 切换顶部栏目，LT / RT 翻页，右摇杆滚动，Y（△）打开搜索，X（□）收藏；弹窗打开时焦点自动进入弹窗，设置里可开关并显示连接状态，桌面底部显示手柄提示条。
-8. **2.2.0 两轮自检修复**：修复上传状态因对象引用旧值导致卡在「正在上传」；修复 GTA VI 版本号显示成 `vv1.2.3`；修复放大到 125% 时顶部搜索文案换行；修复游戏卡进度条仍是旧版绝对定位并被隐藏；修复库内进度与专题页不一致（统一为同一算法）；修复文件夹拖入丢失子目录结构（改为同批次上传并整目录复制）；修复未精校游戏可被通用导入写入错误目录（改为阻止并引导去精校）；导入暂存超过 6 小时自动清理。
-
-> 2.2.0 边界如实说明：Nexus 匿名通道只收录每款游戏的高赞与最近更新样本（458 条），不是全站 24 万条镜像；Nexus 网页仍受 Cloudflare 保护，条目下载请点来源页在内置浏览器打开，能否直下取决于来源站。CurseForge 需要自备 Key；ModDB / mod.io / Steam 工坊未做全量接入。Steam 成就接口在部分网络可能不可达，需配置 Key；通用导入的「独立子文件夹 / 合并到 Mod 目录」只负责文件复制，不替代各游戏专用加载器或脚本安装器，也不在线作弊；启动器排行与内置浏览器能力保持 2.1.0。
+> 更早版本的更新记录见 [CHANGELOG.md](./CHANGELOG.md) 与 GitHub Releases 页面。
 
 ---
 
-## 2.1.0 更新：全游戏 Mod Atlas · 18 款游戏攻略/进度 · 内置浏览器与一键更新
+## 目录结构 / Project Layout
 
-1. **Mod 推荐整体重做为「全游戏 Mod Atlas」**：不再沿用旧版三列卡墙 + 右侧预览，而是自研的四层浏览结构——左侧「按游戏浏览」真实封面竖栏（全部游戏 + 18 款库内游戏及当前筛选下的真实条数）、上方 8 个跨游戏主分类卡、其下可收窄的细分标签云、以及 2 列宽幅 Atlas 卡片。点击卡片直接打开详情弹窗，不再需要先在右侧预览。
-2. **真正面向所有游戏**：`/api/v2/recommend` 对 GTA VI 与其它游戏走同一套查询与分类逻辑，默认「全部游戏」跨游戏轮转混排（避免 Minecraft 的大下载量淹没其它游戏）；选中某款游戏后只展示该游戏的 Mod。GTA VI 实时补充只作为 GTA VI 专属开关保留，不影响其它游戏。
-3. **主分类 + 细分标签（参考 Nexus Mods 的信息层级，界面/文案自研）**：8 个全游戏主分类——玩法与机制、角色与装备、世界与载具、画面与音频、界面与本地化、工具与框架、修复与优化、内容扩展；并用 24 组细粒度标签（存档管理、框架/加载器、修改器、性能优化、Bug 修复、画质与光影、纹理与模型、载具、武器、服装/外观、角色/同伴、地图与场景、任务与剧情、难度与平衡、战斗与弹反、经济与经营、生存与建造、音效与音乐、HUD/菜单、翻译/本地化、按键与输入、镜头与摄影、多人/联机、新内容/大型扩展等）从标题/简介/来源分类中抽取。英文关键词全部加词边界，避免 card/car、knight/night、tracing/racing 等误伤；除 GTA VI 外不使用粗分旧分类做兜底。
-4. **Mod 来源扩到 5 个可用来源**：新增 **GameBanana** 真实目录（59 条，覆盖 Cyberpunk 2077、ELDEN RING、RDR2、Skyrim、Stardew Valley、God of War、The Witcher 3、影之刃零、Balatro、Minecraft、GTA VI），并接入真实标题、作者、分类、标签、点赞/浏览数与可用封面；当前库内合计 **1324 条真实 Mod**（GTA VI 788、Thunderstore 287、GitHub 111、Modrinth 80、GameBanana 59，逐项去重前口径以接口为准）。Nexus Mods / CurseForge / ModDB / mod.io / Steam 工坊因需要官方 Key、登录或当前网络触发 Cloudflare 人机验证，继续如实标为「待接入」，不伪造条目；工具栏的来源 chips 会显示各来源的真实条数，已接入来源在 0 结果时不会误显示为待接入。
-5. **影之刃零等全部库内游戏都有可搜 Mod**：影之刃零真实目录扩到 22 条（GitHub 21 + GameBanana 1），并补全游戏别名（影之刃零 / Phantom Blade Zero / PBZ 等）；有真实 Mod 的 14 款游戏都会出现在「按游戏浏览」里并显示各自条数，4 款网游（战地 1 / 战地 6 / PUBG / 无畏契约）明确显示 0，并在空态说明网游不伪造 Mod。
-6. **Mod 详情页升级**：弹窗展示新分类与细分标签、真实来源/作者/版本/大小/星标与下载、来源页与安装参考；前置检查按当前游戏与精校档案给出真实状态；同类推荐按主分类或同作者匹配。
-7. **Mod 简介翻译真正可用**：改用有道公开词典接口并保留本机缓存，英文简介可译为中文；修复中英混合简介被反向翻成英文的问题，只有在拉丁字符显著多于中日韩文字时才判为英文；中文原文会提示「已是中文，无需翻译」，失败时如实报错。
-8. **18 款库内游戏内接「攻略玩法」**，并在游戏库新增分类栏：单机（11） / 网游（4） / 联机合作（3） / 有 Mod（14） / 无 Mod（4）；每款游戏专题页新增攻略玩法与进度成就内容，网游与单机在卡片和专题页都有明确分类，不再是空洞的游戏壳。
-9. **Steam 清单 / 本机存档进度与进度排行**：读取本机 Steam `appmanifest`、账户清单与常见存档目录，按游戏统计完成度、步骤/成就完成数与最近游玩；新增全局「进度排行」页，包含领奖台前三、全库统计卡、18 款游戏进度列表与一键同步 Steam。Steam 官方成就需要用户自备 Steam Web API Key 与 SteamID64（保存于 `data/v2/steam-api.json`），未配置时如实显示「待接入/未配置」，不编造成就。
-10. **GTA VI 启动器排行贴出官方链接**：每行启动器附官方/归档链接按钮，点击在 App 内置浏览器（`/api/v2/webview` 代理页）中打开，不跳出到系统浏览器；VODKA 原官网 `vodka.build` 已返回 410 下线，现指向可访问的 GTA Hub 归档页 `git.gtahub.st/github/skuza-oss--vodka/releases/tag/v0.8.0`。
-11. **设置页补齐开源与反馈信息**：新增「更新与开源」面板——填写 GitHub `owner/repo` 后可检查 Release 更新与一键下载应用更新包；页脚展示「XI MOD 开源项目 · GitHub Issues」。未配置仓库时检查更新会如实返回 `configured:false`；更新包不做签名校验，请只配置可信仓库。
-12. **界面与交互细节修复**：修复下拉框被 `select.input` 撑成整行（搜索框宽度恢复）；侧栏在 `#view` 滚动容器内正确吸顶；切换游戏时清空分类与标签、切换主分类时清空标签避免条件互斥；左栏「全部游戏」计数与当前分类/标签筛选结果一致；空态只在未加筛选时提示「该游戏没有 Mod」。
-
-> 2.1.0 边界如实说明：全库 1324 条 Mod 中大量 GitHub / Thunderstore / Modrinth 条目只有简短摘要，因此部分条目落在「内容扩展 / 综合」分类，未强行编造细标签；含真实封面的条目主要来自 GameBanana、Modrinth 与部分 GTA VI 条目，无图条目显示分类主题色块；Nexus / CurseForge / ModDB / mod.io / Steam 工坊尚未接入真实目录；Steam 成就未配置 Key 时不可用；一键更新需先在设置里填写已发布 Release 的 GitHub 仓库；内置浏览器访问第三方站点可能遇到对方站点自身的人机验证或下线（如 vodka.build 410）。
-
----
-
-## 2.0.2 更新：Mod 推荐改版（推荐自己库里的 Mod）+ 封面/主题/存档/下载补齐
-
-1. **「Mod 发现」升级为「Mod 推荐」**：延续经典版「卡片墙 + 右侧预览 + 多维筛选 + 点开详情」的信息架构，但用 2.0 Quiet Glass 体系原创实现。默认展示本机已收录的 GTA VI 787 条真实 Mod，支持搜索、按游戏切换、按来源（LibertyCity / GitHub / 网页聚合）、按分类、按子分区、按已收藏/已安装、按最热/最新/星标/下载/名称排序；每页 24 条，支持翻页。
-2. **右侧实时预览**：点选任意卡片即可在右侧看到大图、来源徽章、作者/评分/下载量、简介、参考安装位置与前置 chips，并提供「查看详情」「收藏」「打开来源页」「去 GTA6 专题管理」。窄屏下自动变为上方横向预览，不遮挡列表。
-3. **完整的 Mod 详情弹窗**：大图 hero、来源/作者/版本/分类/大小、Open 来源页 / 收藏 / 复制链接、Mod 介绍（支持一键调用翻译接口并切换原文/译文，失败如实提示）、3 步安装参考、前置检查、来源与许可信息、同类推荐 4 条可点击切换。
-4. **收藏、封面偏好与游戏偏好持久化**：收藏、封面焦点与缩放、游戏收藏/最近使用分别写入 `data/v2/favorites.json`、`cover-prefs.json`、`game-prefs.json`；收藏跨页保留，游戏库新增「收藏优先」「最近使用」排序与别名搜索（如「2077」「老头环」「大镖客」）。
-5. **封面焦点编辑器 + 未裁切官方原图**：12 款内置游戏新增 `/covers-raw/*.webp` 未裁切原图，专题页封面下方「调整封面」可 3×3 选焦点、100–180% 缩放并实时预览 3:4 裁切；同时提供「封面来源」弹窗显示原图、版权与许可说明。
-6. **封面换 WebP 减体积**：12 张封面压缩为 WebP（约 0.99MB，原 JPG 约 3.1MB），旧 JPG 保留兼容；远程封面统一经本机受限图片代理 `/api/v2/img` 获取并写入 `data/v2/cache/img`，只允许 http/https 公网图片、限制 12MB、拦截内网与本机地址。
-7. **深浅双主题**：设置 → 外观与主题可选择「深色 / 浅色 / 跟随系统」，右上角一键切换；浅色模式保留每款游戏的主色氛围，把底色换成柔和浅灰白并重做全套组件对比度。
-8. **WCAG 对比度报告与一键校准**：设置中点任意游戏配色卡即可查看主色/辅色/强调色相对深底的对比度及主色上的文字对比度；「应用并保存对比度修正」把不达标颜色提亮/压暗到阈值（主色与主色上文字 ≥4.5:1，辅色/强调色 ≥3.2:1）并写入 `data/v2/palettes.json`。
-9. **Steam 联网添加游戏**：添加游戏弹窗支持输入游戏名或 Steam 商店链接/AppID 搜索，选中后自动带入官方竖版封面、类型、发行年份、开发商、简介与配色；仍保留手动填写入口。
-10. **存档一键还原**：专题页 → 存档备份里每条快照新增「还原」按钮，还原前会自动再做一份 `pre-restore-` 安全快照，再覆盖回原存档目录；不会在游戏运行时拦截（还原前请先退出游戏）。
-11. **下载任务持久化 + 启动器排行快照**：下载任务状态写入 `data/v2/downloads-index.json`，重启后未完成任务以「已暂停」恢复、已完成但文件丢失标记为错误；启动器排行优先返回上次快照（`data/v2/launcher-report.json`），后台静默刷新，避免每次冷等。
-12. **命令面板升级**：`Ctrl+K` 可直接搜索库内 Mod（防抖请求 `/api/v2/recommend`）并回车打开详情，也保留游戏跳转、页面跳转与全网四站搜索。
-13. **扫描本机游戏并入库**：游戏库顶部「扫描本机」只读检查 Steam 多库（`libraryfolders.vdf` + `appmanifest_*.acf` + common 目录）、Epic、WeGame、Riot/腾讯游戏与 Windows 注册表卸载项，过滤空壳/补丁/软件/反作弊目录，弹窗逐款展示来源、大小、路径、真实封面与「已在库」状态，可勾选后一键入库；不启动游戏、不改任何游戏文件。本次已把你电脑上识别到的影之刃零、战地 1、战地 6、PUBG、无畏契约、Balatro 六款游戏写入自定义游戏库（GTA VI 已在库自动跳过）。
-14. **2.0.2 实测修复**：图片代理改用 Node 内置 fetch 并增加 10 分钟失败负缓存，修复 LibertyCity 等源在直连 `https.get` 下收到响应头后卡住的问题；修复浅色主题下下拉框沿用深色原生控件与预览徽章对比度不足；修复扫描弹窗 `Set` 误用 `includes` 导致一直停在扫描中；修复推荐页工具栏下拉被 `select.input` 宽度规则撑成整行。
-
-> 2.0.2 边界如实说明：库内推荐目录目前只有 GTA6 的 787 条真实 Mod，其它游戏的推荐会提示「本机暂无库」并引导去全网搜索；个别 LibertyCity 旧缩略图源站已 404，会显示「暂无预览图」占位；扫描只读取目录/清单/注册表，Steam 入库空壳目录与小于阈值的补丁目录会被过滤，所以不会出现在结果里；Nexus / CurseForge 仍需 API Key，ModDB 网页索引可能触发人机验证；翻译依赖公网 MyMemory，不通时如实报错；自动更新目录不做签名校验，请只配置可信更新源；存档还原请先退出游戏。
-
----
-
-## 2.0.1 更新：真实官方封面 + 按真实封面重定每游戏配色
-
-1. **12 款内置游戏不再使用 AI 封面**：`public\covers`（高清原图）与 `public\covers-md`（应用实际加载的 585×780 压缩图）全部替换为真实官方封面；卡片、专题页、设置页的配色预览与截图全部同步换新。
-2. **封面来源如实标注**：Cyberpunk 2077、ELDEN RING、Red Dead Redemption 2、Skyrim SE、Stardew Valley、Baldur's Gate 3、Mass Effect LE、God of War Ragnarök、The Witcher 3、Black Myth: Wukong 共 10 款取自 Steam 官方商店竖版封面（`library_600x900_2x.jpg`）；Grand Theft Auto VI 取自 Rockstar 官方标准版拼贴封面（第三方转载图源）；Minecraft 取自官方主视觉 key art（600×900，第三方转载图源）。均为官方商店/宣传素材，非自行绘制。
-3. **按真实封面重定 12 套专属配色**：例如 Cyberpunk 2077 的黄/青/红、ELDEN RING 的黄金/辉石青/锈橙、Baldur's Gate 3 的鎏金/星界蓝/地狱橙、Mass Effect 的联盟蓝/N7 红/琥珀、God of War 的冰蓝/青铜/纹身红、Witcher 3 的琥珀/猎魔红/钢白、Skyrim 的冰蓝/板岩/霜白、Red Dead 2 的红/金橙/米白、Stardew 的金黄/山谷绿/天空蓝、Wukong 的鎏金/朱红/浅金、Minecraft 的天空蓝/草绿/木色；GTA VI 保留亮粉/霓虹蓝/橙，与官方封面一致。每款游戏进入专题页、切换主题预览时都独立渲染。
-4. **版本文案与设置页同步到 2.0.1**：设置 → 关于中更新版本、封面来源与当前能力边界说明；应用内启动、按需精校、四站发现、内置下载引擎等 2.0.0 功能保持不变。
-5. **设置 → 外观与主题的 12 个配色块新增真实封面缩略图**：每块同时显示游戏真实封面、配色色环与「封面配色」说明，点任意一块即可整站预览该游戏氛围。
-6. **修复 GTA6 启动器排行页首次打开要等 8–9 秒的问题**：专题页先立即渲染（约 2 秒内可见），启动器排行改为面板内独立异步加载，不再阻塞整个专题页；排行数据仍为实时抓取。
-
-> 2.0.1 边界如实说明：封面为官方商店宣传素材的本地缓存，仅用于个人识别游戏，不用于商用分发；Nexus / CurseForge 配置 Key 后才拉取真实列表；ModDB 网页索引可能被拦截；自动更新游戏目录需要远程 JSON 更新源；存档仍只支持备份与查看，尚未一键还原。
-
----
-
-## 2.0.0 更新：全游戏库、按需精校、四站发现、内置下载引擎
-
-1. **全新界面布局（默认首页）**：去掉左侧栏，改为顶部居中悬浮 Dock（游戏库 / Mod 发现 / 下载 / AI 助手 / 设置）+ 左品牌 + 右 `Ctrl+K` 命令面板；游戏库为 6 列 Steam 式竖版海报墙（12 款 = 6+6），卡片悬停实时预览该游戏配色氛围。
-2. **完整 3D 翻转 + 共享元素过渡**：点击游戏卡片先完成 360° 3D 翻转，再通过 View Transitions 把封面与渐变背景平滑展开成游戏专题页；返回时反向衔接；设置里可开启「减少动画」降级。旧版 1.3.3 界面保留在 `/classic`。
-3. **每款游戏独立封面取色**：12 款内置游戏各自从封面取色（GTA VI 使用亮粉/蓝/橙），并随专题页全局背景实时切换；设置 → 外观与主题可点任意游戏立即预览；自定义游戏自动生成专属配色。
-4. **游戏专题页双栏**：左侧黏性游戏舱（封面、App 内启动、精校状态、安装路径）+ 右侧内容舞台（游戏总览 / Mod 管理 / 前置环境 / GTA VI 启动器排行 / 存档备份 / 适配器）；GTA VI 启动器排行保留并接入实时刷新。
-5. **按需精校（不套通用模板）**：不在后台预先逐款精校；首次在某款游戏配置/安装 Mod 时现场真实探测安装目录、exe、Mod 目录、加载器/前置、存档目录与启动链，逐项给出证据与置信度；低置信时只问 1–2 个问题，确认后写入该游戏专属精校档案（`data\v2\profiles.json`）；未精校前不允许写入 Mod 目录。GTA VI 沿用已验证的内置深度预设（100%）。
-6. **通用 Mod 扫描与安全启停**：精校后扫描该游戏 Mod 目录（一层文件/目录，识别 zip/pak/dll/asi/esp/esm/7z/rar 等）；通用游戏启停通过安全改名加/去 `.disabled` 实现，GTA VI 仍走原有 `/api/toggle`。
-7. **App 内启动游戏**：专题页左侧「启动游戏」直接启动；先查重避免多开；GTA VI 优先 `vodka-launcher.exe` → `vodka.exe`；通用游戏使用精校得到的 exe；找不到启动文件会明确提示去「适配器」指定。
-8. **不限游戏数量**：游戏库右上角「添加游戏」可填名称、安装目录与 exe（支持原生浏览选文件夹）；「设置 → 游戏目录更新源」配置 JSON 清单 URL 后可联网拉取新游戏（数组或 `{ "games": [...] }`），每 12 小时自动检查；内置 12 款只是开场预设。未配置更新源时会如实提示 `NO_SOURCE`，不伪造联网结果。
-9. **首批四个主流站点适配**：Thunderstore（公开接口，无需 Key，已在线可搜、可一键转入下载器）；Nexus Mods（需 API Key，拉取该游戏最新 Mod）；CurseForge（需 API Key，内置 Minecraft 分区 432）；ModDB（网页索引，可能触发人机验证并如实提示失败）。Nexus/CurseForge Key 在「设置 → 站点与账号」保存，不回传明文。
-10. **内置 Motrix 式下载引擎**：不依赖 aria2c，Node 原生 Range 分片（1–16 连接，默认 8）、断点续传、暂停/继续/取消、完成后合并校验、相同链接命中本地缓存秒传；下载走本机网络栈直连（遵循系统代理环境变量），不承诺虚假加速比；本地测试已校验 8 连接 8MB 合并 SHA-256 一致，并验证暂停后续传完成。
-11. **全游戏 Mod 雷达**：主页游戏墙下方先展示全站最新 Mod（不要求先选游戏），再进入「Mod 发现」搜索四站；进入某游戏的 Mod 管理时再触发精校。
-12. **AI 助手升级为 2.0 上下文版**：`/api/v2/ai/ask` 结合当前游戏、安装/精校状态、下载任务与站点 Key 状态，直接回答按需精校、添加游戏、下载续传、四站 Key、启动失败、前置缺失、Mod 没生效等问题，并给出可执行步骤。
-
-> 2.0.0 边界如实说明：Nexus / CurseForge 配置 Key 后才拉取真实列表；ModDB 网页索引可能被拦截；自动更新游戏目录需要你提供远程 JSON 更新源 URL；通用游戏启停依赖 `.disabled` 改名机制，部分内置加载器的游戏需在精校档案确认加载器后再启用；存档目前支持备份与查看，尚未做一键还原。
-
----
-
-## 1.3.3 更新：设置持久化、实时榜单与更聪明的 AI
-
-1. **设置重启不丢失**：主题、主题色、圆角、密度、字体、光晕、缩放、动效、启动页、默认排序、语言、下载监听等偏好写入本地服务 `data\ui-prefs.json`，每次启动自动注入；边缘情况（端口变化导致 localStorage 隔离）也已修复。
-2. **主题与设置丰富化**：主题从 4 套增至 8 套（曜夜 / 深海 / 暖棕 / 浅昼 / 紫夜 / 森绿 / 樱雾 / 极简灰）；新增界面圆角（8–24px）、界面密度（舒适 / 紧凑）、字体风格（系统 / 圆润 / 等宽 / 衬线）、背景光晕、启动页、默认排序与一键恢复默认外观。
-3. **启动器排行联网实时刷新**：接入 Vice Port Radar 每日 Port Report 实时抓取（当前 2026-12-26 共 10 款，含新入榜 Suspect / coroq / Darner 等），支持「联网刷新榜单」按钮、8 分钟缓存、离线回退，并标出本期离榜启动器。
-4. **社区连接稳定性**：ntfy 事件流超时从 6.5s 提升到 12s 并自动重试一次，修复国内网络下首次连接易超时后一直显示「当前离线」的问题；界面改为「已连接社区 / 重新连接」。
-5. **AI 助手升级**：结合本机 Mod 清单、真实前置检测、显卡/配置和实时社区榜单回答；支持「我 4060 适合用什么」画质与 Mod 搭配建议、「现在缺什么前置」逐项检测结果、实时启动器排行与平台选型、Mod 对比/冲突/安装位置/用法等，不再对普通问题回退到固定模板。
-
----
-
-## 1.3.0 更新：10 条优化全部落地
-
-1. **下载监听闭环**：开启后每 3 秒检查一次系统下载目录，新出现的 Mod 压缩包自动进入识别并安装；支持分卷包提示、加密压缩包密码弹窗；预览内置浏览器里的下载也会被同一套监听接管。关闭设置开关即停止，关闭内置浏览器不会中断监听。
-2. **文件级覆盖确认清单**：安装前逐文件列出目标路径、现有文件来源/大小/修改时间与新文件大小；后端在未确认时返回 409 拦截，界面弹出「确认覆盖 N 个已有文件？」后由你点「备份并覆盖安装」，取消则不写入任何文件。
-3. **前置一键补齐**：前置卡片与安装识别的缺失前置标签都变成可点击操作，能自动处理的（如 VISE / ViceHook / phone-kit 等）直接一键安装，需人工处理的（如 KAW）一键打开官方页面；自动安装不会碰游戏目录以外的位置。
-4. **配置快照覆盖全部 Mod**：快照不再只记录 VI MOD 管理的 Mod，而是把所有扫描发现和托管 Mod 的启停状态、元数据一起保存，恢复时逐项还原；列表显示「N 个 Mod（含 M 个扫描发现）· K 个启用」。
-5. **色轮增强**：预设由 7 套扩到 13 套（曜夜珊瑚、赛博紫青、电光青蓝、日落玫金、极光绿蓝、冰银蓝、暗金、蜜桃粉、薄荷绿、香芋紫、天空蓝、枫叶红、奶油橙）；新增 WCAG 对比度自检、主色亮度一键校正到 ≥4.5:1、主题 JSON 导出/导入，以及最多 8 套自定义预设（右键删除）。
-6. **法语 / 日语词典补全**：EN / FR / JA 词典各 367+ 条，新增 1.3.0 文案与动态规则全部补齐；切换到法语后设置页色轮、对比度等区域无中文残留。
-7. **文件级冲突 + 依赖关系图**：冲突检测改为按每个 Mod 的实际目标文件路径（`destAbs` / `destRel`）比对，相邻文件不再误报；「我的 Mod」新增依赖图，显示 Mod → 前置节点、缺失高亮、冲突双方文件大小与「两者均启用」提示。
-8. **聚合实时搜索**：Mod 主页来源新增「网页聚合」，实时合并 GitHub / 网页结果；首页顶部显示「GitHub 实时 N · 网页聚合 N」与实时来源失败提示，网页来源无结果时给出专属空态。
-9. **反馈日志 ZIP**：诊断弹窗新增「生成反馈日志 ZIP」，一键打包版本、路径、前置、Mod 清单、冲突、社区快照与主题配置，并自动下载到本机，方便发给反馈邮箱。
-10. **社区持久化增强**：社区点赞/收藏/评论在本地永久缓存之外，新增 365 天云端快照（dpaste）与 12 小时公共事件流（ntfy），客户端启动时会读取快照并用本机事件互补，换设备后也能看到同一 Mod 的历史评论与点赞。
-
----
-
-## 一、怎么打开
-
-1. 双击 `VI MOD.exe`。
-2. 它会自动启动内置的本地服务（`runtime\node.exe`，只监听 `127.0.0.1` 随机端口），并用 Microsoft Edge 的应用模式打开窗口（1425×937（并记住你上次关闭时的窗口大小与位置））。
-3. **关闭窗口即退出**：VI MOD 会自动结束本次启动的本地服务，不会常驻后台。
-4. 如果 Edge 已有独立配置被占用，会自动使用 `data\edge-app` 专用窗口配置，不影响你平时的 Edge。
-5. 需要 Node.js 吗？不需要手动安装，`runtime\node.exe` 已随包附带；如果杀毒软件误报可把整个目录加入信任。
-
-> 首次打开会自动扫描本机已安装游戏与加载器目录，可在「设置」或「路径与适配」中修改路径。
-
----
-
-## 二、功能一览
-
-### 1. Mod 主页（GTA6 全量目录 + 预览 + 内置浏览器下载）
-- 主页直接展示 GTA6 全量 Mod 目录：**787 个 LibertyCity GTA6 Mod**（2026-12-26 抓取，79 页全部成功、0 错误），卡片下方可「加载更多」，每页 30 条；仍可按关键词搜索、按画质 / 载具 / 玩法 / 手机外观 / 工具 / 修改器筛选、按最热门 / 最新 / 名称排序。
-- 封面优先使用原站真实截图（webp / opengraph）；无图或加载失败时显示 7 套分类专属暗色渐变艺术封面，不再是灰色占位块。
-- 点开卡片右侧预览后，点「在内置浏览器中打开并下载」会先进入 VI MOD 自绘的干净 Mod 详情页（大图、作者、分类、下载量、体积、日期、简介、下载与安装三步说明），主按钮「前往官方下载页」再在同一个内置浏览器 iframe 中加载 LibertyCity 原帖完成官方 JS 下载流程，不跳出到外部浏览器。
-- 工具栏提供后退、刷新、在外部浏览器打开、关闭；内置页加载有超时兜底，不被原站慢广告卡住。
-- Mod 主页来源支持：全部来源、LibertyCity、GitHub、N网（Nexus Mods，目前暂无 GTA6 Mod 时显示空态提示）、网页聚合；粘贴原帖或 GitHub 链接可直接识别。
-
-### 2. 导入本地 Mod / 拖拽自动识别并安装
-- 把 zip / 7z / rar / 文件夹拖进窗口：自动上传 → 识别安装计划 → **结构明确、前置齐全时直接自动安装并启用**，随后弹出已安装详情（用法 / 前置 / 安装路径）；需要确认、缺前置或被保护的包会停在识别弹窗让你决定。
-- 也可点「导入本地 Mod」选择文件。
-- 自动解压、扫描结构，并生成**安装计划**：
-  - **VISE 插件**：`.asi` / `.dll` / `.lua` / `.luau` / `.js` → `plugins\`
-  - **phone-kit 手机 App**：含 `app.json` / `manifest` 的目录 → 加载器 `apps\<appId>`（或对应 apps 目录）
-  - **RPF 覆写**：`*.rpf` → 列出目标路径并提醒共享容器风险（`data.rpf` / `textures.rpf` 不随便覆盖）
-  - **Luau 脚本** → `scripts\`
-  - **纯 ASI/DLL Mod** → 按说明判断 `mods\` 或 `plugins\`
-  - **KAW 武器包 / 未知结构** → 标记「需要确认」，不会擅自丢到根目录
-- 原帖链接自动保存（导入时附带的 URL / 从预览页带入），安装记录可回查。
-- 自动识别：功能、用法、按键、前置、冲突/风险、README 摘要；内置智能助手可结合本机数据与实时榜单继续追问。
-
-### 3. 安装安全规则
-- 只允许写入 `mods\`、`plugins\`、`scripts\`（以及 phone-kit apps 目录），**绝不往加载器根目录乱放文件**。
-- 保护 VISE 核心：`vise_core.dll`、`vise-*.asi`、`phone-kit.asi`、`vicerpf_mods.dll`、`ViseLoader.dll`、VISE Luau 等不会被覆盖。
-- **不执行** Mod 包内的 `exe / bat / cmd / ps1` 安装器；检测到带安装器的包会拦截并说明，让你去官方页面手动确认。
-- 安装前自动备份被替换文件；失败自动回滚；卸载时恢复备份。
-- 检测到游戏或 VODKA（`vodka.exe` / `vodka-launcher.exe`）正在运行时，会阻止安装 / 启停 / 卸载，避免破坏存档。
-- 所有变更写入安装记录时间线：安装、启用、停用、卸载、恢复、备份位置。
-
-### 4. 我的 Mod
-- 合并「本机真实目录扫描」和「VI MOD 管理的安装记录」。
-- 按类型筛选、搜索、启用/停用（通过 `disabled` 后缀或状态文件方式，可一键还原）、查看详情、卸载还原。
-- 显示每个 Mod 的实际路径、备份数、来源、功能摘要与用法。
-
-### 5. 启动器社区排行（社区全量，不是只排本机）
-- 联网实时抓取 Vice Port Radar 每日 Port Report 主榜（当前 2026-12-26，共 10 款），附缓存与离线回退、本期离榜提示，也可切换到其他社区口径交叉参考。
-- 筛选：全部、Windows、Linux、NVIDIA、AMD。
-- **本机当前状态**单独显示：VODKA 0.8.1 + VISE 0.9.9、ViceHook 0.30.0；游戏运行时提示「安装已暂停」；不会自动切换或下载启动器。
-- **Mod 加载器与管理器**：VISE、ViceHook、Play 'n' Mod、VISE Mod Studio、VIse-Manager。
-- **GitHub / 开源 GTA6 修改器与 Mod 菜单（8 款）**：
-  - Kerosene（ACDevkit，ViceHook 内核，v0.14.5-alpha，支持 VODKA / F4）
-  - ViceHook + ViceMenu（0x000NULL，v0.29.2，自带修改器；注意本机已有 ViceHook ABI 0.30.0，勿随意覆盖）
-  - Riptide（Dev-gu，ViceHook 插件，Builder Mode / Hulk / 1400+ 传送）
-  - VImenu（PEVsufferer，单文件 `.asi`，可直接放 `plugins\` 作为 VISE 插件，v1.2.2）
-  - Skyline Menu（IamN4m3l3ss，VISE 插件 / mods / PengVIn，Alpha）
-  - Cookie Trainer（sn7d，Kerosene 分支，6 套主题 + Search All）
-  - SunBurn（bandithell0，Kerosene 分支，动物模型切换 / 保镖）
-  - Menyoo DX12（joeplenty，独立 DX12 菜单，v4.3.x 开源；**与 OptiScaler 共存时务必选 version.dll 安装**）
-  - 其余修改器（CptnTrainer、WorldSmith、BASIM、JokerMenu、PGF's Vice Hub、Grand Theft Menu 等）给社区分类页入口。
-- **其余启动器 / 多内核 / 中文整合**：Foxhound、Darner、Vesper、OceanDrive、AmericasLauncher、VI Launcher、3DM 全能启动器、小鹭中文工具箱等。
-- 每条都带可点击外链（显示域名），统一用系统默认浏览器打开。
-- 页面明确标注数据快照日期与不同榜单口径，榜单仅作参考。
-
-### 6. 前置环境
-- 实时检测：GTA6 游戏目录（1.0.2.1）、VODKA（0.8.1）、VISE（0.9.9）、ViceHook（0.30.0）、`vicerpf_mods.dll`、phone-kit、VISE Luau、KAW 武器包安装器、游戏/VODKA 进程状态。
-- 缺前置时可按卡片上的操作一键补齐（自动安装或打开官方页面），不会擅自下载来路不明的文件或替换游戏核心。
-
-### 7. AI 助手（离线）
-- 本地规则引擎，不联网、不调用外部大模型。
-- 读取本机 Mod 清单、README 摘要、预览中的 Mod 信息、前置检测、社区启动器/修改器数据。
-- 可以问：「罪城通怎么用？」「现在缺什么前置？」「哪些 Mod 会写同一个文件？」「启动器推荐哪个版本？」「有哪些 GitHub 修改器推荐？」等。
-
-### 8. 语言与界面翻译（1.2.0 新增）
-- 设置 → 语言：跟随系统 / 简体中文 / 繁體中文 / English / Français / 日本語。默认跟随系统语言，切换后立即重载界面。
-- 界面文案、按钮、空态、提示内置多语言词典；繁體中文使用离线简繁转换，不产生问号乱码。
-- Mod 介绍自动翻译到当前语言：通过 MyMemory 翻译接口，结果缓存在 data\translations.json，下次打开直接读取缓存；翻译进行中显示「正在翻译…」占位。
-
-### 9. Mod 社区：评论 / 点赞 / 收藏（1.2.0 新增）
-- 预览任意 Mod 时可点赞、收藏、发表评论（最多 500 字），支持自定义昵称。
-- 所有 VI MOD 客户端通过公共 ntfy.sh 话题共享实时事件流（vimod-gta6-community-7c4e9a1f2b），点赞数、收藏数、评论对所有在线用户可见；离线时先保存在本机待发队列，联网后自动同步。
-- 持久化：本地永久缓存 + dpaste 365 天云端快照（启动时读取并合并，写操作后异步刷新）+ ntfy 12 小时实时事件；不是自有永久服务器，但换设备/隔天打开仍能拉回历史点赞、收藏与评论。
-- 主页右上角「我的收藏」可一键筛选出收藏的 Mod。
-
-### 10. 实用增强（1.2.0 新增）
-- 命令面板 Ctrl+K：快速跳转页面、切换主题/语言、保存快照、生成诊断、搜索并打开任意 Mod。
-- 配置快照：保存**全部** Mod（托管 + 扫描发现）的启停状态与元数据，可一键恢复。
-- 诊断报告：一键生成版本、路径、VODKA 运行状态、Mod 计数、文件级冲突、前置、目录与浏览器信息，可复制或打包成反馈日志 ZIP。
-- 下载监听：开启后每 3 秒检查系统下载目录的新 Mod 压缩包并自动进入识别；支持分卷提示与加密包密码弹窗。
-- 文件级冲突检测：在「我的 Mod」按实际目标文件路径提示重复安装或同路径覆盖，并在依赖关系图中标出冲突双方。
-
-### 11. 外观与交互
-- 4 套主题：曜夜（近黑 + 珊瑚橙）、深海（深蓝 + 青绿）、暖棕（炭棕 + 琥珀）、浅昼（暖白 + 朱橙）。
-- **双色轮自定义配色**：设置页内置主色 / 辅色两枚 HSV 色轮 + 明度滑条 + 13 套预设 + 自定义预设（最多 8 套，右键删除）+ 恢复主题默认；拖动后按钮、高亮、侧栏、发光和渐变全部实时跟着变，配色保存在本机 `localStorage['xmod_colors']`，重开仍生效；切换主题会先恢复该主题默认配色。
-- **无障碍配色工具**：WCAG 对比度自检会分别显示按钮文字对比度与主色对背景对比度；不达标时点「一键修正到 ≥4.5:1」自动校正主色亮度；支持主题配色导出 / 导入 JSON，方便分享和备份。
-- 界面缩放 75%–150% 无级调节：左下角滑杆、设置页滑杆、`Ctrl + 鼠标滚轮` 连续调整、`Ctrl + 0` 恢复 100%；弹窗、卡片、文字随缩放同步。
-- 窗口可自由拖拽缩放，`<800px` 自动窄屏布局（预览抽屉、单列卡片）。
-- 完整柔和动画（卡片入场、悬停、弹窗、Toast、主题过渡），可在设置中关闭动画（`no-motion`）。
-- 软件图标为自研黑白配色：黑色圆角底 + 白色细描边 + 白色 X 交叉与中心菱形节点（16–256 多尺寸 ICO，同时用于 `VI MOD.exe`、浏览器标签页与侧栏 Logo）。
-- 界面全部自研，深黑高对比、圆角胶囊；侧栏底部与「设置 → 关于」标注作者 XxxX · 感谢 NO cap 与反馈邮箱。
-
----
-
-## 三、目录结构
-
-```
-XI MOD\
-├─ XI MOD.exe              双击启动（C# 启动器，源码：launcher\ViceModLauncher.cs，作者 XxxX · 感谢 NO cap）
-├─ launcher\
-│  ├─ ViceModLauncher.cs   Windows 启动器源码（.NET Framework 4.x WinForms）
-│  └─ README.md            启动器构建与自检说明
-├─ runtime\node.exe        随包 Node.js 运行时（无需系统安装 Node）
-├─ server.js               本地 HTTP 服务（127.0.0.1 随机端口，受访问令牌保护）
-├─ scripts\
-│  ├─ check.js             CI/本地检查（语法、版本一致性、必需文件、忽略项）
-│  ├─ build_release.py     白名单构建 Windows 发布包（附带官方 Node 运行时）
-│  └─ build_launcher.ps1   在 Windows 上重新编译启动器 XI MOD.exe
-├─ catalog\
-│  ├─ gta6-catalog.seed.json 等  各公开来源 Mod 目录种子与多语言种子
-│  ├─ mod-translations.seed.json 内置 Mod 中文机器译文种子
-│  └─ app-meta.json        发布包内置更新仓库（本地为空，Release 构建时写入）
-├─ lib\                    本地服务模块（v2.js、prereqs.js、analyzer.js、installer.js、
-│                          catalog.js、discovery.js、translate.js、antivirus.js、launchers.js 等）
-├─ public\                 界面（v2.html / v2.js / v2.css / v2-i18n.js / 封面与图标等）
-├─ data\                   运行时生成：config.json、state.json、缓存、存档备份（永不提交）
-├─ .github\workflows\      CI 检查与 Release 自动构建发布
-├─ LICENSE                  MIT 许可
-├─ CONTRIBUTING.md          参与开发指南
-├─ SECURITY.md              安全策略与已知边界
-├─ OPEN_SOURCE.md           开源与发布指南
-└─ README.md
+```text
+XI MOD/
+├─ XI MOD.exe                 Windows launcher (C# WinForms, built from launcher/ViceModLauncher.cs)
+├─ launcher/                  Launcher source and build notes
+├─ runtime/node.exe           Bundled Node.js runtime (no system Node.js needed)
+├─ server.js                  Local HTTP service (127.0.0.1, token-protected)
+├─ scripts/                   check.js, build_release.py, build_launcher.ps1
+├─ catalog/                   Public mod catalog seeds, translation seeds, app metadata
+├─ lib/                       Local service modules (v2, catalog, translate, antivirus, ...)
+├─ public/                    UI (v2.html / v2.js / v2.css / v2-i18n.js, covers, icons)
+├─ data/                      Runtime data, settings, caches, backups (never committed)
+├─ .github/workflows/         CI checks and automatic GitHub Release publishing
+├─ LICENSE                    MIT License
+├─ CONTRIBUTING.md            Contribution guide
+├─ SECURITY.md                Security policy and known boundaries
+├─ OPEN_SOURCE.md             Open-source and release guide
+└─ README.md                  This document
 ```
 
-`data\` 不会打进发布包或源码包，首次运行自动生成；删除 `data\config.json` 可恢复默认路径。`_dev/`、`_sandbox/`、`dist/`、`runtime/`、`screenshots/`、`design/` 已在 `.gitignore` 中排除，不进入开源仓库。
+## 开发与构建 / Build from Source
+
+```powershell
+# Check syntax, version consistency, and required files
+runtime\node.exe scripts\check.js
+
+# Rebuild the Windows launcher (Windows only)
+powershell -ExecutionPolicy Bypass -File scripts\build_launcher.ps1
+
+# Build the release ZIP and SHA256
+python scripts\build_release.py --out dist --repo zhangjintao3030-ai/XI-MOD
+```
+
+发布新版本时 / When publishing a release:
+
+1. 更新版本号并同步 `package.json`、`server.js`、`lib/v2.js`、`public/v2.html`、启动器源码与 `CHANGELOG.md`。 / Bump the version consistently and update `CHANGELOG.md`.
+2. `CHANGELOG.md` 中每个新版本段落必须同时包含中文与 English 更新说明；GitHub Actions 会读取对应版本段落作为 Release 说明。 / Each new version section in `CHANGELOG.md` must include both Chinese and English notes; GitHub Actions uses that section as the Release description.
+3. 提交并推送标签 `vX.Y.Z`，Actions 会自动运行检查、构建压缩包并创建 Release。 / Commit, push tag `vX.Y.Z`, and let Actions build and publish the Release.
 
 ---
 
-## 四、快捷键
+## License & Credits
 
-| 操作 | 作用 |
-|---|---|
-| `Ctrl + 鼠标滚轮` | 无级缩放界面（75%–150%） |
-| `Ctrl + 0` | 恢复 100% 缩放 |
-| `Esc` | 关闭当前弹窗 |
-| 拖拽文件到窗口 | 导入本地 Mod / 压缩包 |
+MIT License © 2026 **XxxX** · Thanks: **NO cap**  
+Feedback: **3284954548@qq.com**
 
----
-
-## 五、常见问题
-
-- **提示「游戏运行中，安装已暂停」**：VI MOD 检测到 `vodka.exe` / `vodka-launcher.exe`，关闭游戏与启动器后点「重新检测」即可。
-- **GitHub 搜索限流**：到「设置」填一个 GitHub Token（只需公开只读权限）可提高搜索额度；不填也能用，限流时等约 1 分钟后重试。
-- **网页来源搜不到 / 预览失败**：网页来源依赖 Bing RSS 与目标站点可访问性，可能受网络或站点改版影响；可直接粘贴原帖链接，或切到 GitHub 来源。
-- **Menyoo DX12 会不会和 OptiScaler 冲突**：会，如果你已用 `dxgi.dll` 版 OptiScaler/ReShade，请选 Menyoo 的 `version.dll` 安装方式；VI MOD 只会提示，不会自动替你替换。
-- **ViceHook / Kerosene 会不会覆盖现有前置**：VI MOD 不执行它们的 `install.bat`，也不会自动改加载器目录的核心文件；安装前请按页面说明备份 `mods` 目录，并避免同时启用两套 Kerosene 系菜单。
-- **为什么带 exe/bat 的安装包不能一键装**：安全策略拦截未知安装器，只接受结构明确的 Mod 文件并放入白名单目录。
-- **想分享给别人**：直接压缩整个 `XI MOD` 文件夹即可（包含 `runtime\node.exe`）。对方电脑需要有 Microsoft Edge（Win10/11 默认自带）；没有 Edge 时会退回默认浏览器。
-- **问题反馈**：在项目 GitHub 仓库提交 Issue。设置 → 诊断报告 → 生成反馈日志 ZIP，把生成的压缩包附在 Issue 里即可，里面已包含排查所需的环境与日志信息。
-
----
-
-## 六、数据来源与版本说明（2026-12-26 整理）
-
-- 社区启动器主榜：Vice Port Radar / gtavi.111mod.com `port-rankings-2026-12-19`
-- 交叉参考：gta6pclab Port Race（2026-12-25）、PortWatch / leonidafiles.org（2026-12-22）、gta6pclab DMCA 记录
-- 启动器与修改器链接：各项目 GitHub Releases / 自建 Git / 官网 / LibertyCity 发布页（页面内逐条标注）
-- 榜单分数、名次、版本号会随社区测试与作者更新变化；所有第三方 Mod / 修改器均为离线故事模式用途，与 Rockstar Games 无关，请自行备份存档并遵守对应许可证（MIT / GPL-3.0 等）。
-
-VI MOD 自身不自动下载启动器、不切换 VODKA 版本、不改画质与 `settings.ini`、不在游戏内存档。
+XI MOD 与 Rockstar Games、Nexus Mods、Thunderstore、CurseForge、Modrinth、GameBanana、GitHub 等第三方平台无隶属关系；所有第三方 Mod、启动器与修改器的版权归各自作者所有。  
+XI MOD is not affiliated with Rockstar Games, Nexus Mods, Thunderstore, CurseForge, Modrinth, GameBanana, GitHub, or any other third-party platform. All third-party mods, launchers, and trainers belong to their respective authors.
