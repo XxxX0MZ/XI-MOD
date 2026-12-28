@@ -20,6 +20,15 @@ function withToken(url) {
 const DEFAULT_PALETTE = { primary: '#e8c08a', secondary: '#7d8cff', accent: '#f0a35e', deep: '#090a10', mid: '#13141d', onPrimary: '#18120a' };
 const DISCOVER_PALETTE = { primary: '#79d6ff', secondary: '#9b7dff', accent: '#ffb26b', deep: '#070b10', mid: '#0f1722', onPrimary: '#06131c' };
 const SETTINGS_PALETTE = { primary: '#a8b8ff', secondary: '#e2a6ff', accent: '#ffd28a', deep: '#090a11', mid: '#12131e', onPrimary: '#0d1024' };
+const THEME_SKIN_PALETTES = {
+  christmas: { primary: '#ffd27a', secondary: '#7be3b0', accent: '#ff6b6b', deep: '#03131b', mid: '#08212e', onPrimary: '#1a1202' },
+  spring: { primary: '#ffd166', secondary: '#ff6b6b', accent: '#ffd9a3', deep: '#1a080c', mid: '#2a1014', onPrimary: '#241203' },
+};
+const THEME_SKIN_NAMES = { default: '默认玻璃', christmas: '圣诞主题', spring: '新春主题', 'custom-color': '自定义背景色', 'custom-image': '自定义图片', wallpaper: '桌面壁纸' };
+const THEME_BG_SKINS = ['christmas', 'spring', 'custom-color', 'custom-image', 'wallpaper'];
+function currentThemeSkin() { const s = String((boot.settings && boot.settings.themeSkin) || 'default'); return THEME_SKIN_NAMES[s] ? s : 'default'; }
+function isBgSkin(skin) { return THEME_BG_SKINS.includes(skin || currentThemeSkin()); }
+function themeSkinPalette() { const skin = currentThemeSkin(); return THEME_SKIN_PALETTES[skin] || null; }
 
 const state = {
   nav: 'library', gameId: null, tab: 'overview',
@@ -48,6 +57,8 @@ const state = {
   gp: { supported: false, connected: false, id: '', enabled: true, focusMode: false, repeatAt: 0, dir: '', virtualCursor: false, cursorX: innerWidth / 2, cursorY: innerHeight / 2, lastAxes: [0, 0], prev: [], hudShown: false },
   reduceMotion: false, bootLoading: true, renderSeq: 0, cardOpenToken: 0, firstScan: null, firstScanToastDone: false, pickBusy: false,
   libScroll: 0, pendingLibScroll: null, backFly: null, skipVT: false, modalCloseTimer: null,
+  community: { data: {}, loading: {}, drafts: {}, seq: 0 },
+  tools: { conflicts: null, conflictsGame: '', checkup: null, checkupGame: '', busy: '', langQ: '', langResult: null, langBusy: false, timeline: null, timelineGame: '', timelineBusy: false, feedbackItems: null, feedbackBusy: false, feedbackMsg: '', themePackCode: '', themePackMsg: '', lan: null, lanBusy: false, lanRecv: null, colorWheelOpen: false, wheelLight: 22, wheelColor: '', wheelDragging: false },
 };
 let boot = { version: '2.3.12', games: [], settings: {}, sources: [], downloads: [], cache: {}, manifest: {}, coverPrefs: {}, gamePrefs: { favorites: [], recent: [] }, coverCredits: {}, favorites: [], sync: null };
 
@@ -60,6 +71,35 @@ function fmtNum(n) { n = Number(n) || 0; if (n >= 1e7) return (n / 1e6).toFixed(
 function timeAgo(iso) { if (!iso) return ''; const t = new Date(iso).getTime(); if (!Number.isFinite(t)) return ''; const d = Math.max(0, Date.now() - t); if (d < 60000) return '刚刚'; if (d < 3600000) return Math.floor(d / 60000) + ' 分钟前'; if (d < 86400000) return Math.floor(d / 3600000) + ' 小时前'; return Math.floor(d / 86400000) + ' 天前'; }
 function gameById(id) { return boot.games.find(g => g.id === id); }
 function setText(sel, t) { const el = $(sel); if (el) el.textContent = t; }
+function xiCommunityIdentity() {
+  try {
+    let j = JSON.parse(localStorage.getItem('xi_community_identity') || 'null');
+    if (!j || !j.userId || !/^[A-Za-z0-9_-]{6,80}$/.test(String(j.userId))) {
+      const rnd = (window.crypto && crypto.getRandomValues) ? Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b => b.toString(16).padStart(2, '0')).join('') : Math.random().toString(36).slice(2, 10);
+      j = { userId: 'u_' + rnd, nickname: '玩家-' + rnd.slice(-4).toUpperCase() };
+      localStorage.setItem('xi_community_identity', JSON.stringify(j));
+    }
+    if (!j.nickname) j.nickname = '玩家-' + j.userId.slice(-4).toUpperCase();
+    return j;
+  } catch { return { userId: 'u_fallback01', nickname: '玩家-FB01' }; }
+}
+function xiSaveCommunityIdentity(patch) {
+  const cur = xiCommunityIdentity(); const next = { ...cur };
+  if (patch && patch.nickname != null) { const n = String(patch.nickname).replace(/[<>\u0000-\u001f\u007f]/g, '').trim().slice(0, 24); if (n) next.nickname = n; }
+  try { localStorage.setItem('xi_community_identity', JSON.stringify(next)); } catch {}
+  return next;
+}
+function xiCopyText(text, okMsg) {
+  const t = String(text || '');
+  const done = () => { if (okMsg) toast(okMsg, 'ok'); };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done).catch(() => { fallback(); }); return; }
+  } catch {}
+  fallback();
+  function fallback() { try { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); } catch (e) { toast('复制失败：' + e.message, 'err'); } }
+}
+function xiGithubRepo() { return String((boot.settings && (boot.settings.resolvedGithubRepo || boot.settings.githubRepo || boot.settings.defaultGithubRepo)) || 'XxxX0MZ/XI-MOD').replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, ''); }
+function xiLocalTime(iso) { if (!iso) return '—'; const d = new Date(iso); if (!Number.isFinite(d.getTime())) return String(iso); return d.toLocaleString('zh-CN', { hour12: false }); }
 
 const GAME_ALIASES = {
   gta6: ['gta6', 'gta', 'gta vi', '罪恶', 'r星', 'rockstar', 'scarlett'], cyberpunk: ['2077', '赛博', '赛博朋克', '夜之城', 'cyberpunk'],
@@ -71,10 +111,105 @@ const GAME_ALIASES = {
 function gameSearchText(g) { return `${g.name || ''} ${g.short || ''} ${g.tagline || ''} ${(g.genres || []).join(' ')} ${(g.contentTags || []).join(' ')} ${g.typeLabel || ''} ${(GAME_ALIASES[g.id] || []).join(' ')}`.toLowerCase(); }
 function applyTheme() {
   const pref = (boot.settings && boot.settings.theme) || state.theme || 'dark';
-  const light = pref === 'light' || (pref === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+  const skin = currentThemeSkin();
+  const bgSkin = isBgSkin(skin);
+  const light = !bgSkin && (pref === 'light' || (pref === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches));
   state.theme = light ? 'light' : 'dark';
   rootEl.dataset.theme = state.theme;
+  applyThemeSkin(skin);
   try { scheduleWindowTheme(viewPalette()); } catch {}
+}
+function themeBgCssUrl(raw) {
+  const u = withToken(String(raw || '').trim());
+  return `url("${u.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]/g, '')}")`;
+}
+function christmasSkinFXHTML() {
+  const flakes = Array.from({ length: 36 }, (_, i) => {
+    const x = (i * 29 + 7) % 100; const dur = 8 + (i % 9) * 1.25; const delay = -((i * 0.77) % 12); const sz = 3 + (i % 5) * 1.3; const drift = ((i % 2 ? 1 : -1) * (18 + (i % 6) * 8));
+    return `<i class="fx-snow" style="--x:${x}%;--dur:${dur.toFixed(2)}s;--delay:${delay.toFixed(2)}s;--sz:${sz.toFixed(1)}px;--drift:${drift}px"></i>`;
+  }).join('');
+  const bulbs = Array.from({ length: 20 }, (_, i) => {
+    const x = 2 + i * 5.05; const top = 14 + Math.abs(Math.sin(i * 0.92)) * 34; const c = i % 4; const delay = ((i * 37) % 100) / 100 * 2.6;
+    return `<i class="fx-bulb fx-c${c}" style="left:${x.toFixed(1)}%;top:${top.toFixed(0)}px;animation-delay:-${delay.toFixed(2)}s"></i>`;
+  }).join('');
+  return `<div class="fx-xmas">
+    <div class="fx-xmas-glow"></div>
+    <div class="fx-garland"><svg viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 10 Q 100 98 220 24 T 460 28 T 700 26 T 940 30 T 1180 24 T 1420 28 T 1640 12" fill="none" stroke="rgba(255,225,170,.34)" stroke-width="2.5"/></svg><div class="fx-bulbs">${bulbs}</div></div>
+    <div class="fx-star fx-star-a">✦</div><div class="fx-star fx-star-b">✧</div><div class="fx-star fx-star-c">✦</div>
+    <div class="fx-snowfall">${flakes}</div>
+    <div class="fx-snowbank"><i></i><i></i></div>
+  </div>`;
+}
+function springSkinFXHTML() {
+  const petals = Array.from({ length: 22 }, (_, i) => {
+    const x = (i * 31 + 5) % 100; const dur = 9 + (i % 8) * 1.35; const delay = -((i * 0.83) % 14); const sz = 8 + (i % 5) * 1.8; const drift = ((i % 2 ? 1 : -1) * (24 + (i % 6) * 10)); const rot = (i * 47) % 360;
+    return `<i class="fx-petal" style="--x:${x}%;--dur:${dur.toFixed(2)}s;--delay:${delay.toFixed(2)}s;--sz:${sz.toFixed(1)}px;--drift:${drift}px;--rot:${rot}deg"></i>`;
+  }).join('');
+  const sparks = Array.from({ length: 18 }, (_, i) => {
+    const x = (i * 43 + 9) % 100; const y = 12 + (i * 29) % 76; const delay = -((i * 0.61) % 6); const dur = 4 + (i % 5) * 0.9;
+    return `<i class="fx-spark" style="--x:${x}%;--y:${y}%;--dur:${dur.toFixed(2)}s;--delay:${delay.toFixed(2)}s"></i>`;
+  }).join('');
+  const lanterns = [
+    { cls: 'l1', left: '12.5%', sw: -3.2, dur: 5.4, sc: 1, ch: '春' },
+    { cls: 'l2', left: '17%', sw: 2.6, dur: 6.6, sc: 0.72, ch: '福' },
+    { cls: 'l3', left: '66.5%', sw: 2.8, dur: 6.1, sc: 0.7, ch: '福' },
+    { cls: 'l4', left: '71%', sw: -3, dur: 6.9, sc: 1, ch: '春' },
+  ].map(l => `<div class="fx-lantern fx-lantern-${l.cls}" style="left:${l.left};--sw1:${l.sw}deg;--sw2:${-l.sw}deg;--dur:${l.dur}s;--sc:${l.sc}"><span class="lantern-cord"></span><span class="lantern-cap"></span><span class="lantern-body">${l.ch}</span><span class="lantern-tassel"></span></div>`).join('');
+  const redpacks = [
+    { x: 1.5, y: 26, rot: -10 }, { x: 91, y: 18, rot: 8 }, { x: 94, y: 68, rot: -6 }, { x: 2, y: 74, rot: 9 },
+  ].map((r, i) => `<i class="fx-redpack" style="--x:${r.x}%;--y:${r.y}%;--delay:-${(i * 1.7).toFixed(2)}s;--dur:${(8 + i * 1.3).toFixed(2)}s;--drift:${i % 2 ? 12 : -12}px;--rot:${r.rot}deg"><b>福</b></i>`).join('');
+  const coins = [
+    { x: 0.8, y: 14, sz: 11 }, { x: 96, y: 42, sz: 10 }, { x: 3, y: 58, sz: 9 }, { x: 92, y: 84, sz: 11 }, { x: 8, y: 86, sz: 9 }, { x: 97, y: 12, sz: 8 },
+  ].map((c, i) => `<i class="fx-coin" style="--x:${c.x}%;--y:${c.y}%;--delay:-${(i * 1.1).toFixed(2)}s;--dur:${(7 + i * 0.9).toFixed(2)}s;--drift:${i % 2 ? 10 : -10}px;--sz:${c.sz}px"><b></b></i>`).join('');
+  const firecrackers = ['l', 'r'].map((side, si) => {
+    const rolls = Array.from({ length: 5 }, (_, i) => `<i style="--i:${i}"></i>`).join('');
+    return `<div class="fx-firecrackers fc-${side}" style="--dur:${(6.4 + si * 0.9).toFixed(2)}s;--sw:${si ? 1.4 : -1.4}deg"><span class="fc-string"></span>${rolls}</div>`;
+  }).join('');
+  return `<div class="fx-spring">
+    <div class="fx-spring-glow"></div>
+    ${lanterns}
+    ${firecrackers}
+    <div class="fx-redpacks">${redpacks}</div>
+    <div class="fx-coins">${coins}</div>
+    <div class="fx-petals">${petals}</div>
+    <div class="fx-sparks">${sparks}</div>
+  </div>`;
+}
+function applyThemeSkin(skin) {
+  skin = THEME_SKIN_NAMES[skin] ? skin : currentThemeSkin();
+  rootEl.dataset.skin = skin;
+  const layer = $('#xiSeasonFX');
+  if (layer) {
+    if (skin === 'christmas') layer.innerHTML = christmasSkinFXHTML();
+    else if (skin === 'spring') layer.innerHTML = springSkinFXHTML();
+    else layer.innerHTML = '';
+  }
+  let mascots = $('#xiSeasonMascots');
+  if (!mascots) { mascots = document.createElement('div'); mascots.id = 'xiSeasonMascots'; mascots.className = 'xi-season-mascots'; mascots.setAttribute('aria-hidden', 'true'); document.body.appendChild(mascots); }
+  if (skin === 'christmas') mascots.innerHTML = '<div class="fx-mascot fx-santa" title="圣诞老人"><span>🎅</span></div><div class="fx-mascot fx-snowman" title="雪人"><span>⛄</span></div>';
+  else mascots.innerHTML = '';
+  const s = boot.settings || {};
+  if (skin === 'custom-color') {
+    const col = /^#[0-9a-f]{6}$/i.test(String(s.themeBgColor || '')) ? s.themeBgColor : '#0b1220';
+    rootEl.style.setProperty('--skin-bg-color', col);
+    rootEl.style.removeProperty('--skin-bg-image');
+  } else if (skin === 'custom-image' || skin === 'wallpaper') {
+    const raw = String(s.themeBgImage || '').trim();
+    if (raw) rootEl.style.setProperty('--skin-bg-image', themeBgCssUrl(raw));
+    else rootEl.style.removeProperty('--skin-bg-image');
+    rootEl.style.removeProperty('--skin-bg-color');
+  } else {
+    rootEl.style.removeProperty('--skin-bg-image');
+    rootEl.style.removeProperty('--skin-bg-color');
+  }
+}
+function applyUiOpacity(val) {
+  const n = Math.max(50, Math.min(100, Math.round(Number(val) || 100)));
+  state.uiOpacity = n;
+  rootEl.style.setProperty('--ui-opacity', String(n / 100));
+  const out = $('#uiOpacityOut'); if (out) out.textContent = n + '%';
+  const rng = $('#uiOpacityRange'); if (rng && Number(rng.value) !== n) rng.value = String(n);
+  $$('.opacity-presets button').forEach(b => b.classList.toggle('on', Number(b.dataset.opacity) === n));
 }
 function applyUiScale(scale) {
   const s = Math.max(75, Math.min(150, Math.round(Number(scale) || 100)));
@@ -223,12 +358,11 @@ function scheduleWindowTheme(pal) {
   }, 90);
 }
 function viewPalette() {
+  if (state.nav === 'settings' && state.settingsPreviewTheme) { const g = gameById(state.settingsPreviewTheme); if (g) return g.palette; }
+  const skinPal = themeSkinPalette(); if (skinPal) return skinPal;
   if (state.nav === 'topic' && state.gameId) { const g = gameById(state.gameId); if (g) return g.palette; }
   if (state.nav === 'discover') return DISCOVER_PALETTE;
-  if (state.nav === 'settings') {
-    if (state.settingsPreviewTheme) { const g = gameById(state.settingsPreviewTheme); if (g) return g.palette; }
-    return SETTINGS_PALETTE;
-  }
+  if (state.nav === 'settings') return SETTINGS_PALETTE;
   if (state.nav === 'downloads') return { primary: '#7fe0b4', secondary: '#5aa8ff', accent: '#f0c66b', deep: '#050d0a', mid: '#0c1a16', onPrimary: '#04140d' };
   if (state.nav === 'ai') return { primary: '#c3a6ff', secondary: '#ff9dd0', accent: '#8ee8ff', deep: '#0a0812', mid: '#151024', onPrimary: '#120820' };
   if (state.nav === 'progress') return { primary: '#ffc857', secondary: '#7ed6a5', accent: '#ff8a65', deep: '#0b0905', mid: '#19140b', onPrimary: '#1a1202' };
@@ -347,6 +481,7 @@ async function reloadBoot(silent) {
     applyTheme();
     if (window.XI18N) { try { await XI18N.init(boot.settings.language || 'auto'); } catch {} }
     applyUiScale(Number(boot.settings.uiScale) || Number(localStorage.getItem('vi_ui_scale')) || 100);
+    applyUiOpacity(Number(boot.settings.uiOpacity) || 100);
     document.body.classList.toggle('reduce-motion', state.reduceMotion);
     if (state.nav === 'downloads' && Array.isArray(r.downloads)) { state.downloads = r.downloads; }
     updateDlBadge();
@@ -375,11 +510,11 @@ async function render() {
     const restoreScroll = (nav === 'library' && state.pendingLibScroll != null) ? Math.max(0, Number(state.pendingLibScroll) || 0) : 0;
     if (nav === 'library') state.pendingLibScroll = null;
     if (nav === 'library') {
-      setAmbient(DEFAULT_PALETTE);
+      setAmbient(viewPalette());
       view.innerHTML = renderLibraryHTML(); afterLibraryRender();
       if ((boot.games || []).length) loadProgressOverview(false);
     } else if (nav === 'discover') {
-      setAmbient(DISCOVER_PALETTE);
+      setAmbient(viewPalette());
       view.innerHTML = renderDiscoverHTML();
       if (state.rec.tab === 'lib') { if (!state.rec.data && !state.rec.loading) loadRec(); else if (state.rec.selectedId && !state.rec.detail && !state.rec.detailLoading) loadRecDetail(state.rec.selectedId, true); }
       else if (state.rec.tab === 'fling') flingInit();
@@ -534,7 +669,7 @@ function renderLibraryHTML() {
       </div>
     </section>
     <div class="lib-toolbar">
-      <div class="lib-search">${ic('search', 16)}<input id="libSearch" class="input" placeholder="搜索游戏或别名：2077、老头环、MC…" value="${escAttr(state.libQuery)}" autocomplete="off"></div>
+      <div class="lib-search">${ic('search', 16)}<input id="libSearch" class="input" placeholder="搜索游戏或别名：2077、老头环、MC…" value="${escAttr(state.libQuery)}" autocomplete="off"></div><button type="button" class="search-clear-btn search-clear-outside" data-action="clear-search" data-target="libSearch" aria-label="清空搜索" title="清空搜索">${ic('x', 15)}</button>
       <div class="segmented" id="libFilter">${filters.map(([k, l]) => `<button class="${state.libFilter === k ? 'on' : ''}" data-action="lib-filter" data-filter="${k}">${l} <span class="faint">${counts[k]}</span></button>`).join('')}</div>
       <span class="grow"></span>
       <select id="libSort" class="input" style="width:138px;height:38px;border-radius:99px" aria-label="排序">
@@ -1435,11 +1570,12 @@ function renderSavesPanel(g, saves) {
     <div><h3 class="section-title">存档备份</h3><p class="section-desc">存档快照保存在本机；可从当前存档读取并还原。</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn small ghost" data-action="pick-save-dir" data-id="${escAttr(g.id)}">${ic('folder', 14)} ${dirs.length ? '更换存档目录' : '指定存档目录'}</button>
+      <button class="btn small primary" data-action="paste-save-dir" data-id="${escAttr(g.id)}" title="从剪贴板粘贴存档路径">粘贴路径</button>
       ${dirs[0] ? `<button class="btn small" data-action="open-dir" data-dir="${escAttr(dirs[0])}" title="${escAttr(dirs[0])}">${ic('folder', 14)} 打开存档目录</button>` : ''}
       <button class="btn small primary" data-action="backup-saves" data-id="${escAttr(g.id)}" ${dirs.length ? '' : 'disabled'}>${ic('shield', 14)} 立即备份</button>
     </div>
   </div>
-  ${dirs.length ? `<div class="soft-block" style="padding:16px 18px;margin-bottom:16px"><div class="kv-list">${dirs.map(d => `<div class="kv"><b>存档路径</b><span>${esc(d)} <button class="btn small ghost" data-action="copy-path" data-value="${escAttr(d)}" title="复制这个路径" style="margin-left:8px">复制</button></span></div>`).join('')}</div></div>` : `<div class="calib-banner" style="margin-bottom:16px"><span class="cb-icon">${ic('info', 18)}</span><div class="grow"><b>尚未定位存档目录</b><small>点「指定存档目录」可直接粘贴路径（也可以浏览选择）；保存后即可读取、备份与还原。</small></div><button class="btn small primary" data-action="pick-save-dir" data-id="${escAttr(g.id)}">指定存档目录</button></div>`}
+  ${dirs.length ? `<div class="soft-block" style="padding:16px 18px;margin-bottom:16px"><div class="kv-list">${dirs.map(d => `<div class="kv"><b>存档路径</b><span>${esc(d)} <button class="btn small ghost" data-action="copy-path" data-value="${escAttr(d)}" title="复制这个路径" style="margin-left:8px">复制</button></span></div>`).join('')}</div></div>` : `<div class="calib-banner" style="margin-bottom:16px"><span class="cb-icon">${ic('info', 18)}</span><div class="grow"><b>尚未定位存档目录</b><small>点「指定存档目录」可直接粘贴路径（也可以浏览选择）；保存后即可读取、备份与还原。</small></div><button class="btn small primary" data-action="paste-save-dir" data-id="${escAttr(g.id)}">粘贴路径并指定</button></div>`}
   <div class="section-head" style="margin-top:22px"><div><h3 class="section-title">备份时间线</h3><p class="section-desc">${backups.length ? backups.length + ' 个快照' : '还没有备份'}</p></div></div>
   ${backups.length ? `<div class="list-rows">${backups.map(b => `<div class="list-row"><span class="row-icon ok">${ic('shield', 17)}</span><div class="row-main"><div class="row-title">${esc(b.name)} ${String(b.name).startsWith('pre-restore-') ? '<span class="pill warn">还原前自动快照</span>' : ''}</div><div class="row-sub">${b.files || 0} 个文件 · ${fmtBytes(b.size || 0)} · ${timeAgo(b.createdAt)}</div></div><div class="row-side"><button class="btn small soft" data-action="restore-saves" data-id="${escAttr(g.id)}" data-name="${escAttr(b.name)}">${ic('restart', 13)} 还原</button><button class="btn small ghost" data-action="open-dir" data-dir="${escAttr(b.path)}">${ic('folder', 14)} 打开</button></div></div>`).join('')}</div>` : `<div class="empty"><b>暂无备份</b>${dirs.length ? '点击「立即备份」生成存档快照。' : '先选择存档目录，再点「立即备份」。'}</div>`}`;
 }
@@ -1450,7 +1586,7 @@ function renderAdapterPanel(g, profile) {
   const gtaLoaderMissing = g.id === 'gta6' && !(g.loaderDir || p.loaderDir || '');
   const diag = g.diagnostics || null;
   const entryPreview = diag && Array.isArray(diag.entries) ? diag.entries.slice(0, 10).map(e => e.name + (e.isDir ? '/' : '')).join('、') : '';
-  return `<div class="section-head"><div><h3 class="section-title">路径与适配</h3><p class="section-desc">设置游戏安装目录、加载器目录与启动文件。${g.id === 'gta6' ? '切换启动器时修改加载器目录，再保存。' : ''}</p></div></div>
+  return `<div class="section-head"><div><h3 class="section-title">路径与适配</h3><p class="section-desc">设置游戏安装目录、加载器目录与启动文件；每行都可直接粘贴、复制路径，点「浏览」打开的窗口顶部地址栏也支持粘贴路径。${g.id === 'gta6' ? '切换启动器时修改加载器目录，再保存。' : ''}</p></div></div>
   ${g.gameDir && !g.exePath ? `<div class="calib-banner" style="margin-bottom:14px"><span class="cb-icon">${ic('warn', 18)}</span><div class="grow"><b>${esc(g.gameDir)} 内没有找到游戏启动文件</b><small>当前目录${diag ? `共 ${diag.entryCount} 项` : ''}：${entryPreview ? esc(entryPreview) : '空目录'}${diag && diag.entryCount > 10 ? ' 等' : ''}。请把游戏安装目录改到包含 exe 的那一层；如果 D:\\GTA6 只是父文件夹，请选择其内部的游戏子目录。</small></div><button class="btn small ghost" data-action="open-dir" data-dir="${escAttr(g.gameDir)}">打开当前目录</button></div>` : ''}
   <div class="soft-block">
     <div class="form-grid">
@@ -2281,34 +2417,79 @@ const REC_SOURCE_REGISTRY = [
 function recSiteBadge(it) { const s = String(it.source || it.site || 'other').toLowerCase(); const label = REC_SITE_NAMES[s] || it.sourceLabel || it.siteName || s; return `<span class="site-badge ${escAttr(s)}">${esc(label)}</span>`; }
 function recGameLabel(id) { if (!id) return '全部游戏'; const g = gameById(id); return g ? (g.short || g.name) : id; }
 function recSourceLabel(s) { return s === 'all' ? '全部来源' : (REC_SITE_NAMES[s] || s); }
+function parseCustomSources() {
+  try {
+    const raw = (boot.settings && boot.settings.customSources) || '';
+    const arr = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(x => x && /^https?:\/\//i.test(String(x.url || ''))).map((x, i) => ({ id: String(x.id || ('cs' + i)), name: String(x.name || '自定义来源').slice(0, 40), url: String(x.url).trim().slice(0, 1000) })).slice(0, 24);
+  } catch { return []; }
+}
+async function saveCustomSources(list) { return saveSetting({ customSources: JSON.stringify(list) }); }
+function customSourceTargetUrl(src, q) {
+  let url = String(src.url || '');
+  const query = String(q || '').trim();
+  const hasQ = /\{q\}|%s/i.test(url);
+  if (hasQ) { if (!query) return ''; url = url.replace(/\{q\}/gi, encodeURIComponent(query)).replace(/%s/gi, encodeURIComponent(query)); }
+  return /^https?:\/\//i.test(url) ? url : '';
+}
+async function openCustomSource(id) {
+  const src = parseCustomSources().find(x => x.id === id); if (!src) { toast('这个自定义来源已不存在', 'err'); return; }
+  const q = ((state.discover && state.discover.q) || ($('#discQ') && $('#discQ').value.trim()) || ($('#recQ') && $('#recQ').value.trim()) || '');
+  const url = customSourceTargetUrl(src, q);
+  if (!url) { toast('先在搜索框输入关键词，再点这个自定义来源', 'warn'); return; }
+  try { await api('/api/open-url', { method: 'POST', body: { url } }); toast('已用系统浏览器打开：' + src.name, 'ok'); }
+  catch (e) { toast('打开失败：' + e.message, 'err'); }
+}
+function openCustomSourcesModal() {
+  const list = parseCustomSources();
+  const rows = list.length ? list.map(s => `<div class="cs-row"><span class="cs-row-ic">${ic('globe', 15)}</span><div class="cs-row-main"><b>${esc(s.name)}</b><small>${esc(s.url)}${/\{q\}|%s/i.test(s.url) ? ' · 支持搜索关键词' : ' · 固定链接'}</small></div><button class="btn small ghost" data-action="custom-source-open" data-id="${escAttr(s.id)}">打开 ${ic('external', 12)}</button><button class="btn small ghost" data-action="custom-source-del" data-id="${escAttr(s.id)}">${ic('trash', 13)} 删除</button></div>`).join('') : `<div class="cs-empty">${ic('globe', 20)}<b>还没有自定义来源</b><span>添加常用 Mod 站或收藏的 Mod 页面，之后会在 Mod 推荐里直接出现。</span></div>`;
+  openModal(`<div class="modal-head"><div><div class="eyebrow" style="margin-bottom:8px">MOD RECOMMEND · CUSTOM SOURCES</div><h3 class="modal-title">自定义 Mod 站来源链接</h3><p class="modal-sub">把常用 Mod 站或具体的 Mod 页面加到 Mod 推荐里；搜索页会显示为快捷来源按钮。</p></div><button class="modal-close" data-action="close-modal">${ic('x', 16)}</button></div>
+  <div class="modal-body cs-modal">
+    <div class="cs-form"><input id="csName" class="input" maxlength="30" placeholder="来源名称（如：我的 Mod 站）"><input id="csUrl" class="input" maxlength="1000" placeholder="https://example.com/mods?q={q}  （{q} 会替换成搜索关键词）"><button class="btn primary" data-action="custom-source-add">${ic('plus', 14)} 添加来源</button></div>
+    <div class="rp-note">链接里写 <b>{q}</b> 或 <b>%s</b> 表示把搜索框关键词拼进去；不写就是固定快捷链接。只用系统浏览器打开，不抓取站点内容，也不需要填 API Key。</div>
+    <div class="cs-list-head"><b>已添加 ${list.length} 个</b><span class="faint">点击「打开」可测试链接</span></div>
+    <div class="cs-list">${rows}</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-action="close-modal">关闭</button></div>`, { wide: true });
+}
+async function refreshAfterCustomSourceChange() {
+  if (state.nav === 'discover') { const view = $('#view'); const st = view ? view.scrollTop : 0; try { await render(); } catch {} if (view) view.scrollTop = st; }
+}
+function renderAdultNoticeHTML() {
+  const on = !!(boot.settings && boot.settings.showAdult18);
+  return `<div class="adult-notice ${on ? 'on' : ''}" role="note" tabindex="0">
+    <span class="adult-ic">18+</span>
+    <div class="adult-copy">
+      <b>${on ? '已允许显示 18+ 内容：目录中的成人条目会带 18+ 标记显示' : '18+ 内容提示：默认不显示，并非被删掉'}</b>
+      <span class="adult-teaser">${on ? '鼠标移上来展开来源与账号说明' : '鼠标移上来展开说明与开启方式'}</span>
+      <div class="adult-details">
+        <small>${on ? 'Nexus Mods 和 LibertyCity 的 18+ 条目已按来源识别并纳入目录；部分仅登录后可见或详情页受年龄限制的条目，仍需要去对应站点登录并开启成人内容。' : 'Nexus Mods、LibertyCity 等站点的 18+ / 成人内容默认不会出现在目录里。要显示需要在 XI MOD 里允许，并可能需要绑定该站点账号、在站点设置里开启成人内容。'}</small>
+        ${on ? `<div class="adult-source-list">
+          <span><b>Nexus Mods</b>：登录 Nexus 账号，在账号偏好设置（Adult content）里开启成人内容。</span>
+          <span><b>LibertyCity</b>：XI MOD 尚未登录 LibertyCity 账号，读取的是站点公开目录；公开列表中标记为 18+ 的条目已纳入并显示 18+ 标记。部分仅登录后可见或受年龄限制详情页的内容，需在 LibertyCity 个人资料设置里确认年龄（你已勾选）。<button class="btn small soft" data-action="open-url" data-url="https://libertycity.net/user/profile/">打开 LibertyCity 账号设置 ${ic('external', 11)}</button><button class="btn small ghost" data-action="open-url" data-url="https://libertycity.net/user/login/">登录</button></span>
+        </div>` : ''}
+      </div>
+    </div>
+    <div class="adult-actions">
+      <button class="btn small ${on ? 'ghost' : 'primary'}" data-action="toggle-adult18">${ic('shield', 12)} ${on ? '关闭 18+ 显示' : '允许显示 18+ 内容'}</button>
+      <button class="btn small ghost" data-action="goto-sources">${ic('settings', 12)} 绑定账号 / 设置</button>
+    </div>
+  </div>`;
+}
 function renderDiscoverHTML() {
   const R = state.rec; const D = R.data;
+  const isLib = R.tab === 'lib';
+  const lead = isLib ? '选择游戏，按主分类与标签筛选；点卡片查看介绍、来源与安装说明。'
+    : R.tab === 'web' ? '选来源并输入关键词，跨多个 Mod 网站搜索；结果可直接下载或打开原网页。'
+    : '输入游戏名或修改器名，从 FLiNG 官网搜索并部署修改器。';
   return `<div class="page disc-page">
-    <section class="disc-hero">
+    <section class="disc-hero disc-hero-compact disc-title-card">
       <div class="disc-hero-copy">
-        <div class="eyebrow">MOD ATLAS · 所有游戏 · 所有 Mod</div>
-        <h1 class="disc-title">全游戏 <em>Mod</em> 推荐</h1>
-        <p class="disc-lead">选择游戏，按主分类与标签筛选；点卡片查看介绍、来源与安装说明。</p>
-        <div class="disc-searchbar">
-          <div class="disc-search-input">${ic('search', 18)}<input id="recQ" class="input" placeholder="搜全部游戏：Mod 名称、作者、玩法、载具、画质、存档…" value="${escAttr(R.q)}" autocomplete="off"></div>
-          <select id="recSort" class="input disc-sort" aria-label="排序">
-            <option value="hot" ${R.sort === 'hot' ? 'selected' : ''}>${R.game ? '最热门' : '跨游戏精选'}</option>
-            <option value="new" ${R.sort === 'new' ? 'selected' : ''}>最近更新</option>
-            <option value="stars" ${R.sort === 'stars' ? 'selected' : ''}>点赞最多</option>
-            <option value="downloads" ${R.sort === 'downloads' ? 'selected' : ''}>下载最多</option>
-            <option value="name" ${R.sort === 'name' ? 'selected' : ''}>名称 A–Z</option>
-          </select>
-          <button class="btn primary disc-search-btn" data-action="rec-search">${ic('search', 15)} 搜索</button>
-        </div>
+        <div class="eyebrow">MOD DISPLAY · 所有游戏 · 所有来源</div>
+        <h1 class="disc-title">全网 <em>Mod</em> 展示</h1>
+        <p class="disc-lead">${lead}</p>
       </div>
-      <aside class="disc-hero-side">
-        <div class="disc-hero-top">
-          <span class="disc-mode-caption">当前浏览方式</span>
-          <button class="btn small ghost" data-action="goto-sources">${ic('settings', 14)} 来源与账号</button>
-        </div>
-        <div class="disc-hero-stats" id="recHeroStats">${renderRecHeroStatsHTML()}</div>
-        <p class="disc-hero-note">已接入 Nexus Mods、Modrinth、Thunderstore、GameBanana、GitHub；CurseForge / mod.io / Steam 创意工坊在「来源与账号」配置 Key 后可用。</p>
-      </aside>
     </section>
     <div class="rec-mode-bar" role="tablist" aria-label="Mod 推荐方式">
       <button class="rec-mode-tab ${R.tab === 'lib' ? 'on' : ''}" role="tab" aria-selected="${R.tab === 'lib'}" data-action="rec-tab" data-tab="lib">
@@ -2327,6 +2508,7 @@ function renderDiscoverHTML() {
         ${R.tab === 'fling' ? '<span class="rmt-check">当前</span>' : ''}
       </button>
     </div>
+    ${R.tab === 'lib' || R.tab === 'web' ? renderAdultNoticeHTML() : ''}
     ${R.tab === 'lib' ? renderRecBodyHTML() : R.tab === 'fling' ? renderFlingBodyHTML() : renderWebBodyHTML()}
   </div>`;
 }
@@ -2497,7 +2679,7 @@ function xiSrcState(key) {
 function renderXiSyncBarHTML() {
   const S = state.sync.status; const R = state.rec;
   const gname = R.game ? recGameLabel(R.game) : '';
-  if (!S) return `<div class="xi-sync-bar" id="xiSyncBar"><span class="xi-sync-dot"></span><span class="muted">正在读取全站同步状态…</span><span class="grow"></span>${gname ? `<button class="btn small ghost" data-action="xi-sync-game" data-id="${escAttr(R.game)}">${ic('refresh', 12)} 同步 ${esc(gname)}</button>` : ''}<button class="btn small soft" data-action="xi-sync-all">${ic('globe', 12)} 全库同步</button></div>`;
+  if (!S) return `<div class="xi-sync-bar" id="xiSyncBar"><span class="xi-sync-dot"></span><span class="muted">正在读取全站同步状态…</span><span class="grow"></span><button class="btn primary xi-refresh-btn" data-action="catalog-refresh" data-id="${escAttr(R.game || '')}">${ic('refresh', 14)} ${gname ? `刷新 ${esc(gname)} 目录` : '刷新 Mod 目录'}</button></div>`;
   const run = S.running || !!S.active || (S.queue && S.queue.length);
   const totalCached = S.cachedItems != null ? S.cachedItems : (S.totalCached || 0);
   const doneJobs = (S.jobs || []).filter(j => j.status === 'done').length;
@@ -2520,9 +2702,8 @@ function renderXiSyncBarHTML() {
     <span class="grow"></span>
     <button class="btn small soft" data-action="xi-sync-drawer" title="同步中心：ETA、单来源暂停/限速、缓存压缩、离线目录包">${ic('cube', 12)} 同步中心</button>
     ${run ? `<button class="btn small ghost" data-action="xi-sync-cancel">${ic('pause', 12)} 暂停同步</button>` : ''}
-    ${gname ? `<button class="btn small ghost" data-action="xi-sync-game" data-id="${escAttr(R.game)}" title="只检查并同步当前游戏缺失/过期的来源">${ic('refresh', 12)} 同步 ${esc(gname)}</button>` : ''}
-    <button class="btn small soft" data-action="xi-sync-all" title="补齐库内游戏在各公开 Mod 站的目录">${ic('globe', 12)} 全库同步</button>
-    <button class="btn small ghost" data-action="xi-sync-panel">${ic('info', 12)} 同步明细</button>
+    <button class="btn primary xi-refresh-btn" data-action="catalog-refresh" data-id="${escAttr(R.game || '')}" title="${gname ? '重新抓取当前游戏在所有 Mod 站的最新目录' : '重新抓取全部游戏在所有 Mod 站的最新目录'}">${ic('refresh', 14)} ${gname ? `刷新 ${esc(gname)} 目录` : '刷新 Mod 目录'}</button>
+    <button class="btn small ghost" data-action="xi-sync-panel" title="查看每个游戏和来源的同步状态">${ic('info', 12)} 同步明细</button>
   </div>`;
 }
 function renderRecHeroStatsHTML() {
@@ -2533,11 +2714,28 @@ function renderRecHeroStatsHTML() {
   const srcN = D && D.facets && D.facets.sources ? Object.keys(D.facets.sources).filter(k => D.facets.sources[k] > 0 && REC_SOURCE_REGISTRY.some(s => s.key === k)).length : ((S && S.sources) ? S.sources.filter(x => (x.count || 0) > 0).length : 5);
   return `<div class="disc-stat"><b>${allGames.length || 0}</b><span>库内游戏</span></div><div class="disc-stat"><b>${withMods}</b><span>有 Mod 目录</span></div><div class="disc-stat"><b>${total || '—'}</b><span>已收录条目</span></div><div class="disc-stat"><b>${srcN}</b><span>有内容的来源</span></div>`;
 }
+function renderRecSearchBarHTML() {
+  const R = state.rec;
+  return `<div class="disc-searchbar disc-searchbar-main">
+    <div class="disc-search-input">${ic('search', 18)}<input id="recQ" class="input" placeholder="搜全部游戏：Mod 名称、作者、玩法、载具、画质、存档…" value="${escAttr(R.q)}" autocomplete="off"></div>
+    <button type="button" class="search-clear-btn search-clear-outside" data-action="clear-search" data-target="recQ" aria-label="清空搜索" title="清空搜索">${ic('x', 15)}</button>
+    <span class="disc-sort-label" title="调整 Mod 排序方式">排序</span>
+    <select id="recSort" class="input disc-sort" aria-label="排序方式" title="调整 Mod 排序方式">
+      <option value="hot" ${R.sort === 'hot' ? 'selected' : ''}>${R.game ? '最热门' : '跨游戏精选'}</option>
+      <option value="new" ${R.sort === 'new' ? 'selected' : ''}>最近更新</option>
+      <option value="stars" ${R.sort === 'stars' ? 'selected' : ''}>点赞最多</option>
+      <option value="downloads" ${R.sort === 'downloads' ? 'selected' : ''}>下载最多</option>
+      <option value="name" ${R.sort === 'name' ? 'selected' : ''}>名称 A–Z</option>
+    </select>
+    <button class="btn primary disc-search-btn" data-action="rec-search">${ic('search', 15)} 搜索</button>
+  </div>`;
+}
 function renderRecBodyHTML() {
   return `<div class="disc-shell">
     <aside class="disc-rail" id="recRail">${renderRecRailHTML()}</aside>
     <div class="disc-main">
       ${renderXiSyncBarHTML()}
+      ${renderRecSearchBarHTML()}
       <section class="disc-tax" id="recTax">${renderRecTaxHTML()}</section>
       <div class="disc-toolbar" id="recToolbar">${renderRecToolbarHTML()}</div>
       <div class="rec-meta disc-meta" id="recMeta">${renderRecMetaHTML()}</div>
@@ -2611,7 +2809,7 @@ function renderRecToolbarHTML() {
   };
   const allOn = R.source === 'all';
   const showLive = !R.game || R.game === 'gta6';
-  return `<div class="disc-source-row"><span class="disc-tag-label">来源</span><div class="disc-src-list"><button class="disc-src-chip ${allOn ? 'on' : ''}" data-action="rec-set" data-key="source" data-val="all">全部来源<i>${D ? Object.values(SC).reduce((a, b) => a + b, 0) : '…'}</i></button>${REC_SOURCE_REGISTRY.map(srcBtn).join('')}</div></div>
+  return `<div class="disc-source-row"><span class="disc-tag-label">来源</span><div class="disc-src-list"><button class="disc-src-chip ${allOn ? 'on' : ''}" data-action="rec-set" data-key="source" data-val="all">全部来源<i>${D ? Object.values(SC).reduce((a, b) => a + b, 0) : '…'}</i></button><button class="disc-src-chip disc-src-add" data-action="custom-sources" title="添加自定义 Mod 来源站点">＋ 添加来源</button>${REC_SOURCE_REGISTRY.map(srcBtn).join('')}</div></div>
     <div class="disc-quick-row">
       <button class="chip rec-toggle ${R.favorite ? 'on' : ''}" data-action="rec-toggle" data-key="favorite">♥ 我的收藏 <span class="facet-count">${F.favorite || 0}</span></button>
       <button class="chip rec-toggle ${R.installed ? 'on' : ''}" data-action="rec-toggle" data-key="installed">${ic('check', 12)} 已安装</button>
@@ -2874,6 +3072,8 @@ function renderRecMetaHTML() {
   if (R.tag !== 'all') chips.push(`<span class="disc-active-chip"># ${esc(R.tag)}</span>`);
   if (R.source !== 'all') chips.push(`<span class="disc-active-chip">${esc(recSourceLabel(R.source))}</span>`);
   if (R.q) chips.push(`<span class="disc-active-chip">“${esc(R.q)}”</span>`);
+  const S = D.search || {};
+  if (R.q && S.active && S.summary) chips.push(`<span class="disc-active-chip ai-search-chip" title="已自动扩展同义词、中英映射并支持拼写容错${(S.expanded || []).length ? '：' + escAttr((S.expanded || []).join(' / ')) : ''}">${ic('ai', 12)} ${esc(S.summary)}</span>`);
   if (R.favorite) chips.push('<span class="disc-active-chip">仅收藏</span>');
   if (R.installed) chips.push('<span class="disc-active-chip">仅已安装</span>');
   if (R.coverOnly) chips.push('<span class="disc-active-chip">仅看有封面</span>');
@@ -2886,7 +3086,8 @@ function renderRecMetaHTML() {
     if (n) tail.push(`已自动译为${MT.code === 'zh-CN' ? '中文' : MT.native} ${n} 处 · 机器翻译`);
   } else if ((D.items || []).length) tail.push('外文自动翻译已关闭');
   if (D.fetchedAt) tail.push(`目录更新 ${timeAgo(D.fetchedAt)}`);
-  return `<div class="rec-meta-main">共 <b>${D.total}</b> 条 · ${chips.join(' ')}</div><div class="rec-meta-side">${tail.join(' · ')}</div>`;
+  const gname = R.game ? recGameLabel(R.game) : '';
+  return `<div class="rec-meta-main">共 <b>${D.total}</b> 条 · ${chips.join(' ')}</div><div class="rec-meta-side"><span>${tail.join(' · ')}</span><button class="btn small primary xi-refresh-meta" data-action="catalog-refresh" data-id="${escAttr(R.game || '')}" title="${gname ? '重新抓取当前游戏在各 Mod 站的最新目录' : '重新抓取全部游戏在各 Mod 站的最新目录'}">${ic('refresh', 12)} 刷新目录</button></div>`;
 }
 function recCardHTML(it, active) {
   const R = state.rec;
@@ -2904,7 +3105,7 @@ function recCardHTML(it, active) {
     <div class="atlas-visual">
       <div class="atlas-fallback"><span>${group.idx}</span><b>${esc(group.short)}</b><small>${esc(it.sourceLabel || 'MOD')}</small></div>
       ${cover}
-      <div class="atlas-visual-top">${recSiteBadge(it)}${it.installed ? '<span class="pill ok">已安装</span>' : ''}</div>
+      <div class="atlas-visual-top">${recSiteBadge(it)}${it.adult ? '<span class="pill warn adult-badge" title="18+ 成人内容">18+</span>' : ''}${it.installed ? '<span class="pill ok">已安装</span>' : ''}</div>
     </div>
     <div class="atlas-body">
       <div class="atlas-kicker"><span class="atlas-game">${esc(gameName)}</span><span class="atlas-group-pill">${group.idx} ${esc(group.label)}</span>${translated ? '<span class="atlas-trans-tag" title="标题或简介已由机器翻译为当前界面语言">机翻</span>' : ''}<span class="grow"></span>${it.favorite ? '<span class="atlas-fav-mark">♥ 已收藏</span>' : ''}</div>
@@ -2931,10 +3132,12 @@ function renderRecGridHTML() {
   if (!items.length) {
     const rg = R.game ? gameById(R.game) : null; const online = rg && rg.contentType === 'online';
     if (R.game && D.total === 0 && R.group === 'all' && R.tag === 'all' && !R.q && R.source === 'all' && !R.favorite && !R.installed) {
-      return `<div class="empty rec-empty disc-empty"><b>${online ? esc(recGameLabel(R.game)) + ' 是网游，没有 Mod 目录' : '还没有 ' + esc(recGameLabel(R.game)) + ' 的库内 Mod'}</b>${online ? '网游受反作弊与公平性限制，本 App 不提供 Mod。可以到游戏专题页查看「攻略玩法」与配装建议。' : '这款游戏的公开来源里暂时没有可收录的 Mod，可以先看攻略玩法，或切换到「全网搜索」查找。'}<div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${rg ? `<button class="btn primary" data-action="open-game-page" data-id="${escAttr(R.game)}">去 ${esc(recGameLabel(R.game))} 专题 ${ic('arrowRight', 14)}</button>` : ''}<button class="btn ghost" data-action="rec-reset">看全部游戏 Mod</button><button class="btn ghost" data-action="rec-to-web">去全网搜索</button></div></div>`;
+      return `<div class="empty rec-empty disc-empty"><b>${online ? esc(recGameLabel(R.game)) + ' 是网游，没有 Mod 目录' : '还没有 ' + esc(recGameLabel(R.game)) + ' 的库内 Mod'}</b>${online ? '网游受反作弊与公平性限制，本 App 不提供 Mod。可以到游戏专题页查看「攻略玩法」与配装建议。' : '这款游戏的公开来源里暂时没有可收录的 Mod，可以先点「刷新目录」重新抓取，或切换到「全网搜索」查找。'}<div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${!online ? `<button class="btn primary xi-refresh-empty" data-action="catalog-refresh" data-id="${escAttr(R.game)}">${ic('refresh', 14)} 刷新 ${esc(recGameLabel(R.game))} 目录</button>` : ''}${rg ? `<button class="btn ${online ? 'primary' : 'ghost'}" data-action="open-game-page" data-id="${escAttr(R.game)}">去 ${esc(recGameLabel(R.game))} 专题 ${ic('arrowRight', 14)}</button>` : ''}<button class="btn ghost" data-action="rec-reset">看全部游戏 Mod</button><button class="btn ghost" data-action="rec-to-web">去全网搜索</button></div></div>`;
     }
     if (R.favorite && !R.q && R.group === 'all' && R.tag === 'all') return `<div class="empty rec-empty disc-empty"><b>还没有收藏 Mod</b>点卡片上的「♡」即可收藏。</div>`;
-    return `<div class="empty rec-empty disc-empty"><b>没有匹配的 Mod</b>调整筛选，或切到「全部游戏」查看精选。<div style="margin-top:14px"><button class="btn" data-action="rec-reset">清空全部筛选</button><button class="btn ghost" data-action="rec-to-web">去全网搜索</button></div></div>`;
+    const S = D.search || {};
+    const aiHint = R.q && S.active ? `<div class="rec-ai-hint">${ic('ai', 13)} ${esc(S.summary || '已启用智能语义搜索')}${(S.expanded || []).length ? `<span>可试试：${(S.expanded || []).slice(0, 5).map(t => `<button class="rec-ai-term" data-action="rec-ai-search" data-q="${escAttr(t)}">${esc(t)}</button>`).join('')}</span>` : ''}</div>` : '';
+    return `<div class="empty rec-empty disc-empty"><b>没有匹配的 Mod</b>${aiHint}调整筛选，或切到「全部游戏」查看精选。<div style="margin-top:14px"><button class="btn" data-action="rec-reset">清空全部筛选</button><button class="btn ghost" data-action="rec-to-web">去全网搜索</button></div></div>`;
   }
   return `<div class="atlas-grid ${R.loading ? 'is-loading' : ''}">${items.map(it => recCardHTML(it, it.id === R.selectedId)).join('')}</div>${R.loading ? '<div class="rec-loading-bar"><span class="spinner"></span> 正在刷新推荐…</div>' : ''}`;
 }
@@ -3053,7 +3256,7 @@ function modDetailHTML(res) {
       <button class="modal-close" data-action="close-modal">${ic('x', 16)}</button>
     </div>
     <div class="md-body">
-      <div class="md-hero"><div class="rec-cover-fallback"><i>✦</i><b>${esc(it.coverFallback || 'MOD')}</b><small>暂无预览图</small></div>${it.coverUrl ? `<img class="cover-img" src="${escAttr(withToken(it.coverUrl))}" alt="${escAttr(title)}" data-fallback-text="${escAttr(it.coverFallback || 'MOD')}">` : ''}<div class="md-hero-badges">${recSiteBadge(it)}<span class="pill">${esc(it.catGroupLabel || it.category || '其他')}</span>${it.installed ? '<span class="pill ok">本机已安装</span>' : ''}${it.favorite ? '<span class="pill accent">♥ 已收藏</span>' : ''}</div></div>
+      <div class="md-hero"><div class="rec-cover-fallback"><i>✦</i><b>${esc(it.coverFallback || 'MOD')}</b><small>暂无预览图</small></div>${it.coverUrl ? `<img class="cover-img" src="${escAttr(withToken(it.coverUrl))}" alt="${escAttr(title)}" data-fallback-text="${escAttr(it.coverFallback || 'MOD')}">` : ''}<div class="md-hero-badges">${recSiteBadge(it)}<span class="pill">${esc(it.catGroupLabel || it.category || '其他')}</span>${it.installed ? '<span class="pill ok">本机已安装</span>' : ''}${it.favorite ? '<span class="pill accent">♥ 已收藏</span>' : ''}${res.compat ? `<span class="pill ${res.compat.level === 'ok' ? 'ok' : res.compat.level === 'warn' ? 'warn' : ''}" title="兼容性一眼看懂：游戏目录、启动程序、精校、前置依赖与安装方式">${res.compat.level === 'ok' ? '✓' : '!'} 兼容：${esc(res.compat.gameReady ? (res.compat.launchable && !res.compat.prereqMissing ? '可直接使用' : (res.compat.prereqMissing ? res.compat.prereqText : res.compat.launchText)) : '未找到游戏目录')}</span>` : ''}</div></div>
       <div class="md-actions">
         <button class="btn primary" data-action="open-link" data-url="${escAttr(it.url || '')}" data-game="${escAttr(res.gameId || it.gameId || '')}">${ic('globe', 15)} 内置浏览器打开来源页</button>
         <button class="btn ghost" data-action="open-url" data-url="${escAttr(it.url || '')}">${ic('external', 15)} 系统浏览器</button>
@@ -3070,12 +3273,90 @@ function modDetailHTML(res) {
           <div class="md-block"><div class="md-block-head"><b>安装参考</b><span class="faint">当前游戏精校档案</span></div><ol class="md-steps"><li>打开来源页下载压缩包，或复制直链到「下载与任务」。</li><li>解压后放入对应目录：${dirs.map(d => `<code>${esc(d)}</code>`).join(' ')}。</li><li>回到游戏专题的「Mod 管理」重新扫描并启用。</li></ol></div>
         </div>
         <aside class="md-side">
+          ${res.compat ? `<div class="md-block"><div class="md-block-head"><b>兼容性一眼看懂</b><span class="pill ${res.compat.level === 'ok' ? 'ok' : res.compat.level === 'warn' ? 'warn' : ''}">${res.compat.level === 'ok' ? '可直接用' : res.compat.level === 'warn' ? '有注意事项' : '需先处理'}</span></div><div class="md-compat-list">
+            <div class="md-compat-row ${res.compat.gameReady ? 'ok' : 'bad'}"><i>${res.compat.gameReady ? '✓' : '!'}</i><span>游戏目录</span><b>${esc(res.compat.gameText)}</b></div>
+            <div class="md-compat-row ${res.compat.launchable ? 'ok' : 'warn'}"><i>${res.compat.launchable ? '✓' : '!'}</i><span>启动程序</span><b>${esc(res.compat.launchText)}</b></div>
+            <div class="md-compat-row ${res.compat.calibrated ? 'ok' : 'warn'}"><i>${res.compat.calibrated ? '✓' : '!'}</i><span>游戏精校</span><b>${esc(res.compat.profileText)}</b></div>
+            <div class="md-compat-row ${res.compat.prereqMissing ? 'bad' : (res.compat.prereqs ? 'ok' : 'warn')}"><i>${res.compat.prereqMissing ? '!' : '✓'}</i><span>前置依赖</span><b>${esc(res.compat.prereqText)}</b></div>
+            <div class="md-compat-row ok"><i>${res.compat.direct ? '✓' : 'i'}</i><span>安装方式</span><b>${esc(res.compat.installText)}</b></div>
+          </div></div>` : ''}
           <div class="md-block"><div class="md-block-head"><b>前置检查</b><span class="pill ${pre.length && pre.every(x => x.ok) ? 'ok' : 'warn'}">${pre.length ? pre.filter(x => x.ok).length + ' / ' + pre.length + ' 正常' : '待检测'}</span></div><div class="rp-prereqs">${pre.length ? pre.map(p => `<span class="pill ${p.ok ? 'ok' : 'warn'}" title="${escAttr(p.detail || '')}">${p.ok ? '✓' : '!'} ${esc(p.name)}</span>`).join('') : '<span class="faint">在游戏专题的「前置环境」查看检测结果</span>'}</div></div>
           <div class="md-block"><div class="md-block-head"><b>来源信息</b></div><div class="kv-list md-kv"><div class="kv"><b>来源</b><span>${esc(it.sourceLabel || it.source || '—')}</span></div><div class="kv"><b>作者</b><span>${esc(it.author || '—')}</span></div><div class="kv"><b>版本</b><span>${esc(it.version || '—')}</span></div><div class="kv"><b>星标 / 下载</b><span>${Number(it.stars) || 0} / ${Number(it.downloads) || 0}</span></div><div class="kv"><b>更新时间</b><span>${esc(it.updatedAt || it.datePublished || '—')}</span></div><div class="kv"><b>ID</b><span>${esc(it.id)}</span></div></div></div>
         </aside>
       </div>
-      ${related.length ? `<div class="md-related"><div class="md-block-head"><b>同类推荐</b><span class="faint">点开直接切换详情</span></div><div class="md-related-grid">${related.slice(0, 4).map(r => { const rv = recItemView(r); return `<button class="md-related-card" data-action="rec-related-open" data-id="${escAttr(r.id)}"><div class="mdr-cover">${r.coverUrl ? `<img loading="lazy" src="${escAttr(withToken(r.coverUrl))}" alt="">` : ''}</div><div class="grow"><b class="ellipsis">${esc(rv.title)}</b><small>${esc(r.catGroupLabel || r.category || 'Mod')}${r.author ? ' · ' + esc(r.author) : ''}</small></div></button>`; }).join('')}</div></div>` : ''}
+      ${modCommunityHTML(it, res)}
+      ${(res.similar && res.similar.length ? res.similar : related).length ? `<div class="md-related"><div class="md-block-head"><b>相似 Mod 推荐</b><span class="faint">按同分类、同作者、同标签匹配 · 点开直接切换详情</span></div><div class="md-related-grid">${(res.similar && res.similar.length ? res.similar : related).slice(0, 6).map(r => { const rv = recItemView(r); return `<button class="md-related-card" data-action="rec-related-open" data-id="${escAttr(r.id)}"><div class="mdr-cover">${r.coverUrl ? `<img loading="lazy" src="${escAttr(withToken(r.coverUrl))}" alt="">` : ''}</div><div class="grow"><b class="ellipsis">${esc(rv.title)}</b><small>${esc(r._simReason || ((r.catGroupLabel || r.category || 'Mod') + (r.author ? ' · ' + r.author : '')))}</small></div></button>`; }).join('')}</div></div>` : ''}
     </div>`;
+}
+function modCommunityHTML(it, res) {
+  const id = it.id; const c = state.community.data[id]; const loading = !!state.community.loading[id];
+  const idn = xiCommunityIdentity(); const draft = state.community.drafts[id] || '';
+  const comments = (c && c.comments) || [];
+  const countText = c ? `${c.likes || 0} 人点赞 · ${c.commentsCount || comments.length} 条评论` : '读取中…';
+  const rawTitle = String((res && res.item && (res.item.title || '')) || it.title || id);
+  return `<div class="md-community" id="mdCommunity" data-mod="${escAttr(id)}">
+    <div class="md-block-head"><b>玩家评论与点赞</b><span class="faint">${loading && !c ? '正在读取本机评论…' : countText}</span></div>
+    <div class="md-comm-bar">
+      <div class="md-comm-who">${ic('user', 14)} <b>${esc(idn.nickname)}</b><small>昵称可在「设置 → 反馈与建议」里改</small></div>
+      <div class="md-comm-btns">
+        <button class="btn small ${c && c.liked ? 'soft' : 'ghost'}" data-action="md-like" data-id="${escAttr(id)}" ${!c ? 'disabled' : ''}>${c && c.liked ? '♥ 已点赞' : '♡ 点赞'} <span>${c ? (c.likes || 0) : '…'}</span></button>
+        <button class="btn small ghost" data-action="md-github-discuss" data-id="${escAttr(id)}" data-title="${escAttr(rawTitle)}">${ic('external', 12)} GitHub 公开讨论</button>
+      </div>
+    </div>
+    <div class="md-comm-form">
+      <textarea id="mdCommentInput" class="input" rows="2" maxlength="500" placeholder="写下你的使用体验、安装要点或提醒其他玩家的事…（最多 500 字）" data-id="${escAttr(id)}">${esc(draft)}</textarea>
+      <button class="btn primary small" data-action="md-comment-send" data-id="${escAttr(id)}">${ic('arrowRight', 13)} 发布评论</button>
+    </div>
+    <div class="md-comm-list">
+      ${loading && !c ? '<div class="md-comm-empty">正在读取评论…</div>' : (comments.length ? comments.map(cm => `<div class="md-comm-item"><div class="md-comm-item-head"><b>${esc(cm.nickname || '玩家')}</b><span>${esc(xiLocalTime(cm.at ? new Date(cm.at).toISOString() : ''))}</span><span class="pill">本机</span></div><p>${esc(cm.text || '')}</p></div>`).join('') : '<div class="md-comm-empty">还没有评论，来写第一条吧。评论和点赞保存在这台电脑的 XI MOD 数据里；想公开分享可点「GitHub 公开讨论」。</div>')}
+    </div>
+  </div>`;
+}
+async function loadModCommunity(id, force) {
+  const C = state.community; if (!id) return;
+  if (C.loading[id]) return; if (!force && C.data[id]) return;
+  C.loading[id] = true;
+  const idn = xiCommunityIdentity();
+  try {
+    const r = await api('/api/community?modId=' + encodeURIComponent(id) + '&userId=' + encodeURIComponent(idn.userId) + (force ? '&refresh=1' : ''));
+    C.data[id] = r;
+  } catch (e) { C.data[id] = { ok: false, likes: 0, liked: false, comments: [], commentsCount: 0, error: e.message || String(e) }; }
+  C.loading[id] = false;
+  const R = state.rec;
+  if (R.detail && R.detail.item && R.detail.item.id === id && !$('#modalRoot').classList.contains('hidden')) rerenderModDetailModal(id);
+}
+function rerenderModDetailModal(id) {
+  const R = state.rec; if (!R.detail || !R.detail.item || R.detail.item.id !== id) return;
+  const old = $('#modalRoot .modal'); const sc = old ? old.scrollTop : 0;
+  openModal(modDetailHTML(R.detail), { xwide: true });
+  requestAnimationFrame(() => { const b = $('#modalRoot .modal'); if (b && sc) b.scrollTop = sc; });
+}
+async function mdLikeToggle(id) {
+  if (!id) return; const C = state.community; const cur = C.data[id] || { likes: 0, liked: false, comments: [] }; const idn = xiCommunityIdentity();
+  try {
+    const r = await api('/api/community/like', { method: 'POST', body: { modId: id, userId: idn.userId, nickname: idn.nickname, on: !cur.liked } });
+    C.data[id] = r; rerenderModDetailModal(id); toast(r.liked ? '已点赞' : '已取消点赞', 'ok');
+  } catch (e) { toast('点赞失败：' + e.message, 'err'); }
+}
+async function mdSendComment(id) {
+  if (!id) return; const inp = $('#mdCommentInput'); const text = inp ? inp.value.trim() : (state.community.drafts[id] || '').trim();
+  if (!text) { toast('先写点评论内容', 'warn'); return; }
+  const idn = xiCommunityIdentity();
+  try {
+    const r = await api('/api/community/comment', { method: 'POST', body: { modId: id, userId: idn.userId, nickname: idn.nickname, text } });
+    state.community.data[id] = r; state.community.drafts[id] = ''; rerenderModDetailModal(id); toast('评论已发布', 'ok');
+  } catch (e) { toast('发布评论失败：' + e.message, 'err'); }
+}
+function mdOpenGithubDiscuss(id, title) {
+  const res = state.rec.detail; const it = (res && res.item) || {}; const idn = xiCommunityIdentity();
+  let comments = '';
+  const c = state.community.data[id];
+  const draft = (($('#mdCommentInput') || {}).value || state.community.drafts[id] || '').trim();
+  if (draft) comments = draft;
+  else if (c && Array.isArray(c.comments) && c.comments.length) comments = c.comments.slice(-3).map(cm => `${cm.nickname || '玩家'}：${cm.text || ''}`).join('\n');
+  const bodyText = `### XI MOD 玩家讨论\n\n- **Mod**：${title || it.title || id}\n- **游戏**：${(res && (res.gameId || it.gameId)) || '—'}\n- **来源**：${it.url || '—'}\n- **玩家**：${idn.nickname}\n\n### 我的评论\n\n${comments || '（写下你的评论、安装经验或问题）'}\n\n---\n由 XI MOD ${boot.version || '2.3.25'} 发起 · 作者 XxxX`;
+  const url = `https://github.com/${xiGithubRepo()}/issues/new?title=${encodeURIComponent('[Mod讨论] ' + (title || it.title || id))}&body=${encodeURIComponent(bodyText)}`;
+  api('/api/open-url', { method: 'POST', body: { url } }).then(() => toast('已打开 GitHub 新建讨论页，登录后提交即可公开', 'ok')).catch(e => toast('无法打开系统浏览器：' + e.message, 'err'));
 }
 async function openModDetail(id) {
   if (!id) return;
@@ -3087,6 +3368,7 @@ async function openModDetail(id) {
   if (state.rec.selectedId !== id) return;
   state.rec.detail = res; state.rec.detailLoading = false; state.rec.trans = ''; state.rec.showOrig = false; state.rec.detailShowTrans = false; state.rec.transLoading = false;
   openModal(modDetailHTML(res), { xwide: true });
+  loadModCommunity(id);
   if (state.rec.autoTrans) translateCurrentMod(true);
   if (state.nav === 'discover' && state.rec.tab === 'lib') refreshRecDOM(false);
 }
@@ -3177,7 +3459,9 @@ async function startCatalogSyncUi(opts) {
   const body = opts || {};
   try {
     const r = await api('/api/v2/catalog/sync/start', { method: 'POST', body });
-    toast(r.queued != null ? `已加入全站同步队列：${r.queued} 款游戏` : (r.scheduled ? '已排队同步当前游戏的所有来源' : '已开始全站同步'), 'ok');
+    let msg = r.queued != null ? `已加入全站同步队列：${r.queued} 款游戏` : (r.scheduled ? '已排队同步当前游戏的所有来源' : '已开始全站同步');
+    if (body.force) msg = body.all ? '已开始重新抓取全部游戏目录' : `已开始重新抓取「${recGameLabel(body.gameId)}」目录`;
+    toast(msg, 'ok');
     await loadSyncStatus(true);
     ensureSyncPolling();
     if (state.nav === 'discover' && state.rec.tab === 'lib') refreshRecDOM(false);
@@ -3662,14 +3946,16 @@ function renderWebBodyHTML() {
   D.sites = chosen;
   const gameOpts = `<option value="">全部游戏</option>` + boot.games.map(g => `<option value="${escAttr(g.id)}" ${D.game === g.id ? 'selected' : ''}>${esc(g.short || g.name)}</option>`).join('');
   const transLabel = D.transBusy ? `翻译中 ${D.transDone}/${D.transTotal || '…'}` : (R.autoTrans ? '自动翻译：开' : '翻译外文');
+  const customSources = parseCustomSources();
   return `<div class="web-search-wrap">
     <div class="discover-bar">
       <div class="search-main">${ic('search', 17)}<input id="discQ" class="input" placeholder="输入 Mod 名称或英文关键词，比如 night sky、save、NSFW…" value="${escAttr(D.q)}" autocomplete="off"></div>
+      <button type="button" class="search-clear-btn search-clear-outside" data-action="clear-search" data-target="discQ" aria-label="清空搜索" title="清空搜索">${ic('x', 16)}</button>
       <select id="discGame" class="input" aria-label="选择游戏">${gameOpts}</select>
       <button class="btn primary lg" data-action="discover-search">搜索</button>
     </div>
     <div class="web-tools-row">
-      <div class="source-chips" id="discSites">${sites.map(([k, n]) => `<button class="chip ${D.sites.includes(k) ? 'on' : ''}" data-action="source-toggle" data-site="${k}">${n}</button>`).join('')}</div>
+      <div class="source-chips" id="discSites">${sites.map(([k, n]) => `<button class="chip ${D.sites.includes(k) ? 'on' : ''}" data-action="source-toggle" data-site="${k}">${n}</button>`).join('')}${customSources.map(s => `<button class="chip custom-src-chip" data-action="custom-source-open" data-id="${escAttr(s.id)}" title="${escAttr('自定义来源：' + s.url + (/\{q\}|%s/i.test(s.url) ? ' · 使用搜索框关键词' : ''))}">${ic('globe', 12)} ${esc(s.name)}</button>`).join('')}<button class="chip custom-src-manage" data-action="custom-sources">${ic('plus', 12)} 添加来源</button></div>
       <button id="recAutoTransBtn" class="chip rec-toggle ${R.autoTrans ? 'on' : ''}" data-action="rec-auto-trans" title="自动把外文标题和简介翻译为当前界面语言；再点一次可看原文">${ic('globe', 12)} ${transLabel}</button>
     </div>
     <div id="discStatus">${renderDiscoverStatusHTML()}</div>
@@ -3738,7 +4024,7 @@ function safeDownloadName(it) {
 }
 async function loadDiscover() {
   const D = state.discover;
-  if (D.loading) return;
+  if (D.loading) { D.pending = true; return; }
   const allowed = webAvailableSites().map(([k]) => k);
   D.sites = D.sites.filter(k => allowed.includes(k));
   if (!D.sites.length) D.sites = allowed.slice();
@@ -3751,6 +4037,7 @@ async function loadDiscover() {
     D.data = await api('/api/v2/discover?' + qs.toString());
   } catch (e) { D.error = e.message; }
   D.loading = false;
+  if (D.pending) { D.pending = false; return loadDiscover(); }
   if (state.nav === 'discover') {
     const s = $('#discStatus'), r = $('#discResults');
     if (s) s.innerHTML = renderDiscoverStatusHTML();
@@ -3917,14 +4204,27 @@ async function downloadAction(action, id) {
 }
 
 /* ============================== AI 助手 ============================== */
+function aiMessageHTML(m) {
+  if (m.role === 'assistant' && m.mods && m.mods.length) {
+    return `<div class="msg assistant ai-mod-msg">
+      <div class="ai-mod-text">${esc(m.text)}</div>
+      <div class="ai-mod-grid">${m.mods.map(it => `<button class="ai-mod-card" data-action="rec-open-detail" data-id="${escAttr(it.id)}" title="查看 ${escAttr(it.title)} 详情">
+        <span class="ai-mod-cover">${it.coverUrl ? `<img loading="lazy" decoding="async" src="${escAttr(withToken(it.coverUrl))}" alt="">` : `<i>${esc(String(it.cat || 'MOD').slice(0, 2))}</i>`}${it.adult ? '<b class="ai-mod-adult">18+</b>' : ''}</span>
+        <span class="ai-mod-body"><b>${esc(it.title)}</b><small>${esc(it.cat || 'Mod')}${it.source ? ' · ' + esc(it.source) : ''}${it.author ? ' · ' + esc(it.author) : ''}</small><em>${esc(it.summary || '')}</em></span>
+      </button>`).join('')}</div>
+      <div class="ai-mod-actions"><button class="btn small soft" data-action="ai-open-mod-search" data-q="${escAttr(m.query || '')}" data-game="${escAttr(m.game || '')}">${ic('discover', 13)} 查看全部${m.total ? ' ' + m.total + ' 条' : ''}结果</button></div>
+    </div>`;
+  }
+  return `<div class="msg ${m.role} ${m.pending ? 'pending' : ''}">${esc(m.text)}</div>`;
+}
 function renderAIHTML() {
   return `<div class="page page-narrow ai-wrap">
     <div class="page-head" style="margin-bottom:14px">
-      <div><div class="eyebrow">AI ASSISTANT</div><h1 class="page-title" style="font-size:36px">AI <em>助手</em></h1><p class="page-sub" style="font-size:13px">结合游戏库与检测结果回答。</p></div>
+      <div><div class="eyebrow">AI ASSISTANT</div><h1 class="page-title" style="font-size:36px">AI <em>助手</em></h1><p class="page-sub" style="font-size:13px">结合游戏库、检测结果与真实 Mod 目录回答，可以直接让它推荐 Mod。</p></div>
     </div>
-    <div class="ai-messages" id="aiMessages">${state.ai.map(m => `<div class="msg ${m.role} ${m.pending ? 'pending' : ''}">${esc(m.text)}</div>`).join('')}</div>
-    <div class="ai-suggest">${['GTA6 的 Mod 为什么没生效？', '新游戏怎么按需精校？', '前置环境还缺什么？'].map(q => `<button class="chip" data-action="ai-suggest" data-q="${escAttr(q)}">${q}</button>`).join('')}</div>
-    <div class="ai-input-row"><textarea id="aiInput" placeholder="描述你遇到的问题，按 Enter 发送，Shift + Enter 换行" rows="1"></textarea><button class="btn primary" data-action="ai-send" ${state.aiBusy ? 'disabled' : ''}>${state.aiBusy ? '<span class="spinner" style="width:14px;height:14px"></span>' : ic('arrowRight', 16) + ' 发送'}</button></div>
+    <div class="ai-messages" id="aiMessages">${state.ai.map(aiMessageHTML).join('')}</div>
+    <div class="ai-suggest">${['推荐几个 GTA6 画质 Mod', '有什么不破坏存档的 Mod', '推荐手机相关的 Mod', 'GTA6 的 Mod 为什么没生效？'].map(q => `<button class="chip" data-action="ai-suggest" data-q="${escAttr(q)}">${q}</button>`).join('')}</div>
+    <div class="ai-input-row"><textarea id="aiInput" placeholder="问问题，或直接让我推荐 Mod（例如：推荐几个画质提升 Mod），按 Enter 发送" rows="1"></textarea><button class="btn primary" data-action="ai-send" ${state.aiBusy ? 'disabled' : ''}>${state.aiBusy ? '<span class="spinner" style="width:14px;height:14px"></span>' : ic('arrowRight', 16) + ' 发送'}</button></div>
   </div>`;
 }
 function scrollAIBottom() { const el = $('#aiMessages'); if (el) el.scrollTop = el.scrollHeight; }
@@ -3934,15 +4234,75 @@ async function sendAI(text) {
   if (state.nav === 'ai') { $('#view').innerHTML = renderAIHTML(); scrollAIBottom(); }
   try {
     const r = await api('/api/v2/ai/ask', { method: 'POST', body: { question: q, gameId: state.gameId || '' } });
-    state.ai[state.ai.length - 1] = { role: 'assistant', text: r.answer || '暂未得到回答，请稍后再试。' };
+    state.ai[state.ai.length - 1] = { role: 'assistant', text: r.answer || '暂未得到回答，请稍后再试。', mods: r.mods || [], total: r.total || 0, query: r.query || '', game: r.game || '' };
   } catch (e) { state.ai[state.ai.length - 1] = { role: 'assistant', text: '回答失败：' + e.message }; }
   state.aiBusy = false;
   if (state.nav === 'ai') { $('#view').innerHTML = renderAIHTML(); scrollAIBottom(); }
 }
 
 /* ============================== 设置 ============================== */
+function renderToolsPane() {
+  const T = state.tools; const games = boot.games || [];
+  const defGame = state.gameId || 'gta6';
+  const cg = T.conflictsGame || defGame; const kg = T.checkupGame || defGame; const tg = T.timelineGame || defGame;
+  const gameOpts = (sel) => [...new Map([{ id: 'gta6', short: 'GTA VI', name: 'Grand Theft Auto VI' }, ...games].map(g => [g.id, g])).values()].map(g => `<option value="${escAttr(g.id)}" ${g.id === sel ? 'selected' : ''}>${esc(g.short || g.name || g.id)}</option>`).join('');
+  const C = T.conflicts; const K = T.checkup; const LR = T.langResult; const TL = T.timeline;
+  const completedDl = (state.downloads || []).filter(t => t.status === 'completed' && t.filePath);
+  const s = boot.settings || {};
+  return `<section class="set-section tools-section"><h3>实用工具</h3><p class="set-desc">体检、冲突检查、存档时间线、主题包和局域网互传都在这里；结果全部来自本机真实数据。</p>
+    <div class="set-card tool-card"><div class="tool-card-head"><div><b>整合包分享码</b><small>把一套 Mod 列表与加载顺序导出成 XIMOD1: 分享码，朋友粘贴即可导入</small></div><button class="btn small soft" data-action="xi-col-open">${ic('cube', 13)} 打开集合与分享码</button></div><div class="rp-note" style="margin-top:8px">入口：游戏库右上角「集合与顺序」→「导入 / 导出分享码」。</div></div>
+    <div class="set-card tool-card"><div class="tool-card-head"><div><b>Mod 冲突体检 2.0</b><small>检查同名同路径覆盖、同名 DLL / ASI / 脚本等潜在冲突，给出停用或调整加载顺序建议</small></div><div class="tool-head-ctrl"><select id="toolConflictGame" class="input compact">${gameOpts(cg)}</select><button class="btn small primary" data-action="tool-conflicts" ${T.busy === 'conflicts' ? 'disabled' : ''}>${T.busy === 'conflicts' ? '检查中…' : '开始检查'}</button></div></div>
+      <div id="toolConflictsResult" class="tool-result">${C ? `<div class="tool-summary ${C.conflictsCount ? 'warn' : 'ok'}"><b>${esc(C.summary || '')}</b>${C.calibrated ? '' : '（当前游戏未精校，通用模式只检查可识别的文件）'}</div>${C.conflicts && C.conflicts.length ? `<div class="tool-list">${C.conflicts.slice(0, 30).map(c => `<div class="tool-row"><span class="pill ${c.kind === 'exact' ? 'warn' : ''}">${esc(c.label)}</span><div class="grow"><b>${esc(c.key)}</b><small>${c.mods.map(m => esc(m.name)).join('  ×  ')}</small><p>${esc(c.suggestion)}</p></div></div>`).join('')}</div>` : '<div class="rp-note" style="margin-top:8px">没有发现文件覆盖冲突；建议再同步一次目录后复查。</div>'}` : '<span class="faint">点「开始检查」扫描当前游戏已启用的 Mod。</span>'}</div></div>
+    <div class="set-card tool-card"><div class="tool-card-head"><div><b>一键游戏体检</b><small>检查游戏目录、启动程序、精校状态、必需前置、Mod 冲突与存档目录，给出 0–100 分和可操作建议</small></div><div class="tool-head-ctrl"><select id="toolCheckupGame" class="input compact">${gameOpts(kg)}</select><button class="btn small primary" data-action="tool-checkup" ${T.busy === 'checkup' ? 'disabled' : ''}>${T.busy === 'checkup' ? '体检中…' : '开始体检'}</button></div></div>
+      <div id="toolCheckupResult" class="tool-result">${K ? `<div class="checkup-head"><div class="checkup-score ${K.score >= 85 ? 'ok' : K.score >= 65 ? 'warn' : 'bad'}">${K.score}<small>/100</small></div><div><b>${esc(K.gameName)} · ${esc(K.grade)}</b><small>${Object.entries(K.stats || {}).map(([k, v]) => `<span>${esc(({ gameDir: '目录', launchable: '启动', calibrated: '精校', prereqOk: '必需前置', prereqTotal: '', mods: 'Mod', enabledMods: '已启用', conflicts: '冲突', saveBackups: '存档快照' })[k] || k)}${k === 'prereqOk' ? ' ' + v + '/' + (K.stats.prereqTotal || 0) : (typeof v === 'boolean' ? (v ? '✓' : '✗') : ' ' + v)}</span>`).join('')}</small></div><button class="btn small ghost" data-action="tool-checkup-copy">${ic('copy', 12)} 复制报告</button></div><div class="tool-list">${(K.issues || []).map(x => `<div class="tool-row issue-${x.level}"><span class="pill ${x.level === 'error' ? 'warn' : x.level === 'warn' ? 'warn' : ''}">${x.level === 'error' ? '问题' : x.level === 'warn' ? '注意' : '提示'}</span><div class="grow"><b>${esc(x.title)}</b><small>${esc(x.detail || '')}</small><p>${esc(x.suggestion || '')}</p></div></div>`).join('') || '<div class="rp-note">所有检查项通过，没有发现需要处理的问题。</div>'}</div>` : '<span class="faint">点「开始体检」检查当前游戏。</span>'}</div></div>
+    <div class="set-card tool-card"><div class="tool-card-head"><div><b>自然语言找 Mod</b><small>用一句话说需求，例如「找个不破坏存档的 GTA6 画质 Mod」「简单一点的角色皮肤」</small></div></div>
+      <div class="tool-inline"><input id="toolLangQ" class="input" value="${escAttr(T.langQ || '')}" placeholder="一句话描述你想找的 Mod…"><button class="btn small primary" data-action="tool-lang-search" ${T.langBusy ? 'disabled' : ''}>${T.langBusy ? '搜索中…' : '帮我找'}</button></div>
+      <div id="toolLangResult" class="tool-result">${LR ? `<div class="tool-summary ok"><b>${esc(LR.interpreted)}</b><small>${esc(LR.tip || '')}（${LR.total} 条）</small></div><div class="tool-mod-grid">${(LR.items || []).slice(0, 18).map(it => { const v = recItemView(it); return `<button class="tool-mod-card" data-action="rec-open-detail" data-id="${escAttr(it.id)}"><div class="tmc-cover">${it.coverUrl ? `<img loading="lazy" src="${escAttr(withToken(it.coverUrl))}" alt="">` : ''}</div><b class="ellipsis">${esc(v.title)}</b><small class="ellipsis">${esc(it.catGroupLabel || it.category || 'Mod')}${it.author ? ' · ' + esc(it.author) : ''}</small></button>`; }).join('')}</div>` : ''}</div></div>
+    <div class="set-card tool-card"><div class="tool-card-head"><div><b>存档时间线</b><small>查看每个游戏的存档快照，随时立即快照或还原到某个时间点；开启自动快照后每 12 小时检查一次</small></div><div class="tool-head-ctrl"><select id="toolTimelineGame" class="input compact">${gameOpts(tg)}</select><button class="btn small ghost" data-action="tool-timeline" ${T.timelineBusy ? 'disabled' : ''}>${T.timelineBusy ? '读取中…' : '读取时间线'}</button><button class="btn small soft" data-action="tool-snapshot" ${T.timelineBusy ? 'disabled' : ''}>＋ 立即快照</button></div></div>
+      <div class="tool-inline" style="margin-top:8px"><span class="faint">自动快照：${s.saveAutoSnapshot !== false ? '已开启（每 12 小时检查一次）' : '已关闭'}</span><button class="btn small ${s.saveAutoSnapshot !== false ? 'soft' : 'ghost'}" data-action="toggle-save-auto">${s.saveAutoSnapshot !== false ? '✓ 已开启' : '开启自动快照'}</button></div>
+      <div id="toolTimelineResult" class="tool-result">${TL ? `<div class="tool-summary ${TL.backups && TL.backups.length ? 'ok' : ''}"><b>${esc(TL.name || tg)} · ${TL.backups ? TL.backups.length : 0} 个快照</b><small>存档目录：${esc((TL.saveDirs || []).join('；') || '未定位')}</small></div>${TL.backups && TL.backups.length ? `<div class="tool-list">${TL.backups.map(b => `<div class="tool-row"><span class="pill">${esc(fmtBytes(b.size || 0))}</span><div class="grow"><b>${esc(b.name)}</b><small>${esc(xiLocalTime(b.createdAt))} · ${b.files || 0} 个文件</small></div><button class="btn small ghost" data-action="tool-restore-save" data-id="${escAttr(tg)}" data-name="${escAttr(b.name)}">还原此快照</button></div>`).join('')}</div>` : '<div class="rp-note" style="margin-top:8px">这个游戏还没有快照，点「立即快照」保存当前存档。</div>'}` : '<span class="faint">点「读取时间线」查看备份快照。</span>'}</div></div>
+    <div class="set-card tool-card"><div class="tool-card-head"><div><b>夜间自动同步</b><small>每天到点自动后台更新 Mod 目录；只在 XI MOD 开着时运行</small></div><div class="tool-head-ctrl"><select id="nightlyHourSelect" class="input compact">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${Number(s.nightlyHour) === h ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select><button class="btn small ${s.nightlySync ? 'soft' : 'ghost'}" data-action="toggle-nightly">${s.nightlySync ? '✓ 已开启' : '开启夜间同步'}</button></div></div><div class="rp-note" style="margin-top:8px" id="nightlyInfo">${s.nightlySync ? '已开启：每天 ' + String(Number(s.nightlyHour) || 0).padStart(2, '0') + ':00 自动同步目录。' : '当前未开启。'}</div></div>
+    <div class="set-card tool-card"><div class="tool-card-head"><div><b>主题包分享</b><small>把当前主题皮肤、背景色、透明度、自定义背景图打包成分享码；朋友粘贴即可导入</small></div><div class="tool-head-ctrl"><button class="btn small soft" data-action="theme-pack-export">${ic('download', 13)} 导出主题包</button><button class="btn small ghost" data-action="theme-pack-import">${ic('upload', 13)} 导入主题包</button></div></div>
+      <textarea id="themePackCode" class="input tool-code" rows="3" placeholder="点「导出主题包」生成分享码，或粘贴朋友发来的 XIMODTHEME1: 主题码后点「导入主题包」">${esc(T.themePackCode || '')}</textarea>${T.themePackMsg ? `<div class="rp-note" style="margin-top:6px">${esc(T.themePackMsg)}</div>` : ''}</div>
+    <div class="set-card tool-card"><div class="tool-card-head"><div><b>局域网互传 Mod 包</b><small>同一 Wi-Fi 下把已完成下载的文件直接发给另一台 XI MOD；对方粘贴地址即可收到 中转下载目录</small></div></div>
+      <div class="tool-inline"><select id="lanShareSel" class="input compact"><option value="">选择已完成下载的文件…</option>${completedDl.map(t => `<option value="${escAttr(t.id)}">${esc(t.name || t.fileName || t.id)}（${esc(fmtBytes(t.received || 0))}）</option>`).join('')}</select><button class="btn small primary" data-action="lan-share" ${T.lanBusy ? 'disabled' : ''}>开始分享</button><button class="btn small ghost" data-action="lan-stop">停止分享</button></div>
+      <div class="tool-inline" style="margin-top:6px"><input id="lanPathInput" class="input" placeholder="或粘贴本机文件完整路径（比如下载好的 Mod 压缩包）"><button class="btn small" data-action="lan-share">分享这个文件</button></div>
+      ${T.lan && T.lan.sharing ? `<div class="tool-summary ok" style="margin-top:8px"><b>正在分享：${esc(T.lan.fileName)}（${esc(fmtBytes(T.lan.size || 0))}）</b><small>把下面任意一条地址发给同一局域网的朋友，在对方的 XI MOD 里粘贴接收：</small><div class="lan-url-list">${(T.lan.urls || []).map(u => `<button class="lan-url" data-action="copy-lan-url" data-url="${escAttr(u)}">${esc(u)}</button>`).join('')}</div></div>` : ''}
+      <div class="tool-inline" style="margin-top:8px"><input id="lanRecvUrl" class="input" placeholder="粘贴朋友发来的局域网分享链接 http://192.168.x.x:端口/dl/…" value="${escAttr(T.lanRecv && T.lanRecv.url || '')}"><button class="btn small soft" data-action="lan-receive" ${T.lanBusy ? 'disabled' : ''}>接收文件</button></div>
+      <div id="lanRecvResult" class="tool-result">${T.lanRecv && T.lanRecv.result ? `<div class="tool-summary ok"><b>${esc(T.lanRecv.result.message || '已接收')}</b><small>保存位置：${esc(T.lanRecv.result.path || '')}</small><button class="btn small ghost" data-action="open-dir" data-dir="${escAttr(T.lanRecv.result.path || '')}">打开所在位置</button></div>` : ''}</div></div>
+  </section>`;
+}
+function renderFeedbackPane() {
+  const T = state.tools; const idn = xiCommunityIdentity(); const items = T.feedbackItems;
+  const s = boot.settings || {};
+  return `<section class="set-section feedback-section"><div class="fb-section-head"><h3>反馈与建议</h3><p class="set-desc">在软件里直接写反馈，保存到本机历史；也可以一键生成诊断包、发邮件或提交到 GitHub 公开 Issue。</p></div>
+    <div class="set-card fb-nick-card"><div class="set-row"><div class="set-label"><b>评论昵称</b><small>你在 Mod 评论、点赞和反馈里显示的名字，保存后立即生效</small></div><div class="set-ctrl"><input id="fbNickname" class="input" value="${escAttr(idn.nickname)}" maxlength="24" placeholder="例如：夜之城老司机"><button class="btn small primary" data-action="save-community-name">${ic('check', 12)} 保存昵称</button></div></div></div>
+    <div class="set-card fb-card">
+      <div class="fb-card-head"><div><b>写一条反馈</b><small>${s.hasGithubToken ? '已配置 GitHub Token：「提交反馈」会同时保存并直接创建 GitHub Issue' : '未配置 GitHub Token：先保存到本机，再打开 GitHub 新建页登录后公开提交'}</small></div><span class="pill">直接反馈</span></div>
+      <div class="feedback-form">
+        <div class="fb-field-grid">
+          <label class="fb-field fb-field-type"><span>反馈类型</span><select id="fbType" class="input"><option>建议</option><option>问题</option><option>Bug</option><option>其他</option></select></label>
+          <label class="fb-field"><span>联系方式<em>可选</em></span><input id="fbContact" class="input" placeholder="QQ / 邮箱，方便开发者回复你"></label>
+        </div>
+        <label class="fb-field"><span>反馈内容</span><textarea id="fbContent" class="input" rows="5" maxlength="2000" placeholder="写下遇到的问题、想要的功能或对界面的建议…"></textarea></label>
+        <div class="fb-actions">
+          <div class="fb-actions-main"><button class="btn primary" data-action="feedback-submit" ${T.feedbackBusy ? 'disabled' : ''}>${T.feedbackBusy ? '提交中…' : '提交反馈'}</button><button class="btn soft" data-action="feedback-save">${ic('check', 13)} 只保存到本机</button></div>
+          <div class="fb-actions-alt"><button class="btn ghost" data-action="feedback-github">${ic('external', 13)} 打开 GitHub Issue</button><button class="btn ghost" data-action="feedback-mail">用邮件发送</button><button class="btn ghost" data-action="feedback-package">${ic('download', 13)} 生成诊断包</button></div>
+        </div>
+        ${T.feedbackMsg ? `<div class="rp-note fb-msg">${esc(T.feedbackMsg)}</div>` : ''}
+      </div>
+    </div>
+    <div class="set-card fb-card">
+      <div class="fb-card-head"><div><b>我的反馈记录</b><small>只保存在这台电脑的 data/v2/feedback-list.json</small></div><div class="fb-head-actions"><span class="pill">${items == null ? '读取中' : items.length + ' 条'}</span><button class="btn small ghost" data-action="feedback-refresh">${ic('refresh', 12)} 刷新</button></div></div>
+      <div class="feedback-list">${items == null ? '<div class="fb-empty">正在读取反馈记录…</div>' : (items.length ? items.map(f => `<div class="fb-item"><div class="fb-item-head"><span class="pill">${esc(f.type || '建议')}</span><b class="grow ellipsis">${esc((f.content || '').split('\n')[0].slice(0, 48))}</b><small>${esc(xiLocalTime(f.createdAt))}</small><span class="pill ${/GitHub/.test(f.status || '') ? 'ok' : ''}">${esc(f.status || '本机')}</span>${f.issueUrl ? `<button class="btn small ghost" data-action="open-url" data-url="${escAttr(f.issueUrl)}">打开 Issue</button>` : ''}<button class="btn small ghost" data-action="feedback-delete" data-id="${escAttr(f.id)}">删除</button></div><p>${esc(f.content || '')}</p>${f.contact ? `<small>联系方式：${esc(f.contact)}</small>` : ''}</div>`).join('') : '<div class="fb-empty"><b>还没有反馈记录</b><span>在上面写一条建议或问题，提交后会出现在这里。</span></div>')}</div>
+    </div>
+    <div class="set-card fb-card fb-community-card">
+      <div class="fb-card-head"><div><b>关于玩家评论与点赞</b><small>在任意 Mod 详情页里可以直接点赞、写评论；评论保存在本机，点「GitHub 公开讨论」可带内容去公开 Issue 分享给其他玩家。</small></div><button class="btn small ghost" data-action="open-discover">${ic('discover', 13)} 打开 Mod 推荐</button></div>
+    </div>
+  </section>`;
+}
 function renderSettingsHTML() {
-  const tabs = [['appearance', '外观与主题'], ['catalog', '游戏目录更新源'], ['sources', '站点与账号'], ['download', '下载引擎'], ['update', '更新与开源'], ['about', '关于 XI MOD']];
+  const tabs = [['appearance', '外观与主题'], ['catalog', '游戏目录更新源'], ['sources', '站点与账号'], ['tools', '实用工具'], ['feedback', '反馈与建议'], ['download', '下载引擎'], ['update', '更新与开源'], ['about', '关于 XI MOD']];
   const pane = state.settingsTab;
   return `<div class="page">
     <div class="page-head" style="margin-bottom:26px"><div><div class="eyebrow">SETTINGS · PREFERENCES</div><h1 class="page-title">设置</h1><p class="page-sub">外观、来源与更新设置。</p></div></div>
@@ -3974,10 +4334,37 @@ function renderSettingsPane(pane) {
     const c = pv && pv.contrast ? pv.contrast : null;
     const adjusted = pv && pv.paletteRaw && pv.palette && (String(pv.palette.primary).toLowerCase() !== String(pv.paletteRaw.primary).toLowerCase() || String(pv.palette.secondary).toLowerCase() !== String(pv.paletteRaw.secondary).toLowerCase() || String(pv.palette.accent).toLowerCase() !== String(pv.paletteRaw.accent).toLowerCase());
     const okAll = c && c.primaryOnDeep >= 4.5 && c.onPrimaryOnPrimary >= 4.5;
+    const skin = currentThemeSkin();
+    const bgColor = /^#[0-9a-f]{6}$/i.test(String(s.themeBgColor || '')) ? String(s.themeBgColor).toLowerCase() : '#0b1220';
+    const bgImg = String(s.themeBgImage || '').trim();
+    const bgImgUrl = bgImg ? themeBgCssUrl(bgImg) : '';
+    const isWallpaperImg = /[?&]kind=wallpaper/i.test(bgImg);
+    const customImgUrl = bgImgUrl && !isWallpaperImg ? bgImgUrl : '';
+    const wallImgUrl = isWallpaperImg ? bgImgUrl : '';
+    const opacity = Math.max(50, Math.min(100, Math.round(Number(s.uiOpacity) || 100)));
+    const skinCards = [
+      ['default', '默认玻璃', '随页面与游戏自动变色', '<span class="skin-prev skin-prev-default"><i></i><i></i><i></i></span>'],
+      ['christmas', '圣诞主题', '飘雪 · 彩灯 · 金色星光', '<span class="skin-prev skin-prev-xmas"><i class="pv-snow">❄</i><i class="pv-star">✦</i><b>Merry</b></span>'],
+      ['spring', '新春主题', '灯笼 · 花瓣 · 暖金年味', '<span class="skin-prev skin-prev-spring"><i class="pv-lantern">春</i><i class="pv-petal">❀</i><b>新春</b></span>'],
+      ['custom-color', '自定义背景色', '选一个喜欢的背景色', `<span class="skin-prev skin-prev-color" style="background:${escAttr(bgColor)}"><i></i></span>`],
+      ['custom-image', '自定义图片', '本地图片或图片链接', `<span class="skin-prev skin-prev-img" ${customImgUrl ? `style="background-image:${escAttr(customImgUrl)}"` : ''}>${customImgUrl ? '' : ic('palette', 18)}</span>`],
+      ['wallpaper', '同步桌面壁纸', 'Windows / Wallpaper Engine', `<span class="skin-prev skin-prev-wall" ${wallImgUrl ? `style="background-image:${escAttr(wallImgUrl)}"` : ''}>${wallImgUrl ? '' : ic('globe', 18)}</span>`],
+    ];
     return `<section class="set-section"><h3>界面与主题</h3><p class="set-desc">主题、语言、缩放与手柄。</p>
-      <div class="set-card" style="margin-bottom:12px"><div class="set-row"><div class="set-label"><b>界面明暗</b><small>深色、浅色或跟随系统</small></div><div class="set-ctrl"><div class="segmented">${themeModes.map(([k, l, d]) => `<button class="${(s.theme || 'dark') === k ? 'on' : ''}" data-action="set-theme" data-theme="${k}" title="${escAttr(d)}">${l}</button>`).join('')}</div><span class="faint" style="font-size:11.5px">当前：${esc(((themeModes.find(x => x[0] === (s.theme || 'dark')) || [])[1]) || '深色')}</span></div></div></div>
+      <div class="set-card" style="margin-bottom:12px"><div class="set-row"><div class="set-label"><b>界面明暗</b><small>${isBgSkin(skin) ? '当前背景主题固定使用深色玻璃；切回「默认玻璃」后可改浅色' : '深色、浅色或跟随系统'}</small></div><div class="set-ctrl"><div class="segmented">${themeModes.map(([k, l, d]) => `<button class="${(s.theme || 'dark') === k ? 'on' : ''}" data-action="set-theme" data-theme="${k}" title="${escAttr(d)}">${l}</button>`).join('')}</div><span class="faint" style="font-size:11.5px">当前：${esc(isBgSkin(skin) ? '深色玻璃（背景主题）' : (((themeModes.find(x => x[0] === (s.theme || 'dark')) || [])[1]) || '深色'))}</span></div></div></div>
+      <div class="set-card skin-card-wrap" style="margin-top:12px">
+        <div class="skin-card-head"><div><b>主题皮肤</b><small>季节动态主题、自定义背景和桌面壁纸；点一下立即生效</small></div><span class="pill ${isBgSkin(skin) ? 'accent' : ''}">当前：${esc(THEME_SKIN_NAMES[skin])}</span></div>
+        <div class="skin-grid">${skinCards.map(([k, t, d, prev]) => `<button class="skin-card ${skin === k ? 'on' : ''} skin-card-${k}" data-action="theme-skin" data-skin="${k}">${prev}<span class="skin-card-copy"><b>${t}</b><small>${d}</small></span>${skin === k ? `<span class="skin-card-check">${ic('check', 12)} 使用中</span>` : ''}</button>`).join('')}</div>
+        <div class="skin-editor">
+          <div class="skin-editor-row"><div class="skin-editor-label"><b>自定义背景色</b><small>点色块或打开调色盘选色，立即切换为自定义背景色主题</small></div><div class="skin-editor-ctrl"><input type="color" id="themeBgColor" value="${escAttr(bgColor)}" aria-label="自定义背景色"><button class="btn small ${state.tools.colorWheelOpen ? 'soft' : 'ghost'}" data-action="toggle-color-wheel">🎨 调色盘</button><div class="skin-color-presets">${['#8f2f63', '#102a43', '#0f2e24', '#2a1024', '#3b1d10', '#1d1b3a'].map(c => `<button class="${bgColor === c ? 'on' : ''}" data-action="theme-bg-preset" data-color="${c}" style="background:${c}" title="${c}"></button>`).join('')}</div></div></div>
+          ${state.tools.colorWheelOpen ? `<div class="color-wheel-panel"><div class="cw-wheel" id="themeColorWheel" title="拖动圆点选择颜色"><i id="cwCursor" style="${escAttr(colorWheelCursorStyle(bgColor))}"></i></div><div class="cw-side"><div class="cw-preview-row"><span class="cw-preview" id="cwPreview" style="background:${escAttr(bgColor)}"></span><input id="cwHex" class="input" value="${escAttr(bgColor)}" maxlength="7" placeholder="#0b1220" aria-label="颜色色号"></div><label class="cw-light-label">明暗（深浅）<input id="cwLightRange" type="range" min="4" max="55" step="1" value="${Number(state.tools.wheelLight) || 22}"><output id="cwLightOut">${Number(state.tools.wheelLight) || 22}%</output></label><div class="cw-actions"><button class="btn small primary" data-action="apply-cw-color">${ic('check', 12)} 应用这个颜色</button><button class="btn small ghost" data-action="pick-theme-bg">${ic('palette', 12)} 改用本地图片</button><span class="faint">拖动圆盘圆点选色，松开即应用；也能直接输入 #RRGGBB</span></div></div></div>` : ''}
+          <div class="skin-editor-row"><div class="skin-editor-label"><b>自定义图片</b><small>本地图片会自动压缩；也可粘贴图片链接</small></div><div class="skin-editor-ctrl skin-image-ctrl"><input type="file" id="themeBgFile" accept="image/*" hidden><button class="btn small soft" data-action="pick-theme-bg">${ic('palette', 13)} 选择本地图片</button><input id="themeBgUrl" class="input" placeholder="或粘贴 https:// 图片链接" value="${/^https?:\/\//i.test(bgImg) ? escAttr(bgImg) : ''}"><button class="btn small" data-action="apply-theme-bg-url">应用链接</button></div></div>
+          <div class="skin-editor-row"><div class="skin-editor-label"><b>同步桌面壁纸</b><small>读取当前 Windows 壁纸（含 Wallpaper Engine 当前画面），开启自动跟随后切换壁纸会自动更新</small><div class="wall-meta-line">${s.wallpaperSource ? `来源：${esc(s.wallpaperSource)} · 同步于 ${esc(xiLocalTime(s.wallpaperSyncedAt))}` : '还没有同步过桌面壁纸'}</div></div><div class="skin-editor-ctrl"><button class="btn small soft" data-action="sync-wallpaper">${ic('refresh', 13)} 同步当前桌面壁纸</button><button class="btn small ${s.wallpaperAutoFollow !== false ? 'soft' : 'ghost'}" data-action="toggle-wallpaper-follow">${s.wallpaperAutoFollow !== false ? '✓ 自动跟随已开' : '自动跟随已关'}</button></div></div>
+        </div>
+      </div>
       <div class="set-card lang-card" style="margin-top:12px"><div class="lang-head"><b>界面语言 · 默认跟随系统</b><small>默认按系统语言自动匹配；当前系统：${esc(window.XI18N ? XI18N.systemLabel() : '读取中…')}。可选 ${window.XI18N ? XI18N.LANGS.length - 1 : 15} 种语言（含繁體中文）。</small></div><div class="lang-grid">${[{ code: 'auto', native: '跟随系统', english: 'Follow System', rtl: false }].concat((window.XI18N ? XI18N.LANGS : [])).map(l => `<button class="lang-btn ${(s.language || 'auto') === l.code ? 'on' : ''}" data-action="set-language" data-lang="${escAttr(l.code)}" data-no-i18n title="${escAttr(l.english || l.native)}"><b>${esc(l.native)}</b><small>${l.code === 'auto' ? '默认' : esc(l.code)}</small></button>`).join('')}</div><div class="lang-meta"><span class="pill">${s.language && s.language !== 'auto' ? '手动：' + esc(s.language) : '跟随系统'}</span><span class="pill">当前生效：${esc(window.XI18N ? XI18N.effective() : 'zh-CN')}</span><span class="faint">翻译服务：MyMemory · 本机缓存</span><button class="btn small ghost" data-action="reapply-language">${ic('refresh', 12)} 重新翻译当前页面</button></div><div class="rp-note" style="margin-top:8px">切换语言时仅发送界面文字；阿拉伯语自动切换为从右到左排版。</div></div>
       <div class="set-card" style="margin-top:12px"><div class="set-row" style="align-items:flex-start"><div class="set-label"><b>界面缩放</b><small>75%–150% · Ctrl + = / Ctrl + - 微调，Ctrl + 0 还原</small><div class="scale-slider-row"><input id="uiScaleRange" type="range" min="75" max="150" step="1" value="${Number(s.uiScale) || 100}" aria-label="界面缩放比例"><output id="uiScaleOut">${Number(s.uiScale) || 100}%</output></div><div class="scale-presets">${[80, 90, 100, 110, 125, 140].map(n => `<button class="${(Number(s.uiScale) || 100) === n ? 'on' : ''}" data-action="set-ui-scale" data-scale="${n}">${n}%</button>`).join('')}</div></div><div class="set-ctrl" style="max-width:210px"><span class="faint" style="font-size:11px;text-align:right;line-height:1.6">窗口变窄时自动重排</span></div></div></div>
+      <div class="set-card" style="margin-top:12px"><div class="set-row" style="align-items:flex-start"><div class="set-label"><b>整体透明度</b><small>50%–100% · 调低后整个界面更通透，更能看清背景图片与壁纸；100% 为完全不透明</small><div class="scale-slider-row"><input id="uiOpacityRange" type="range" min="50" max="100" step="1" value="${opacity}" aria-label="界面整体不透明度"><output id="uiOpacityOut">${opacity}%</output></div><div class="scale-presets opacity-presets">${[60, 70, 80, 90, 100].map(n => `<button class="${opacity === n ? 'on' : ''}" data-action="set-ui-opacity" data-opacity="${n}">${n}%</button>`).join('')}</div></div><div class="set-ctrl" style="max-width:210px"><span class="faint" style="font-size:11px;text-align:right;line-height:1.6">弹窗、提示与输入框保持清晰</span></div></div></div>
       <div class="set-card" style="margin-top:12px"><div class="set-row"><div class="set-label"><b>手柄导航</b><small>支持 DS5 / Xbox 手柄；可改键、开启虚拟指针与导出配置</small></div><div class="set-ctrl"><span class="toggle-line" id="gpSettingStatus">${state.gp.connected ? '已连接：' + esc(state.gp.id || '手柄') : (navigator.getGamepads ? '等待手柄连接…' : '浏览器不支持')}</span><span class="pill ${state.gp.virtualCursor ? 'ok' : ''}">${state.gp.virtualCursor ? '虚拟指针已开' : '虚拟指针关'}</span><button class="btn small ghost" data-action="xi-gp-remap">${ic('settings', 13)} 改键与增强</button><button class="switch ${state.gp.enabled ? 'on' : ''}" data-action="toggle-gamepad" role="switch" aria-checked="${state.gp.enabled}" title="开启 / 关闭手柄导航"></button></div></div></div>
       ${pv ? `<div class="contrast-panel ${okAll ? 'ok' : 'warn'}"><div class="grow"><b>${esc(pv.short || pv.name)} · 配色对比度</b><div class="contrast-grid"><span>主色 / 深底 <b>${c ? c.primaryOnDeep : '—'} : 1</b></span><span>辅色 / 深底 <b>${c ? c.secondaryOnDeep : '—'} : 1</b></span><span>强调色 / 深底 <b>${c ? c.accentOnDeep : '—'} : 1</b></span><span>主色上的文字 <b>${c ? c.onPrimaryOnPrimary : '—'} : 1</b></span></div><small>${okAll ? '核心文字与主色均达到 WCAG AA（≥ 4.5 : 1）' : '有对比度低于 4.5 : 1，建议应用修正'}${adjusted ? ' · 当前已自动提亮/压暗到达标值，尚未写入配色档案' : pv.paletteFixed ? ' · 已保存到本机配色档案' : ''}</small></div><div class="contrast-actions"><span class="color-dots"><i style="background:${escAttr(pv.palette.primary)}"></i><i style="background:${escAttr(pv.palette.secondary)}"></i><i style="background:${escAttr(pv.palette.accent)}"></i></span><button class="btn small primary" data-action="palette-fix" data-id="${escAttr(pv.id)}">${ic('shield', 13)} ${pv.paletteFixed ? '重新校准并保存' : '应用并保存对比度修正'}</button></div></div>` : `<div class="contrast-hint">${ic('palette', 15)} 点任意配色卡查看该游戏的对比度报告，并可一键校准保存。</div>`}
       <div class="set-card" style="margin-top:12px"><div class="theme-grid">${boot.games.map(g => { const cc = g.contrast || {}; return `<button class="theme-swatch ${state.settingsPreviewTheme === g.id ? 'on' : ''}" data-action="theme-pick" data-id="${escAttr(g.id)}" style="--sw:${escAttr(g.palette.primary)};--sw2:${escAttr(g.palette.secondary)};--sw3:${escAttr(g.palette.accent)};--cov:url('${escAttr(gameCoverSrc(g, { noRaw: true }))}')"><span class="swatch-dot"></span><span class="swatch-text"><b>${esc(g.short || g.name)}</b><small>${g.builtin ? '封面取色' : '自定义配色'}${cc.primaryOnDeep ? ' · ' + cc.primaryOnDeep + ':1' : ''}${g.paletteFixed ? ' · 已修正' : ''}</small><span class="swatch-trio"><i style="background:${escAttr(g.palette.primary)}"></i><i style="background:${escAttr(g.palette.secondary)}"></i><i style="background:${escAttr(g.palette.accent)}"></i></span></span></button>`; }).join('')}</div></div>
@@ -3985,6 +4372,8 @@ function renderSettingsPane(pane) {
       <div class="set-row"><div class="set-label"><b>减少动画</b><small>关闭过渡动画</small></div><div class="set-ctrl"><span class="toggle-line">${state.reduceMotion ? '已开启' : '未开启'}</span><button class="switch ${state.reduceMotion ? 'on' : ''}" data-action="toggle-reduce-motion" role="switch" aria-checked="${state.reduceMotion}"></button></div></div></div>
     </section>`;
   }
+  if (pane === 'tools') return renderToolsPane();
+  if (pane === 'feedback') return renderFeedbackPane();
   if (pane === 'catalog') {
     return `<section class="set-section"><h3>联网自动更新游戏目录</h3><p class="set-desc">配置远程 JSON 清单，定时更新游戏目录。</p>
       <div class="set-card">
@@ -4003,6 +4392,11 @@ function renderSettingsPane(pane) {
         <div class="src-ready-head"><b>已经能用，不用填 Key</b><span class="pill ok">可直接搜索</span></div>
         <div class="src-ready-list"><span>Thunderstore</span><span>Nexus Mods 公共目录</span><span>Modrinth</span><span>GameBanana</span><span>GitHub</span></div>
         <div class="src-ready-foot"><span>Nexus Mods 官方公开目录已连接，可随时刷新。</span><button class="btn small ghost" data-action="nexus-refresh">${ic('refresh', 13)} 刷新 Nexus 目录</button></div>
+      </div>
+      <div class="src-card adult-setting-card">
+        <div class="src-card-head"><div><b>18+ / 成人内容</b><small>Nexus Mods、LibertyCity 等站点的 18+ 条目默认不显示，不是被删掉了。开启后会自动重新同步目录；站点要求登录账号或在官网设置里确认年龄 / 开启成人内容时，还需要去对应站点操作。</small></div><span class="pill ${s.showAdult18 ? 'warn' : ''}">${s.showAdult18 ? '已允许显示' : '默认不显示'}</span></div>
+        <div class="src-input-row"><button class="btn ${s.showAdult18 ? 'ghost' : 'primary'}" data-action="toggle-adult18">${ic('shield', 13)} ${s.showAdult18 ? '关闭 18+ 内容显示' : '允许显示 18+ 内容'}</button><button class="btn ghost" data-action="open-url" data-url="https://www.nexusmods.com/users/myaccount">打开 Nexus 账号设置 ${ic('external', 12)}</button><button class="btn ghost" data-action="open-url" data-url="https://libertycity.net/user/profile/">打开 LibertyCity 账号设置 ${ic('external', 12)}</button></div>
+        <div class="src-card-foot"><span class="src-foot-note">${s.showAdult18 ? 'LibertyCity 公开目录里标记为 18+ 的条目会在开启后显示并带 18+ 标记；XI MOD 未登录 LibertyCity 账号，仅登录后可见或受年龄限制详情页的内容仍需在浏览器登录并在个人资料设置确认年龄。关闭后会隐藏已缓存的 18+ 条目。' : '开启后会自动刷新当前所选游戏的目录，并把 LibertyCity 公开目录里的 18+ 条目纳入显示；CurseForge / mod.io / Steam 创意工坊仍需在站点配置 Key 或账号。'}</span></div>
       </div>
       <div class="src-card">
         <div class="src-card-head"><div><b>CurseForge API Key</b><small>可选 · 想在 CurseForge 搜 Minecraft 等 Mod 时再填；不填不影响其他站点。</small></div><span class="pill ${s.hasCurseKey ? 'ok' : ''}">${s.hasCurseKey ? '已配置' : '未配置'}</span></div>
@@ -4080,10 +4474,9 @@ function renderSettingsPane(pane) {
       <div class="set-row"><div class="set-label"><b>版本</b><small>${esc(boot.version || '2.3.12')}</small></div><div class="set-ctrl"><span class="pill accent">v${esc(boot.version || '2.3.12')}</span><span class="pill">Node 内置服务</span></div></div>
       <div class="set-row"><div class="set-label"><b>署名</b><small>作者 XxxX · 感谢 NO cap</small></div><div class="set-ctrl"><span class="pill accent">XxxX · 感谢 NO cap</span></div></div>
       <div class="set-row"><div class="set-label"><b>反馈邮箱</b><small>问题反馈、反馈日志包请发送到</small></div><div class="set-ctrl"><a class="btn small" href="mailto:3284954548@qq.com">3284954548@qq.com</a></div></div>
-      <div class="set-row"><div class="set-label"><b>GitHub Issues</b><small>项目仓库提交 Issue</small></div><div class="set-ctrl"><button class="btn small ghost" data-action="open-url" data-url="https://github.com/zhangjintao3030-ai/XI-MOD/issues">${ic('external', 14)} 打开反馈</button></div></div>
+      <div class="set-row"><div class="set-label"><b>GitHub Issues</b><small>项目仓库提交 Issue</small></div><div class="set-ctrl"><button class="btn small ghost" data-action="open-url" data-url="https://github.com/XxxX0MZ/XI-MOD/issues">${ic('external', 14)} 打开反馈</button></div></div>
       <div class="set-row"><div class="set-label"><b>主要功能</b><small>游戏库 · Mod 推荐 · 查毒检测 · 风灵月影修改器 · 多语言界面</small></div><div class="set-ctrl"><button class="btn small" data-action="open-discover">${ic('discover', 14)} 去看 Mod 推荐</button></div></div>
-      <div class="set-row"><div class="set-label"><b>经典版入口</b><small>旧版 1.3.3 界面</small></div><div class="set-ctrl"><button class="btn small" data-action="open-classic">${ic('external', 14)} 打开经典版界面</button></div></div>
-      <div class="set-row"><div class="set-label"><b>数据位置</b><small>所有数据仅保存在本机</small></div><div class="set-ctrl"><span class="faint" style="font-size:12px">data/v2/ · data/downloads/</span></div></div>
+            <div class="set-row"><div class="set-label"><b>数据位置</b><small>所有数据仅保存在本机</small></div><div class="set-ctrl"><span class="faint" style="font-size:12px">data/v2/ · data/downloads/</span></div></div>
     </div>
     <div class="engine-note">添加游戏支持本地索引与 Steam 在线搜索；Mod 来源包括 Nexus Mods、Modrinth、Thunderstore、GameBanana、GitHub；CurseForge / mod.io / Steam 工坊需个人 Key。更新需配置 GitHub 仓库并发布 Release。</div>
   </section>`;
@@ -4463,16 +4856,18 @@ async function pickIntoInput(kind, targetSel, btn) {
   const oldHtml = btn ? btn.innerHTML : '';
   if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner" style="width:12px;height:12px"></span> 请选择…'; }
   try {
-    const r = await api('/api/pick', { method: 'POST', body: { kind } });
+    const body = { kind };
+    if (kind === 'folder' && targetSel) { const curEl = $(targetSel); const curVal = curEl ? normalizePastedPath(curEl.value || '') : ''; if (curVal) body.initial = curVal; }
+    const r = await api('/api/pick', { method: 'POST', body });
     const p = r.paths && r.paths[0];
     if (p) { const el = $(targetSel); if (el) { el.value = p; el.dispatchEvent(new Event('input', { bubbles: true })); const err = $('#saveDirErr'); if (err) err.textContent = ''; } toast('已选择：' + p, 'ok'); }
   } catch (e) { toast('选择失败：' + e.message, 'err'); }
   finally { state.pickBusy = false; if (btn) { btn.disabled = false; btn.innerHTML = oldHtml; } }
 }
-function openSaveDirModal(gameId) {
+function openSaveDirModal(gameId, presetPath) {
   const g = gameById(gameId) || (state.topic && state.topic.game) || {};
-  const cur = ((g.saveDirs || [])[0]) || '';
-  openModal(`<div class="modal-head"><div><div class="eyebrow" style="margin-bottom:8px">SAVE FOLDER</div><h3 class="modal-title">指定存档目录</h3><p class="modal-sub">可以直接复制/粘贴路径，不需要在系统文件夹窗口里逐层查找。</p></div><button class="modal-close" data-action="close-modal">${ic('x', 16)}</button></div>
+  const cur = presetPath || ((g.saveDirs || [])[0]) || '';
+  openModal(`<div class="modal-head"><div><div class="eyebrow" style="margin-bottom:8px">SAVE FOLDER</div><h3 class="modal-title">指定存档目录</h3><p class="modal-sub">可直接粘贴路径；点「浏览…」打开的窗口顶部地址栏也能粘贴或复制路径。</p></div><button class="modal-close" data-action="close-modal">${ic('x', 16)}</button></div>
     <div class="modal-body">
       <label class="field-label" for="saveDirInput">存档文件夹路径</label>
       <div class="path-input-row"><input id="saveDirInput" class="input" value="${escAttr(cur)}" autocomplete="off" spellcheck="false" placeholder="粘贴路径，如 E:\\vodka\\data\\<账号ID>\\saves 或 C:\\Users\\你\\Documents\\Rockstar Games\\GTA VI"><button class="btn small primary" data-action="paste-path" data-target="#saveDirInput">粘贴</button><button class="btn small" data-action="pick-into-input" data-kind="folder" data-target="#saveDirInput">${ic('folder', 14)} 浏览…</button><button class="btn small ghost" data-action="copy-path" data-target="#saveDirInput">复制</button></div>
@@ -4509,7 +4904,9 @@ async function pickNative(kind, targetSel, btn) {
   const oldHtml = btn ? btn.innerHTML : '';
   if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner" style="width:12px;height:12px"></span> 请选择…'; }
   try {
-    const r = await api('/api/pick', { method: 'POST', body: { kind } });
+    const body = { kind };
+    if (kind === 'folder' && targetSel) { const curEl = $(targetSel); const curVal = curEl ? normalizePastedPath(curEl.value || '') : ''; if (curVal) body.initial = curVal; }
+    const r = await api('/api/pick', { method: 'POST', body });
     const p = r.paths && r.paths[0];
     if (p) {
       const el = $(targetSel); if (el) { el.value = p; el.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -4759,9 +5156,233 @@ async function applyPaletteFix(id) {
   } catch (e) { toast('修正失败：' + e.message, 'err'); }
 }
 async function setThemeMode(mode) {
+  if ((mode === 'light' || mode === 'auto') && isBgSkin()) { toast('圣诞 / 新春 / 自定义背景主题固定使用深色玻璃；先切回「默认玻璃」再切换浅色', 'warn'); return; }
   if (!(await saveSetting({ theme: mode }))) return;
   applyTheme(); if (state.nav === 'settings') rerenderSettingsPane();
   toast(mode === 'dark' ? '已切换到深色界面' : mode === 'light' ? '已切换到浅色界面' : '已切换为跟随系统', 'ok');
+}
+async function setThemeSkin(skin) {
+  if (!THEME_SKIN_NAMES[skin]) return;
+  if (skin === 'custom-image' && !String((boot.settings && boot.settings.themeBgImage) || '').trim()) { toast('先选择一张本地图片，或粘贴图片链接', 'warn'); return; }
+  if (skin === 'wallpaper' && !String((boot.settings && boot.settings.themeBgImage) || '').trim()) { await syncWallpaperTheme(); return; }
+  if (!(await saveSetting({ themeSkin: skin }))) return;
+  applyTheme(); setAmbient(viewPalette(), false);
+  if (state.nav === 'settings') rerenderSettingsPane();
+  toast(`已切换到：${THEME_SKIN_NAMES[skin]}`, 'ok');
+}
+async function setThemeBgColor(color) {
+  if (!/^#[0-9a-f]{6}$/i.test(String(color || ''))) return;
+  const c = String(color).toLowerCase();
+  if (!(await saveSetting({ themeSkin: 'custom-color', themeBgColor: c }))) return;
+  applyTheme(); setAmbient(viewPalette(), false);
+  if (state.nav === 'settings') rerenderSettingsPane();
+  toast('自定义背景色已应用', 'ok');
+}
+async function compressThemeImage(file) {
+  if (!file || !/^image\//i.test(file.type || '')) throw new Error('请选择图片文件（JPG / PNG / WebP / GIF）');
+  if (file.size > 25 * 1024 * 1024) throw new Error('图片超过 25 MB，请换一张小一点的图片');
+  const objUrl = URL.createObjectURL(file);
+  let img;
+  try {
+    img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('图片读取失败')); im.src = objUrl; });
+  } finally { setTimeout(() => URL.revokeObjectURL(objUrl), 1000); }
+  const MAX = 2560;
+  let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  const scale = Math.min(1, MAX / Math.max(w, h));
+  const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#0b1220'; ctx.fillRect(0, 0, cw, ch); ctx.drawImage(img, 0, 0, cw, ch);
+  let q = 0.86; let data = c.toDataURL('image/jpeg', q);
+  while (data.length > 1.75 * 1024 * 1024 && q > 0.45) { q -= 0.09; data = c.toDataURL('image/jpeg', q); }
+  if (data.length > 1.75 * 1024 * 1024) {
+    const k = Math.sqrt(1.75 * 1024 * 1024 / data.length) * 0.92;
+    const c2 = document.createElement('canvas'); c2.width = Math.max(1, Math.round(cw * k)); c2.height = Math.max(1, Math.round(ch * k));
+    const x2 = c2.getContext('2d'); x2.drawImage(c, 0, 0, c2.width, c2.height); data = c2.toDataURL('image/jpeg', 0.72);
+  }
+  return data;
+}
+async function uploadThemeBgFile(file) {
+  try {
+    toast('正在压缩并应用背景图片…', '');
+    const dataUrl = await compressThemeImage(file);
+    const r = await api('/api/v2/theme/upload-image', { method: 'POST', body: { dataUrl } });
+    boot.settings = r.settings || boot.settings; applyTheme(); setAmbient(viewPalette(), false);
+    if (state.nav === 'settings') rerenderSettingsPane();
+    toast('自定义图片主题已应用', 'ok');
+  } catch (e) { toast('应用失败：' + e.message, 'err'); }
+}
+async function applyThemeBgUrl() {
+  const inp = $('#themeBgUrl'); const url = inp ? inp.value.trim() : '';
+  if (!url) { toast('请先粘贴图片链接', 'warn'); return; }
+  if (!/^https?:\/\//i.test(url)) { toast('请填写 http(s) 开头的图片链接，本地图片请用「选择本地图片」', 'warn'); return; }
+  if (!(await saveSetting({ themeSkin: 'custom-image', themeBgImage: url }))) return;
+  applyTheme(); setAmbient(viewPalette(), false);
+  if (state.nav === 'settings') rerenderSettingsPane();
+  toast('自定义图片主题已应用', 'ok');
+}
+async function syncWallpaperTheme(silent) {
+  try {
+    if (!silent) toast('正在读取当前桌面壁纸…', '');
+    const r = await api('/api/v2/theme/wallpaper', { method: 'POST', body: {} });
+    boot.settings = r.settings || boot.settings; applyTheme(); setAmbient(viewPalette(), false);
+    if (state.nav === 'settings') rerenderSettingsPane();
+    if (!silent) toast('已同步：' + (r.source || '当前桌面壁纸'), 'ok');
+    return r;
+  } catch (e) { if (!silent) toast('同步壁纸失败：' + e.message, 'err'); return null; }
+}
+let wallpaperFollowTimer = null;
+async function checkWallpaperAutoFollow() {
+  const s = boot.settings || {}; if (s.themeSkin !== 'wallpaper' || s.wallpaperAutoFollow === false) return;
+  try {
+    const info = await api('/api/v2/theme/wallpaper/info');
+    if (info && info.available && info.changed) { const ok = await syncWallpaperTheme(true); if (ok) toast('检测到桌面壁纸已更换，软件背景已自动更新', 'ok'); }
+  } catch {}
+}
+function startWallpaperFollow() { if (wallpaperFollowTimer) return; checkWallpaperAutoFollow(); wallpaperFollowTimer = setInterval(checkWallpaperAutoFollow, 30000); }
+function xiHslToHex(h, s, l) {
+  h = ((h % 360) + 360) % 360; s = Math.max(0, Math.min(1, s)); l = Math.max(0, Math.min(1, l));
+  const c = (1 - Math.abs(2 * l - 1)) * s; const x = c * (1 - Math.abs(((h / 60) % 2) - 1)); const m = l - c / 2;
+  let r = 0, g = 0, b = 0; if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+  const f = v => Math.round((v + m) * 255).toString(16).padStart(2, '0'); return '#' + f(r) + f(g) + f(b);
+}
+function xiHexToHsl(hex) {
+  let h = String(hex || '').replace('#', ''); if (h.length === 3) h = h.split('').map(x => x + x).join('');
+  if (!/^[0-9a-f]{6}$/i.test(h)) return { h: 210, s: 0.45, l: 0.16 };
+  const r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let s = 0, hue = 0;
+  if (d) { s = d / (1 - Math.abs(2 * l - 1)); if (mx === r) hue = 60 * (((g - b) / d) % 6); else if (mx === g) hue = 60 * ((b - r) / d + 2); else hue = 60 * ((r - g) / d + 4); }
+  return { h: (hue + 360) % 360, s, l };
+}
+function colorWheelCursorStyle(hex) {
+  const c = xiHexToHsl(hex); const rad = (c.h - 90) * Math.PI / 180; const r = Math.max(0, Math.min(1, c.s)) * 44;
+  return `left:${(50 + Math.cos(rad) * r).toFixed(1)}%;top:${(50 + Math.sin(rad) * r).toFixed(1)}%`;
+}
+function xiWheelColorFromEvent(ev) {
+  const el = $('#themeColorWheel'); if (!el) return '';
+  const r = el.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; const dx = ev.clientX - cx, dy = ev.clientY - cy;
+  const max = Math.min(r.width, r.height) / 2 - 6; const dist = Math.min(max, Math.hypot(dx, dy)); const sat = dist / max;
+  const hue = (Math.atan2(dy, dx) * 180 / Math.PI + 90 + 360) % 360;
+  const light = Math.max(4, Math.min(55, Number(($('#cwLightRange') || {}).value) || 22)) / 100;
+  const hex = xiHslToHex(hue, sat, light);
+  const cur = $('#cwCursor'); if (cur) { const rad = (hue - 90) * Math.PI / 180; cur.style.left = (50 + Math.cos(rad) * sat * 44).toFixed(1) + '%'; cur.style.top = (50 + Math.sin(rad) * sat * 44).toFixed(1) + '%'; cur.style.background = hex; }
+  const cc = $('#themeBgColor'); if (cc) cc.value = hex; const prev = $('#cwPreview'); if (prev) prev.style.background = hex; const hexInp = $('#cwHex'); if (hexInp) hexInp.value = hex;
+  state.tools.wheelColor = hex;
+  rootEl.style.setProperty('--skin-bg-color', hex);
+  return hex;
+}
+async function xiSaveWheelColor(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(String(hex || ''))) return;
+  state.tools.wheelColor = hex; state.tools.wheelLight = Math.round(xiHexToHsl(hex).l * 100);
+  if (!(await saveSetting({ themeSkin: 'custom-color', themeBgColor: hex }))) return;
+  applyTheme(); setAmbient(viewPalette(), false); if (state.nav === 'settings') rerenderSettingsPane();
+}
+async function loadFeedbackList() {
+  try { const r = await api('/api/v2/feedback/list'); state.tools.feedbackItems = r.items || []; if (state.nav === 'settings' && state.settingsTab === 'feedback') rerenderSettingsPane(); }
+  catch (e) { state.tools.feedbackItems = []; }
+}
+function feedbackIssueUrl(type, content, contact) {
+  const title = `[XI MOD 反馈] ${type} · ${String(content || '').split('\n')[0].slice(0, 48)}`;
+  const body = `**类型**：${type}\n**版本**：${boot.version || ''}\n**联系方式**：${contact || '未填写'}\n\n${content || ''}\n\n---\n由 XI MOD 设置内的反馈表单发起。`;
+  return `https://github.com/${xiGithubRepo()}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+}
+function feedbackFormValues() {
+  return { type: ($('#fbType') || {}).value || '建议', content: (($('#fbContent') || {}).value || '').trim(), contact: (($('#fbContact') || {}).value || '').trim() };
+}
+async function feedbackSubmit(mode) {
+  const v = feedbackFormValues(); if (!v.content) { toast('先写点反馈内容', 'warn'); return; }
+  const T = state.tools; T.feedbackBusy = true; rerenderSettingsPane();
+  try {
+    if (mode === 'save') {
+      const r = await api('/api/v2/feedback/add', { method: 'POST', body: { ...v, appVersion: boot.version || '' } });
+      T.feedbackItems = r.items || T.feedbackItems; T.feedbackMsg = '已保存到本机反馈记录。';
+      toast('反馈已保存', 'ok');
+    } else {
+      const r = await api('/api/v2/feedback/submit', { method: 'POST', body: { ...v, appVersion: boot.version || '' } });
+      T.feedbackItems = (await api('/api/v2/feedback/list')).items || T.feedbackItems;
+      if (r.github && r.github.ok) { T.feedbackMsg = '已保存并提交到 GitHub：' + (r.github.issueUrl || ''); toast('反馈已提交到 GitHub', 'ok'); }
+      else { T.feedbackMsg = (r.github && r.github.error) || '已保存到本机；正在打开 GitHub 新建页，登录后提交即可公开。'; api('/api/open-url', { method: 'POST', body: { url: feedbackIssueUrl(v.type, v.content, v.contact) } }).catch(() => {}); toast('已保存反馈，并打开 GitHub 新建页', 'ok'); }
+      const ta = $('#fbContent'); if (ta) ta.value = '';
+    }
+  } catch (e) { T.feedbackMsg = '提交失败：' + e.message; toast('提交反馈失败：' + e.message, 'err'); }
+  T.feedbackBusy = false; rerenderSettingsPane();
+}
+function themePackEncode(json) { const bytes = new TextEncoder().encode(JSON.stringify(json)); let bin = ''; for (const b of bytes) bin += String.fromCharCode(b); return 'XIMODTHEME1:' + btoa(bin); }
+function themePackDecode(code) { const raw = String(code || '').trim(); if (!raw.startsWith('XIMODTHEME1:')) throw new Error('不是 XI MOD 主题包（应以 XIMODTHEME1: 开头）'); const bin = atob(raw.slice(12)); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return JSON.parse(new TextDecoder().decode(bytes)); }
+async function themePackExport() {
+  const s = boot.settings || {}; const pack = { v: 1, app: 'XI MOD', exportedAt: new Date().toISOString(), themeSkin: s.themeSkin || 'default', themeBgColor: s.themeBgColor || '#0b1220', themeBgImage: /^https?:\/\//i.test(String(s.themeBgImage || '')) ? s.themeBgImage : '', uiOpacity: Number(s.uiOpacity) || 100 };
+  try {
+    if ((s.themeSkin === 'custom-image') && /\/api\/v2\/theme\/image\?kind=custom/i.test(String(s.themeBgImage || ''))) {
+      const r = await fetch(withToken(s.themeBgImage), { headers: { 'X-XI-Token': xiToken() } }); if (r.ok) { const blob = await r.blob(); if (blob.size <= 1.6 * 1024 * 1024) { pack.imageData = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); }); } }
+    }
+    const code = themePackEncode(pack); state.tools.themePackCode = code; state.tools.themePackMsg = '主题包已生成并复制（' + code.length + ' 字符）。'; rerenderSettingsPane(); xiCopyText(code, '主题包分享码已复制');
+  } catch (e) { toast('导出主题包失败：' + e.message, 'err'); }
+}
+async function themePackImport() {
+  const inp = $('#themePackCode'); const code = inp ? inp.value.trim() : (state.tools.themePackCode || '');
+  try {
+    const pack = themePackDecode(code); const patch = { themeSkin: THEME_SKIN_NAMES[pack.themeSkin] ? pack.themeSkin : 'default', themeBgColor: /^#[0-9a-f]{6}$/i.test(String(pack.themeBgColor || '')) ? pack.themeBgColor : '#0b1220', uiOpacity: Math.max(50, Math.min(100, Number(pack.uiOpacity) || 100)) };
+    if (pack.imageData) { const up = await api('/api/v2/theme/upload-image', { method: 'POST', body: { dataUrl: pack.imageData } }); boot.settings = up.settings || boot.settings; patch.themeSkin = 'custom-image'; patch.themeBgImage = up.url; }
+    else { patch.themeBgImage = /^https?:\/\//i.test(String(pack.themeBgImage || '')) ? String(pack.themeBgImage) : ''; }
+    if (!(await saveSetting(patch))) return;
+    applyTheme(); setUiOpacity(patch.uiOpacity, false); setAmbient(viewPalette(), false); state.tools.themePackMsg = '已导入主题包。'; rerenderSettingsPane(); toast('主题包已导入并应用', 'ok');
+  } catch (e) { state.tools.themePackMsg = '导入失败：' + e.message; rerenderSettingsPane(); toast('导入主题包失败：' + e.message, 'err'); }
+}
+async function toolRunConflicts() {
+  const T = state.tools; T.busy = 'conflicts'; T.conflictsGame = ($('#toolConflictGame') || {}).value || 'gta6'; rerenderSettingsPane();
+  try { T.conflicts = await api('/api/v2/tools/conflicts?gameId=' + encodeURIComponent(T.conflictsGame)); }
+  catch (e) { toast('冲突体检失败：' + e.message, 'err'); }
+  T.busy = ''; rerenderSettingsPane();
+}
+async function toolRunCheckup() {
+  const T = state.tools; T.busy = 'checkup'; T.checkupGame = ($('#toolCheckupGame') || {}).value || ''; rerenderSettingsPane();
+  try { T.checkup = await api('/api/v2/tools/checkup?gameId=' + encodeURIComponent(T.checkupGame)); }
+  catch (e) { toast('游戏体检失败：' + e.message, 'err'); }
+  T.busy = ''; rerenderSettingsPane();
+}
+async function toolRunLangSearch() {
+  const T = state.tools; T.langQ = (($('#toolLangQ') || {}).value || '').trim(); if (!T.langQ) { toast('先输入一句话描述', 'warn'); return; }
+  T.langBusy = true; rerenderSettingsPane();
+  try { T.langResult = await api('/api/v2/tools/natural-search', { method: 'POST', body: { q: T.langQ, gameId: '' } }); }
+  catch (e) { toast('自然语言搜索失败：' + e.message, 'err'); }
+  T.langBusy = false; rerenderSettingsPane();
+}
+async function toolLoadTimeline() {
+  const T = state.tools; T.timelineGame = ($('#toolTimelineGame') || {}).value || T.timelineGame || 'gta6'; T.timelineBusy = true; rerenderSettingsPane();
+  try {
+    const r = await api('/api/v2/games/' + encodeURIComponent(T.timelineGame) + '/saves');
+    const g = gameById(T.timelineGame) || {}; T.timeline = { backups: r.backups || [], saveDirs: r.saveDirs || [], name: g.short || g.name || T.timelineGame };
+  } catch (e) { toast('读取存档时间线失败：' + e.message, 'err'); }
+  T.timelineBusy = false; rerenderSettingsPane();
+}
+async function toolSnapshotNow() {
+  const T = state.tools; T.timelineGame = ($('#toolTimelineGame') || {}).value || T.timelineGame || 'gta6'; T.timelineBusy = true; rerenderSettingsPane();
+  try { await api('/api/v2/games/' + encodeURIComponent(T.timelineGame) + '/saves/backup', { method: 'POST', body: { note: '手动时间线快照' } }); toast('已创建存档快照', 'ok'); }
+  catch (e) { toast('创建快照失败：' + e.message, 'err'); }
+  T.timelineBusy = false; await toolLoadTimeline();
+}
+async function toolLanShare(el) {
+  const T = state.tools; const sel = ($('#lanShareSel') || {}).value || ''; const pathVal = (($('#lanPathInput') || {}).value || '').trim();
+  const body = sel && el && el.closest('.tool-inline') && el.closest('.tool-inline').querySelector('#lanShareSel') ? { downloadId: sel } : (pathVal ? { filePath: pathVal } : (sel ? { downloadId: sel } : {}));
+  if (!body.downloadId && !body.filePath) { toast('先选一个已完成下载的文件，或粘贴本机文件路径', 'warn'); return; }
+  T.lanBusy = true; rerenderSettingsPane();
+  try { const r = await api('/api/v2/lan/share', { method: 'POST', body }); T.lan = r; toast('已开始局域网分享，复制地址发给朋友即可', 'ok'); }
+  catch (e) { toast('开始分享失败：' + e.message, 'err'); }
+  T.lanBusy = false; rerenderSettingsPane();
+}
+async function toolLanReceive() {
+  const T = state.tools; const url = (($('#lanRecvUrl') || {}).value || '').trim(); if (!url) { toast('先粘贴局域网分享链接', 'warn'); return; }
+  T.lanBusy = true; T.lanRecv = { url, result: null }; rerenderSettingsPane();
+  try { const r = await api('/api/v2/lan/receive', { method: 'POST', body: { url } }); T.lanRecv = { url, result: r }; toast(r.message || '文件已接收', 'ok'); }
+  catch (e) { T.lanRecv = { url, result: { message: '接收失败：' + e.message } }; toast('接收失败：' + e.message, 'err'); }
+  T.lanBusy = false; rerenderSettingsPane();
+}
+async function setUiOpacity(val, save) {
+  let n = Math.max(50, Math.min(100, Math.round(Number(val) || 100)));
+  if (save) {
+    if (!(await saveSetting({ uiOpacity: n }))) return;
+    n = Number(boot.settings.uiOpacity) || n;
+  }
+  applyUiOpacity(n);
 }
 function restoreSavesConfirm(gameId, name) {
   openModal(`<div class="modal-head"><div><div class="eyebrow" style="margin-bottom:8px">RESTORE SAVE SNAPSHOT</div><h3 class="modal-title">还原存档到这个快照？</h3><p class="modal-sub">将快照 <b>${esc(name)}</b> 覆盖回原存档目录；还原前会自动备份当前存档。</p></div><button class="modal-close" data-action="close-modal">${ic('x', 16)}</button></div>
@@ -4772,7 +5393,8 @@ async function doRestoreSaves(gameId, name) {
   try {
     const r = await api('/api/v2/games/' + encodeURIComponent(gameId) + '/saves/restore', { method: 'POST', body: { name } });
     closeModal(); toast('存档已还原到快照：' + name + (r.preBackup ? '（已自动保留还原前快照）' : ''), 'ok');
-    await refreshTopicOnly();
+    if (state.nav === 'settings' && state.settingsTab === 'tools') await toolLoadTimeline();
+    else await refreshTopicOnly();
   } catch (e) { toast('还原失败：' + e.message, 'err'); }
 }
 
@@ -5058,6 +5680,68 @@ document.addEventListener('click', async ev => {
     }
     case 'reapply-language': { if (window.XI18N) { XI18N.setLanguage((boot.settings && boot.settings.language) || 'auto'); if (XI18N._flush) XI18N._flush(); toast('正在重新翻译当前页面（已翻译过的文本会直接用本机缓存）', 'ok'); } break; }
     case 'set-theme': setThemeMode(el.dataset.theme); break;
+    case 'theme-skin': setThemeSkin(el.dataset.skin || 'default'); break;
+    case 'theme-bg-preset': setThemeBgColor(el.dataset.color || ''); break;
+    case 'pick-theme-bg': { const inp = $('#themeBgFile'); if (inp) { inp.value = ''; inp.click(); } break; }
+    case 'apply-theme-bg-url': applyThemeBgUrl(); break;
+    case 'sync-wallpaper': syncWallpaperTheme(); break;
+    case 'toggle-wallpaper-follow': saveSetting({ wallpaperAutoFollow: !(boot.settings.wallpaperAutoFollow !== false) }).then(ok => { if (ok) { if (boot.settings.wallpaperAutoFollow !== false) checkWallpaperAutoFollow(); rerenderSettingsPane(); toast(boot.settings.wallpaperAutoFollow !== false ? '已开启自动跟随桌面壁纸' : '已关闭自动跟随', 'ok'); } }); break;
+    case 'toggle-color-wheel': state.tools.colorWheelOpen = !state.tools.colorWheelOpen; if (state.tools.colorWheelOpen) state.tools.wheelColor = (boot.settings && boot.settings.themeBgColor) || '#0b1220'; rerenderSettingsPane(); break;
+    case 'apply-cw-color': { const v = (($('#cwHex') || {}).value || '').trim(); if (!/^#[0-9a-f]{6}$/i.test(v)) { toast('请输入 #RRGGBB 格式的颜色，例如 #d65a94', 'warn'); break; } xiSaveWheelColor(v); break; }
+    case 'md-like': mdLikeToggle(el.dataset.id || ''); break;
+    case 'md-comment-send': mdSendComment(el.dataset.id || ''); break;
+    case 'md-github-discuss': mdOpenGithubDiscuss(el.dataset.id || '', el.dataset.title || ''); break;
+    case 'tool-conflicts': toolRunConflicts(); break;
+    case 'tool-checkup': toolRunCheckup(); break;
+    case 'tool-checkup-copy': { const K = state.tools.checkup; if (!K) break; const lines = [`XI MOD 游戏体检 · ${K.gameName} · ${K.score}/100（${K.grade}）`, '统计：' + JSON.stringify(K.stats), ...(K.issues || []).map(x => `[${x.level}] ${x.title} — ${x.detail || ''} → ${x.suggestion || ''}`)]; xiCopyText(lines.join('\n'), '体检报告已复制'); break; }
+    case 'tool-lang-search': toolRunLangSearch(); break;
+    case 'tool-timeline': toolLoadTimeline(); break;
+    case 'tool-snapshot': toolSnapshotNow(); break;
+    case 'tool-restore-save': restoreSavesConfirm(el.dataset.id || '', el.dataset.name || ''); break;
+    case 'toggle-save-auto': saveSetting({ saveAutoSnapshot: !(boot.settings.saveAutoSnapshot !== false) }).then(ok => { if (ok) { rerenderSettingsPane(); toast(boot.settings.saveAutoSnapshot !== false ? '已开启自动存档快照' : '已关闭自动存档快照', 'ok'); } }); break;
+    case 'toggle-nightly': saveSetting({ nightlySync: !boot.settings.nightlySync }).then(ok => { if (ok) { rerenderSettingsPane(); toast(boot.settings.nightlySync ? '已开启夜间自动同步' : '已关闭夜间自动同步', 'ok'); } }); break;
+    case 'theme-pack-export': themePackExport(); break;
+    case 'theme-pack-import': themePackImport(); break;
+    case 'lan-share': toolLanShare(el); break;
+    case 'lan-stop': api('/api/v2/lan/stop', { method: 'POST', body: {} }).then(() => { state.tools.lan = { sharing: false }; rerenderSettingsPane(); toast('已停止局域网分享', 'ok'); }).catch(e => toast(e.message, 'err')); break;
+    case 'lan-receive': toolLanReceive(); break;
+    case 'copy-lan-url': xiCopyText(el.dataset.url || '', '局域网分享地址已复制'); break;
+    case 'save-community-name': { const v = (($('#fbNickname') || {}).value || '').trim(); if (!v) { toast('昵称不能为空', 'warn'); break; } xiSaveCommunityIdentity({ nickname: v }); rerenderSettingsPane(); toast('评论昵称已保存：' + xiCommunityIdentity().nickname, 'ok'); break; }
+    case 'feedback-save': feedbackSubmit('save'); break;
+    case 'feedback-submit': feedbackSubmit('submit'); break;
+    case 'feedback-refresh': loadFeedbackList().then(() => toast('反馈记录已刷新', 'ok')); break;
+    case 'feedback-delete': api('/api/v2/feedback/delete', { method: 'POST', body: { id: el.dataset.id || '' } }).then(r => { state.tools.feedbackItems = r.items || []; rerenderSettingsPane(); toast('已删除这条反馈', 'ok'); }).catch(e => toast(e.message, 'err')); break;
+    case 'feedback-github': { const v = feedbackFormValues(); if (!v.content) { toast('先写点反馈内容', 'warn'); break; } const url = feedbackIssueUrl(v.type, v.content, v.contact); api('/api/open-url', { method: 'POST', body: { url } }).then(() => toast('已打开 GitHub 新建 Issue 页面，登录后提交即可', 'ok')).catch(e => toast(e.message, 'err')); break; }
+    case 'feedback-mail': { const v = feedbackFormValues(); if (!v.content) { toast('先写点反馈内容', 'warn'); break; } const url = `mailto:3284954548@qq.com?subject=${encodeURIComponent('[XI MOD 反馈] ' + v.type)}&body=${encodeURIComponent(v.content + '\n\n版本：' + (boot.version || '') + '\n联系方式：' + (v.contact || ''))}`; try { const a = document.createElement('a'); a.href = url; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500); toast('已调用系统邮件客户端', 'ok'); } catch (e) { toast(e.message, 'err'); } break; }
+    case 'feedback-package': { const T = state.tools; T.feedbackBusy = true; rerenderSettingsPane(); api('/api/feedback/package', { method: 'POST', body: { clientDiag: 'version=' + (boot.version || '') + '; ' + (feedbackFormValues().content || '') } }).then(r => { T.feedbackBusy = false; rerenderSettingsPane(); const a = document.createElement('a'); a.href = withToken(r.downloadUrl || ''); a.download = r.name || 'XI-MOD-feedback.zip'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 800); toast('诊断包已生成并开始下载：' + (r.name || ''), 'ok'); }).catch(e => { T.feedbackBusy = false; rerenderSettingsPane(); toast('生成诊断包失败：' + e.message, 'err'); }); break; }
+    case 'open-external-url': { const u = el.dataset.url || ''; if (u) api('/api/open-url', { method: 'POST', body: { url: u } }).catch(e => toast(e.message, 'err')); break; }
+    case 'set-ui-opacity': setUiOpacity(Number(el.dataset.opacity) || 100, true); break;
+    case 'custom-sources': openCustomSourcesModal(); break;
+    case 'custom-source-open': await openCustomSource(el.dataset.id || ''); break;
+    case 'custom-source-add': {
+      const name = (($('#csName') || {}).value || '').trim();
+      const url = (($('#csUrl') || {}).value || '').trim();
+      if (!name) { toast('请填写来源名称', 'warn'); break; }
+      if (!/^https?:\/\/[^\s]+$/i.test(url)) { toast('请填写 http(s) 开头的链接，例如 https://example.com/mods?q={q}', 'warn'); break; }
+      const list = parseCustomSources();
+      if (list.length >= 24) { toast('最多添加 24 个自定义来源', 'warn'); break; }
+      if (list.some(x => x.url.toLowerCase() === url.toLowerCase())) { toast('这个链接已经添加过了', 'warn'); break; }
+      const id = 'cs' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      list.push({ id, name: name.slice(0, 30), url });
+      if (!(await saveCustomSources(list))) break;
+      toast('已添加自定义来源：' + name, 'ok');
+      await refreshAfterCustomSourceChange();
+      openCustomSourcesModal();
+      break;
+    }
+    case 'custom-source-del': {
+      const id = el.dataset.id || ''; const list = parseCustomSources(); const tar = list.find(x => x.id === id); if (!tar) break;
+      if (!(await saveCustomSources(list.filter(x => x.id !== id)))) break;
+      toast('已删除自定义来源：' + tar.name, 'ok');
+      await refreshAfterCustomSourceChange();
+      openCustomSourcesModal();
+      break;
+    }
     case 'palette-fix': applyPaletteFix(el.dataset.id); break;
     case 'rec-tab': {
       state.rec.tab = ['web', 'fling'].includes(el.dataset.tab) ? el.dataset.tab : 'lib';
@@ -5077,7 +5761,16 @@ document.addEventListener('click', async ev => {
     case 'fling-deploy': flingDeploy(el.dataset.idx); break;
     case 'fling-launch': flingLaunch(el.dataset.id || ''); break;
     case 'fling-refresh-deployed': flingLoadDeployed(false); break;
-    case 'rec-search': { const q = $('#recQ'); state.rec.q = q ? q.value.trim() : state.rec.q; state.rec.page = 1; state.rec.selectedId = ''; loadRec(); break; }
+    case 'clear-search': {
+      const id = el.dataset.target || ''; const inp = $('#' + id); if (!inp) break;
+      inp.value = '';
+      if (id === 'recQ') { clearTimeout(recLiveSearchTimer); state.rec.q = ''; state.rec.page = 1; state.rec.selectedId = ''; loadRec(); }
+      else if (id === 'discQ') { clearTimeout(discLiveSearchTimer); state.discover.q = ''; collectDiscoverInputs(); loadDiscover(); }
+      else if (id === 'libSearch') { state.libQuery = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      inp.focus();
+      break;
+    }
+    case 'rec-search': { clearTimeout(recLiveSearchTimer); const q = $('#recQ'); state.rec.q = q ? q.value.trim() : state.rec.q; state.rec.page = 1; state.rec.selectedId = ''; loadRec(); break; }
     case 'rec-live': { const R = state.rec; R.live = !R.live; R.page = 1; R.selectedId = ''; if (R.live) { R.liveLoading = true; refreshRecDOM(false); if (R.data && R.data.items) { R.data.liveCount = undefined; } } loadRec(); break; }
     case 'rec-set': { const R = state.rec; const k = el.dataset.key; if (['game', 'source', 'group', 'tag', 'category', 'section'].includes(k)) { R[k] = el.dataset.val || ((k === 'source' || k === 'group' || k === 'tag' || k === 'category' || k === 'section') ? 'all' : ''); if (k === 'game' || k === 'group') { R.tag = 'all'; if (k === 'game') R.group = 'all'; } R.page = 1; R.detail = null; saveRecPrefs(); loadRec(); } break; }
     case 'rec-tags-toggle': { state.rec.tagsOpen = !state.rec.tagsOpen; refreshRecDOM(); break; }
@@ -5085,6 +5778,22 @@ document.addEventListener('click', async ev => {
     case 'rec-toggle': { const R = state.rec; const k = el.dataset.key; if (['favorite', 'installed', 'coverOnly', 'directOnly'].includes(k)) { R[k] = !R[k]; R.page = 1; R.selectedId = ''; R.detail = null; saveRecPrefs(); loadRec(); } break; }
     case 'xi-sync-all': startCatalogSyncUi({ all: true }); break;
     case 'xi-sync-game': { const gid = el.dataset.id || state.rec.game || state.gameId || ''; startCatalogSyncUi(gid ? { gameId: gid, force: false } : { all: true }); break; }
+    case 'catalog-refresh': { const gid = el.dataset.id || state.rec.game || state.gameId || ''; startCatalogSyncUi(gid ? { gameId: gid, force: true } : { all: true, force: true }); break; }
+    case 'toggle-adult18': {
+      const next = !(boot.settings && boot.settings.showAdult18);
+      const ok = await saveSetting({ showAdult18: next });
+      if (!ok) break;
+      state.rec.data = null;
+      toast(next ? '已允许显示 18+ 内容，正在重新抓取目录…' : '已关闭 18+ 内容显示', next ? 'ok' : 'warn');
+      if (state.nav === 'discover') await render(); else rerenderSettingsPane();
+      if (next) {
+        const gid = state.rec.game || '';
+        await startCatalogSyncUi(gid ? { gameId: gid, force: true } : { all: true, force: true });
+      } else if (state.nav === 'discover' && state.rec.tab === 'lib') {
+        await loadRec();
+      }
+      break;
+    }
     case 'xi-sync-cancel': cancelCatalogSyncUi(); break;
     case 'xi-sync-panel': loadSyncStatus(true).then(() => openSyncPanel()); break;
     case 'xi-life-open': openModsLifecycleModal(el.dataset.id || state.gameId || ''); break;
@@ -5168,6 +5877,7 @@ document.addEventListener('click', async ev => {
     case 'xi-sync-stats': loadSyncStatus(true).then(() => toast(`已缓存 ${fmtNum(state.sync.status.cachedItems || 0)} 条，${(state.sync.status.jobs || []).length} 个来源任务`, 'ok')); break;
     case 'xi-reset-key': break;
     case 'rec-reset': { const R = state.rec; Object.assign(R, { q: '', game: '', source: 'all', group: 'all', tag: 'all', category: 'all', section: 'all', favorite: false, installed: false, coverOnly: false, directOnly: false, live: false, page: 1, selectedId: '', detail: null, trans: '' }); const qi = $('#recQ'); if (qi) qi.value = ''; saveRecPrefs(); loadRec(); break; }
+    case 'rec-ai-search': { const q2 = el.dataset.q || ''; const R = state.rec; R.q = q2; R.page = 1; R.selectedId = ''; const qi = $('#recQ'); if (qi) qi.value = q2; loadRec(); break; }
     case 'rec-retry': loadRec(); break;
     case 'rec-to-web': recToWeb(); break;
     case 'rec-select': switchRecSelection(el.dataset.id); break;
@@ -5256,6 +5966,15 @@ document.addEventListener('click', async ev => {
     case 'backup-saves': backupSavesFor(el.dataset.id); break;
     case 'open-dir': { const old = el.innerHTML; el.disabled = true; el.innerHTML = `${ic('folder', 14)} 正在打开…`; try { const r = await api('/api/v2/open-dir', { method: 'POST', body: { dir: el.dataset.dir } }); toast('已在资源管理器打开：' + (r.dir || el.dataset.dir || ''), 'ok'); } catch (e) { toast(e.message, 'err'); } finally { el.disabled = false; el.innerHTML = old; } break; }
     case 'pick-save-dir': openSaveDirModal(el.dataset.id || state.gameId); break;
+    case 'paste-save-dir': {
+      const gid = el.dataset.id || state.gameId || 'gta6';
+      try {
+        const p = normalizePastedPath(await readClipboardPath());
+        if (!p || !/^[A-Za-z]:[\\/]|^\\\\/.test(p)) { toast('剪贴板里没有完整的 Windows 路径，请先复制文件夹地址', 'warn'); break; }
+        openSaveDirModal(gid, p);
+      } catch (e) { toast(e.message || String(e), 'err'); }
+      break;
+    }
     case 'save-save-dir': saveSaveDirFromModal(el.dataset.id || state.gameId || 'gta6', el); break;
     case 'pick-folder': pickNative('folder', el.dataset.target, el); break;
     case 'pick-file': pickNative('files', el.dataset.target, el); break;
@@ -5297,7 +6016,8 @@ document.addEventListener('click', async ev => {
     case 'dl-conn': { const n = Number(el.dataset.n); if (await saveSetting({ connections: n })) { boot.settings.connections = n; toast('已设置每任务 ' + n + ' 连接', 'ok'); $('#view').innerHTML = renderDownloadsHTML(); afterDownloadsRender(); } break; }
     case 'ai-send': { const inp = $('#aiInput'); const q = inp ? inp.value : ''; if (inp) inp.value = ''; sendAI(q); break; }
     case 'ai-suggest': sendAI(el.dataset.q); break;
-    case 'settings-tab': state.settingsTab = el.dataset.tab; if (el.dataset.tab !== 'appearance') state.settingsPreviewTheme = ''; refreshAmbient(true); rerenderSettingsPane(); break;
+    case 'ai-open-mod-search': { const R = state.rec; R.tab = 'lib'; R.game = el.dataset.game || ''; R.q = el.dataset.q || ''; R.source = 'all'; R.group = 'all'; R.tag = 'all'; R.page = 1; R.selectedId = ''; R.data = null; navigate('#/discover'); break; }
+    case 'settings-tab': state.settingsTab = el.dataset.tab; if (el.dataset.tab !== 'appearance') state.settingsPreviewTheme = ''; refreshAmbient(true); rerenderSettingsPane(); if (el.dataset.tab === 'feedback') loadFeedbackList(); if (el.dataset.tab === 'tools') api('/api/v2/lan/status').then(r => { if (r && r.sharing) { state.tools.lan = r; if (state.nav === 'settings' && state.settingsTab === 'tools') rerenderSettingsPane(); } }).catch(() => {}); break;
     case 'theme-pick': { state.settingsPreviewTheme = el.dataset.id; const g = gameById(el.dataset.id); if (g) setAmbient(g.palette, false); rerenderSettingsPane(); break; }
     case 'toggle-reduce-motion': { const ok = await toggleBooleanSetting('reduceMotion'); if (ok) { toast('已' + (state.reduceMotion ? '开启' : '关闭') + '减少动画', 'ok'); rerenderSettingsPane(); } break; }
     case 'toggle-auto-catalog': { const ok = await toggleBooleanSetting('autoRefreshCatalog'); if (ok) { toast('已' + (boot.settings.autoRefreshCatalog ? '开启' : '关闭') + '自动检查', 'ok'); rerenderSettingsPane(); } break; }
@@ -5307,8 +6027,7 @@ document.addEventListener('click', async ev => {
     case 'clear-api-key': { const key = el.dataset.key; if (await saveSetting({ [key]: '' })) { toast('已清除 API Key', 'ok'); await reloadBoot(true); rerenderSettingsPane(); } break; }
     case 'set-connections': { const n = Number(el.dataset.n); if (await saveSetting({ connections: n })) { boot.settings.connections = n; toast('已设置 ' + n + ' 连接', 'ok'); rerenderSettingsPane(); } break; }
     case 'clear-cache': { try { const r = await api('/api/v2/cache/clear', { method: 'POST', body: {} }); toast(`已清空本地缓存（${r.removed || 0} 个文件）`, 'ok'); } catch (e) { toast(e.message, 'err'); } break; }
-    case 'open-classic': location.href = withToken('/classic'); break;
-    case 'palette-run': runPaletteIndex(Number(el.dataset.index)); break;
+        case 'palette-run': runPaletteIndex(Number(el.dataset.index)); break;
     case 'close-palette': closePalette(); break;
     case 'import-pick-game': { state.importBox.gameId = el.dataset.id || ''; renderImportModal(); break; }
     case 'import-confirm-target': { const B = state.importBox; if (B.gameId && B.files && B.files.length) startImportAnalysis(B.gameId, B.files); else toast('请先选择目标游戏和文件', 'warn'); break; }
@@ -5400,12 +6119,31 @@ document.addEventListener('keydown', ev => {
     if (ev.key === 'Enter' && ev.target && ev.target.id === 'recQ') { ev.preventDefault(); state.rec.q = ev.target.value.trim(); state.rec.page = 1; state.rec.selectedId = ''; loadRec(); }
   if (ev.key === 'Enter' && ev.target && ev.target.id === 'flingQ') { ev.preventDefault(); flingDoSearch(); }
 });
+let recLiveSearchTimer = 0, discLiveSearchTimer = 0;
 document.addEventListener('input', ev => {
   const t = ev.target; if (!t || !t.id) return;
-  if (t.id === 'discQ') state.discover.q = t.value;
+  if (t.id === 'discQ') {
+    state.discover.q = t.value;
+    clearTimeout(discLiveSearchTimer);
+    discLiveSearchTimer = setTimeout(() => {
+      if (state.nav !== 'discover' || state.rec.tab !== 'web') return;
+      collectDiscoverInputs(); loadDiscover();
+    }, t.value.trim() ? 450 : 120);
+  }
   else if (t.id === 'flingQ') state.fling.q = t.value;
-  else if (t.id === 'recQ') state.rec.q = t.value;
+  else if (t.id === 'recQ') {
+    state.rec.q = t.value;
+    clearTimeout(recLiveSearchTimer);
+    recLiveSearchTimer = setTimeout(() => {
+      if (state.nav !== 'discover' || state.rec.tab !== 'lib') return;
+      state.rec.page = 1; state.rec.selectedId = ''; loadRec();
+    }, t.value.trim() ? 180 : 0);
+  }
   else if (t.id === 'uiScaleRange') { applyUiScale(Number(t.value) || 100); const out = $('#uiScaleOut'); if (out) out.textContent = state.uiScale + '%'; }
+  else if (t.id === 'uiOpacityRange') { applyUiOpacity(Number(t.value) || 100); }
+  else if (t.id === 'mdCommentInput') { const id = t.dataset.id || (state.rec.detail && state.rec.detail.item && state.rec.detail.item.id) || ''; if (id) state.community.drafts[id] = t.value; }
+  else if (t.id === 'cwLightRange') { const out = $('#cwLightOut'); if (out) out.textContent = t.value + '%'; const cur = xiHexToHsl(state.tools.wheelColor || (($('#cwHex') || {}).value || '#0b1220')); const hex = xiHslToHex(cur.h, cur.s, Number(t.value) / 100); state.tools.wheelColor = hex; const prev = $('#cwPreview'); if (prev) prev.style.background = hex; const hi = $('#cwHex'); if (hi) hi.value = hex; const cc = $('#themeBgColor'); if (cc) cc.value = hex; rootEl.style.setProperty('--skin-bg-color', hex); }
+  else if (t.id === 'cwHex') { const v = t.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) { state.tools.wheelColor = v.toLowerCase(); const prev = $('#cwPreview'); if (prev) prev.style.background = v; rootEl.style.setProperty('--skin-bg-color', v); const cur = xiHexToHsl(v); state.tools.wheelLight = Math.round(cur.l * 100); const curEl = $('#cwCursor'); if (curEl) curEl.setAttribute('style', colorWheelCursorStyle(v)); } }
   else if (t.id === 'importPasswordInput') { state.importBox.password = t.value; }
   else if (t.id === 'ceZoom') { if (state.coverEdit) { state.coverEdit.zoom = Number(t.value) || 100; updateCoverEditorPreview(); } }
   else if (t.id === 'ceCustom') { if (state.coverEdit) { state.coverEdit.custom = t.value; updateCoverEditorPreview(); } }
@@ -5414,6 +6152,12 @@ document.addEventListener('change', async ev => {
   const t = ev.target; if (!t) return;
   if (t.id === 'discGame') state.discover.game = t.value;
   else if (t.id === 'uiScaleRange') { applyUiScale(Number(t.value) || 100); saveSetting({ uiScale: state.uiScale }); }
+  else if (t.id === 'uiOpacityRange') { await setUiOpacity(Number(t.value) || 100, true); }
+  else if (t.id === 'themeBgColor') { await setThemeBgColor(t.value); }
+  else if (t.id === 'cwHex') { const v = t.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) await xiSaveWheelColor(v.toLowerCase()); }
+  else if (t.id === 'cwLightRange') { const v = state.tools.wheelColor || (($('#cwHex') || {}).value || ''); if (/^#[0-9a-f]{6}$/i.test(v)) await xiSaveWheelColor(v); }
+  else if (t.id === 'nightlyHourSelect') { const h = Math.max(0, Math.min(23, Number(t.value) || 0)); await saveSetting({ nightlyHour: h }); if (state.nav === 'settings' && state.settingsTab === 'tools') rerenderSettingsPane(); toast('夜间同步时间已设为 ' + String(h).padStart(2, '0') + ':00', 'ok'); }
+  else if (t.id === 'themeBgFile') { const f = t.files && t.files[0]; t.value = ''; if (f) uploadThemeBgFile(f); }
   else if (t.dataset && t.dataset.action === 'xi-sync-src-rate') { xiSyncControl(t.dataset.source || '', { rateMs: Number(t.value) || 0 }, t); }
   else if (t.dataset && t.dataset.action === 'xi-offline-upload') { const f = t.files && t.files[0]; t.value = ''; if (f) xiImportOffline('', f); }
   else if (t.dataset && t.dataset.action === 'xi-gp-import') { const f = t.files && t.files[0]; t.value = ''; if (f) xiGpImportMapping(f); }
@@ -5427,6 +6171,10 @@ document.addEventListener('change', async ev => {
   else if (t.id === 'recGameQuick') { state.rec.game = t.value || ''; state.rec.page = 1; state.rec.detail = null; loadRec(); }
   else if (t.id === 'recPageSize') { state.rec.pageSize = [48, 96, 120].includes(Number(t.value)) ? Number(t.value) : 48; state.rec.page = 1; state.rec.selectedId = ''; saveRecPrefs(); loadRec(); }
 });
+document.addEventListener('pointerdown', ev => { const w = ev.target && ev.target.closest && ev.target.closest('#themeColorWheel'); if (!w || state.nav !== 'settings') return; ev.preventDefault(); state.tools.wheelDragging = true; try { w.setPointerCapture && w.setPointerCapture(ev.pointerId); } catch {} xiWheelColorFromEvent(ev); });
+document.addEventListener('pointermove', ev => { if (!state.tools.wheelDragging) return; if (state.nav !== 'settings' || !$('#themeColorWheel')) { state.tools.wheelDragging = false; return; } xiWheelColorFromEvent(ev); });
+document.addEventListener('pointerup', ev => { if (!state.tools.wheelDragging) return; state.tools.wheelDragging = false; const hex = $('#themeColorWheel') ? (xiWheelColorFromEvent(ev) || state.tools.wheelColor) : state.tools.wheelColor; if (hex) xiSaveWheelColor(hex); });
+document.addEventListener('pointercancel', () => { state.tools.wheelDragging = false; });
 /* 封面/图片加载失败：隐藏破图，露出底层渐变占位与分类字样 */
 document.addEventListener('error', ev => {
   const img = ev.target;
@@ -5445,6 +6193,7 @@ document.addEventListener('error', ev => {
 }, true);
 $('#globalSearchBtn').addEventListener('click', openPalette);
 $('#brandBtn').addEventListener('click', () => navigate('#/library'));
+setTimeout(() => { try { startWallpaperFollow(); if (state.nav === 'settings' && state.settingsTab === 'feedback' && state.tools.feedbackItems == null) loadFeedbackList(); } catch {} }, 4000);
 $('#themeQuickBtn').addEventListener('click', () => { setThemeMode(state.theme === 'light' ? 'dark' : 'light'); });
 window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').addEventListener && window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if ((boot.settings && boot.settings.theme) === 'auto') applyTheme(); });
 // 初始化 Dock 上的图标

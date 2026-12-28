@@ -1,5 +1,75 @@
 # XI MOD 更新说明 / Release Notes
 
+## 2.3.25 更新：桌面壁纸完整读取、十项实用工具、Mod 评论点赞与设置内反馈、季节主题增强、调色盘选色
+
+### 中文
+
+- **智能语义 Mod 搜索**：新增本地离线智能搜索模块 `lib/v2-search-ai.js`，不再把整句查询当单个精确子串匹配。内置画质/光影、性能/帧数、手机、载具、存档、武器、角色、地图、追踪、18+、界面/汉化、天气/昼夜、音效、玩法、任务、工具、修复等意图词典，支持中文口语→英文搜索词扩展、停用词剥离、英文拼写容错（`texturr` 可命中 Texture）、标题/标签/分类/简介/作者分层加权、多意图覆盖加分，热度只做轻微调整。界面会显示「智能语义：画质 / 光影 → graphics / visual / lighting / reflection / texture」说明，空结果给出可点击的替换关键词。`画质提升`、`帧数`、`涩涩`、`地图追踪`、`手机`、`载具`、`night sky` 等此前搜不到或排序混乱的查询现在都能得到相关结果。
+- **AI 助手支持推荐 Mod**：在 AI 助手里可以直接说「推荐几个 GTA6 画质 Mod」「有什么不破坏存档的 Mod」「推荐手机相关 Mod」，助手会解析游戏名和需求，调用真实目录与智能搜索引擎，返回带封面、分类、来源、作者和简介的可点击 Mod 卡片；点「查看全部结果」会带着同一关键词和游戏筛选跳到 Mod 推荐页。18+ 关闭时询问成人内容会提示如何开启，不返回虚假结果；推荐全部来自真实本地目录。
+- **18+ 提示条折叠与去磨砂**：默认只显示 1–2 行提示和一句摘要，鼠标悬停或键盘聚焦时平滑展开完整说明、来源列表和账号按钮，移开后自动缩回；背景改为不透明实色并移除磨砂效果，不再遮挡下方内容。18+ Mod 卡片与详情页保持原封面，不做模糊/磨砂遮挡。
+- **桌面壁纸同步补全**：优先读取 Windows 当前壁纸接口与注册表指向的文件，专门识别 Wallpaper Engine 的 `WallpaperEngineOverride` 当前静态画面，再回退到系统转码/缓存文件；修复缓存图修改时间更新导致误选的问题。设置里显示真实来源与同步时间，开启自动跟随后每 30 秒检查，桌面壁纸换了会自动更新软件背景。
+- **Mod 评论、点赞与相似推荐**：任意 Mod 详情页新增「玩家评论与点赞」，昵称可在「设置 → 反馈与建议」修改；可按分类、作者、标签查看相似 Mod 推荐，并新增「兼容性一眼看懂」面板（游戏目录、启动程序、精校、前置依赖、安装方式）。评论与点赞保存在本机，可一键带内容打开 GitHub 公开讨论。
+- **设置内直接反馈**：设置新增「反馈与建议」页，可直接写建议/Bug 并保存本机记录、生成诊断包、调用邮件发送或打开 GitHub Issue（配置 GitHub Token 后可直接提交为公开 Issue）。
+- **实用工具（10 项）**：整合包分享码入口、Mod 冲突体检 2.0、一键游戏体检（0–100 分与建议）、自然语言找 Mod、存档时间线（手动/自动快照与还原）、夜间自动同步、主题包分享码导出/导入、局域网互传（同一 Wi-Fi 下发送与接收）、反馈诊断与 Mod 社区。
+- **主题装饰增强**：圣诞主题新增圣诞老人、雪人和左上角 XI 品牌图标圣诞帽；新春主题新增摇摆鞭炮串、红包与飘动方孔铜钱，保留灯笼、花瓣与金色微光。
+- **自定义背景色调色盘**：自定义背景色新增圆盘调色盘，支持拖动选色、明暗滑块、直接输入 `#RRGGBB`，松手即应用；**6 个预选色第一个改为粉色 `#8f2f63`**。
+- **顶栏排版平衡**：宽屏下品牌区、导航 Dock 与右侧工具区改为等距分布，左右留白一致；窄屏保持原有居中布局。
+- **刷新 Mod 目录按钮更显眼**：Mod 推荐页顶部的“刷新当前游戏目录 / 刷新 Mod 目录”改为高对比主按钮，目录统计栏和空目录状态也增加了“刷新目录”入口，点击会强制重新抓取所选游戏在各 Mod 站的最新目录。
+- **18+ 内容不再静默隐藏**：新增“18+ 内容提示”横幅和设置 → 站点与账号里的“18+ / 成人内容”开关；默认会明确说明 18+ 条目被隐藏的原因，以及需要账号/站点设置的要求。允许显示后会重新抓取目录，并在 18+ Mod 卡片上显示 `18+` 标记；关闭后已缓存的 18+ 条目也会隐藏。
+- **所有浏览目录入口支持复制 / 粘贴路径**：路径与适配、添加游戏、指定存档目录的每个路径行都提供浏览 / 粘贴 / 复制，并在存档备份页新增「粘贴路径」入口；「浏览」改用 Windows 现代资源管理器风格文件夹窗口，顶部地址栏可直接粘贴和复制路径。路径行改为自适应换行，窄窗口下按钮不会被裁切。
+- **反馈与建议页重新排版**：评论昵称、写一条反馈、反馈记录与玩家评论区改为统一卡片内边距和分区，类型 / 联系方式 / 内容字段对齐，操作按钮分为提交与外部工具两组，空记录状态改为明确的虚线引导。
+- **GitHub 介绍页重写**：README 改为先英文后中文，重写项目定位、功能分区、来源与 Key 说明、FAQ 和构建说明。
+- **Mod 展示页重排**：删除原有统计篮，“全网 Mod 展示”标题置顶，库内推荐 / 全网搜索 / 风灵月影三个模式框移到标题下方，搜索栏移到主分类筛选上方。
+- **圣诞 / 新春装饰降噪**：新春红包、铜钱、鞭炮和花瓣数量减半并缩小、降低不透明度；圣诞老人与雪人放到独立角落浮层，缩小并降低不透明度，不再遮挡内容。
+- **18+ 来源说明**：开启 18+ 后横幅和设置页分别说明 Nexus Mods 与 LibertyCity 的账号/年龄确认要求，并提供打开对应站点账号设置与登录的按钮。
+- **来源栏添加来源**：Mod 展示页“来源”筛选栏新增“＋ 添加来源”，点击直接打开自定义来源弹窗。
+- **LibertyCity 18+ 条目真实识别**：LibertyCity 公开列表里带 `adult_blocked` 标记的条目现在会被识别为 18+（共 30 条），关闭 18+ 时隐藏，开启后显示并打上 `18+` 徽标；同时修正了横幅和设置页中“匿名抓取拿不到 LibertyCity 18+ 条目”的错误说明。
+- **搜索框清除按钮与实时筛选**：Mod 搜索、全网搜索、游戏库搜索都增加了独立的 `×` 清除按钮，按钮放在输入框外面不随长文本滚动；Mod 列表随输入实时刷新（输入每个字符即更新，清除后立即恢复完整列表）。
+- **修复更新检查**：仓库指向更新为 `XxxX0MZ/XI-MOD`（旧用户名 `zhangjintao3030 / zhangjintao3030-ai` 已改名，旧地址会导致 403/404）；检查更新在 GitHub API 限流 403 时自动改用 GitHub 网页版 Release / Atom 通道，不再因共享 IP 的匿名 API 配额用尽而失败。README、Issue 链接、默认仓库全部同步指向新地址。
+
+### English
+
+- **Intelligent semantic Mod search**: added the local offline search module `lib/v2-search-ai.js`. Queries are no longer matched as one exact substring. Built-in intent dictionaries cover visuals/lighting, performance/FPS, phone, vehicles, saves, weapons, characters, map, tracker, 18+, interface/translation, weather/day-night, audio, gameplay, quests, tools, and fixes. It supports Chinese-to-English query expansion, stop-word stripping, English spelling tolerance (`texturr` matches Texture), tiered scoring across title/tags/category/summary/author, multi-intent coverage bonuses, and only a small popularity adjustment. The UI explains the understood intent in a chip (e.g. “画质 / 光影 → graphics / visual / lighting / reflection / texture”), and empty results offer clickable replacement keywords. Queries that previously returned nothing or poor ordering — `画质提升`, `帧数`, `涩涩`, `地图追踪`, `手机`, `载具`, `night sky` — now return relevant results.
+- **AI assistant recommends Mods**: ask in the AI assistant for “some GTA6 graphics Mods”, “Mods that do not break saves”, or “phone Mods”; it parses the game and request, queries the real catalog through the intelligent search engine, and returns clickable Mod cards with cover, category, source, author, and summary. “View all results” opens Mod Recommendations with the same query and game filter. When 18+ is off, adult requests explain how to enable it instead of returning fake results; all recommendations come from the real local catalog.
+- **Collapsible, non-frosted 18+ notice**: the notice now stays at 1–2 compact lines with a short teaser, expands smoothly on hover or keyboard focus to show the full explanation, source list, and account buttons, and collapses when the pointer leaves. Its background is solid and opaque with no backdrop blur, so it no longer covers content. 18+ Mod cards and detail pages keep their original covers without blur or frosting.
+- **Complete desktop wallpaper sync**: reads the current Windows wallpaper via the system API and registry path first, explicitly recognizes Wallpaper Engine's `WallpaperEngineOverride` current static frame, then falls back to transcoded/cached files. Fixed cached images with newer mtimes overriding the real wallpaper. Settings now shows the true source and sync time; auto-follow checks every 30 seconds and updates the app background when the wallpaper changes.
+- **Mod comments, likes and similar recommendations**: every Mod detail page now has player comments and likes (nickname editable in Settings → Feedback), similar Mods by category/author/tags, and an at-a-glance compatibility panel (game folder, launcher, calibration, prerequisites, install method). Comments and likes are stored locally and can be taken to a GitHub public discussion with one click.
+- **In-app feedback**: new Settings → Feedback page to write suggestions/Bugs, save local history, generate a diagnostic bundle, send by email or open a GitHub Issue (or submit directly as a public Issue when a GitHub Token is configured).
+- **10 practical tools**: modpack share-code entry, Mod Conflict Check 2.0, one-click game checkup (0–100 score with suggestions), natural-language Mod search, save timeline (manual/auto snapshots and restore), nightly auto-sync, theme-pack share code export/import, LAN transfer (send/receive on the same Wi-Fi), diagnostic feedback and Mod community.
+- **Seasonal theme upgrades**: Christmas adds Santa, a snowman and a Santa hat on the top-left XI brand mark; Spring Festival adds swinging firecracker strings, red envelopes and drifting square-hole coins while keeping lanterns, petals and golden sparks.
+- **Color wheel for custom background**: the custom background now has a round color wheel with drag-to-pick, lightness slider and `#RRGGBB` input, applied on release; **the first of the 6 preset swatches is now pink `#8f2f63`**.
+- **Balanced top bar**: on wide screens, brand, navigation Dock and right-side tools are evenly spaced with equal left/right gaps; narrow screens keep the centered layout.
+- **More prominent Refresh Mod Catalog button**: the top Mod Recommendations action is now a high-contrast primary button (“Refresh current game catalog / Refresh Mod catalog”), with extra “Refresh catalog” entries in the catalog meta bar and empty state; clicking it force-refetches the selected game from every Mod source.
+- **18+ content is no longer silently hidden**: added an “18+ content notice” banner and a Settings → Sites & Accounts “18+ / Adult content” toggle. By default it explains why 18+ items are hidden and that an account/site setting may be required. Allowing 18+ triggers a catalog re-fetch and marks 18+ Mod cards with an `18+` badge; turning it off also hides cached 18+ items.
+- **Copy / paste paths on every browse-folder entry**: every path row in Paths & Calibration, Add Game, and the save-folder dialog now has Browse / Paste / Copy actions, and the Save Backups panel adds a “Paste path” shortcut. The Browse action now opens a modern Explorer-style Windows folder dialog whose address bar accepts pasted paths and supports copying. Path rows wrap responsively so buttons are never clipped in narrow windows.
+- **Redesigned Feedback page**: nickname, feedback form, feedback history, and community notes now use consistent card padding and clear sections; type / contact / message fields align, action buttons are split into submit and external-tool groups, and the empty state is a clear dashed prompt.
+- **Rewritten GitHub introduction**: README is now English first, then Chinese, with clearer positioning, feature sections, source/key guidance, FAQ, and build notes.
+- **Mod display page reordered**: the old stats basket now sits at the very top, the Library / Web Search / FLiNG mode boxes move below it, the title becomes “All-web Mod Display”, and the search bar moves above the main category filters.
+- **Calmer holiday decorations**: Spring red envelopes, coins, firecrackers and petals are halved in count, smaller and more transparent; Santa and the snowman move to a separate corner layer, smaller and subtler, so they no longer cover content.
+- **18+ source guidance**: with 18+ allowed, the banner and Settings list Nexus Mods and LibertyCity requirements separately, with buttons to open each site's account settings and login pages.
+- **Add-source shortcut in the source row**: the source filter row on the Mod display page now has a “+ Add source” chip that opens the custom source dialog directly.
+- **Real 18+ detection for LibertyCity**: LibertyCity public-list items carrying the `adult_blocked` marker are now detected as 18+ (30 items): hidden while 18+ is off, shown with an `18+` badge when allowed. Corrected the banner and Settings copy that wrongly claimed anonymous fetching could never include LibertyCity 18+ items.
+- **Search clear buttons and live filtering**: Mod search, Web Search, and Library search now each have a separate `×` clear button placed outside the text field so it stays put while long text scrolls; Mod lists refresh live as you type, and clearing restores the full list immediately.
+- **Fixed update checks**: repository pointers now use `XxxX0MZ/XI-MOD` (the old `zhangjintao3030 / zhangjintao3030-ai` names caused 403/404). When the GitHub API is rate-limited (403), update checks fall back to GitHub's web Release / Atom endpoints instead of failing due to shared-IP anonymous API quotas. README, Issue links, and the default repo all point to the new address.
+
+## 2.3.24 更新：圣诞/新春动态主题、自定义背景与整体透明度、自定义 Mod 站来源
+
+### 中文
+
+- **Mod 推荐页重新排版**：把「库内推荐 / 全网搜索 / 风灵月影修改器」三个入口移到最上方，下面接全游戏 Mod 推荐英雄区；库内搜索栏增加「排序」标签，全网搜索、风灵月影入口自动收起库内搜索并显示对应说明。
+- **主题皮肤新增 6 种**：默认玻璃、圣诞主题（雪花、彩色灯串、金色星光与雪地）、新春主题（摇摆红灯笼、花瓣与金色微光）、自定义背景色（取色盘 + 6 个预设色）、自定义图片（本地上传自动压缩，或粘贴图片链接）、同步桌面壁纸（读取当前 Windows 壁纸，支持 Wallpaper Engine 静态画面）。
+- **整体透明度调节**：设置 → 外观与主题新增 50%–100% 透明度滑块和 60/70/80/90/100% 快捷预设，拖动时实时预览，弹窗和提示不受影响。
+- **自定义 Mod 站来源链接**：Mod 推荐页右上角新增「+ 自定义来源」，可添加、删除、测试打开自己的 Mod 站链接（支持 `{q}` 或 `%s` 替换当前搜索词）；全网搜索来源筛选末尾会显示自定义来源。
+- **删除设置里的「经典版入口」**：设置 → 关于 XI MOD 不再显示打开旧版界面的按钮。
+
+### English
+
+- **Reorganized Mod Recommendations**: the three entries — Library Recommendations / Web Search / FLiNG Trainer — now sit at the top, followed by the all-game Mod Atlas hero. The library search bar adds a **Sort** label, and the Web Search / FLiNG tabs hide the library search bar and show their own explanation.
+- **6 theme skins**: Default Glass, Christmas (snowflakes, colorful string lights, golden stars and snowbank), Spring Festival (swinging red lanterns, petals and golden sparks), Custom Background Color (picker + 6 presets), Custom Image (local upload with automatic compression, or image URL), and Sync Desktop Wallpaper (reads the current Windows wallpaper, including Wallpaper Engine static frames).
+- **Overall UI opacity**: Settings → Appearance adds a 50%–100% opacity slider with 60/70/80/90/100% presets, live preview while dragging, while dialogs and toasts stay fully opaque.
+- **Custom mod site links**: a **+ Custom source** button in Mod Recommendations lets you add, delete and test-open your own mod site links (`{q}` or `%s` is replaced with the current search keyword); custom sources appear at the end of the Web Search source filter.
+- **Removed the Classic entry in Settings**: Settings → About XI MOD no longer shows the old-interface button.
+
 ## 2.3.23 更新：全网搜索接入自动翻译，站点与账号配置小白化
 
 ### 中文

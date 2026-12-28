@@ -19,7 +19,7 @@ const MODCOMMUNITY = require('./lib/modcommunity');
 const FEEDBACK = require('./lib/feedback');
 const V2 = require('./lib/v2');
 
-const APP_VERSION = '2.3.23';
+const APP_VERSION = '2.3.25';
 const LOCAL_TOKEN = String(process.env.VICEMOD_TOKEN || '').trim() || crypto.randomBytes(24).toString('base64url');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const HOST = '127.0.0.1';
@@ -81,7 +81,7 @@ function runPowerShell(script, timeout = 300000, interactive = false) {
   });
 }
 
-async function pickNative(kind) {
+async function pickNative(kind, initial) {
   let script;
   // Windows 原生选择框：用置顶(Opacity=0)的 owner 窗体把对话框带到最前面，
   // 避免模态窗口被 XI MOD 主窗口盖在背后，用户点了「浏览」却看起来毫无反应。
@@ -143,12 +143,88 @@ $timer.Add_Tick({
 $timer.Start()
 `;
   if (kind === 'folder') {
+    const initialDir = String(initial || '').trim().replace(/'/g, "''");
     script = ownerSetup + promoteTimer + `
-$d = New-Object System.Windows.Forms.FolderBrowserDialog
-$d.Description = '选择游戏安装目录（XI MOD）'
-$d.ShowNewFolderButton = $true
-try { $r = $d.ShowDialog($owner) } finally { try { $timer.Stop() } catch {}; try { $owner.Close(); $owner.Dispose() } catch {} }
-if ($r -eq [System.Windows.Forms.DialogResult]::OK) { @($d.SelectedPath) | ConvertTo-Json -Compress } else { '[]' }
+$modernCode = @'
+using System;
+using System.Runtime.InteropServices;
+public static class XiModernFolderPicker {
+  [ComImport, Guid("DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7")] class FileOpenDialogRCW { }
+  [ComImport, Guid("d57c7288-d4ad-4768-be02-9d969532d960"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  interface IFileOpenDialog {
+    [PreserveSig] int Show(IntPtr parent);
+    void SetFileTypes(uint cFileTypes, IntPtr rgFilterSpec);
+    void SetFileTypeIndex(uint iFileType);
+    void GetFileTypeIndex(out uint piFileType);
+    void Advise(IntPtr pfde, out uint pdwCookie);
+    void Unadvise(uint pdwCookie);
+    void SetOptions(uint fos);
+    void GetOptions(out uint pfos);
+    void SetDefaultFolder(IShellItem psi);
+    void SetFolder(IShellItem psi);
+    void GetFolder(out IShellItem ppsi);
+    void GetCurrentSelection(out IShellItem ppsi);
+    void SetFileName([MarshalAs(UnmanagedType.LPWStr)] string pszName);
+    void GetFileName([MarshalAs(UnmanagedType.LPWStr)] out string pszName);
+    void SetTitle([MarshalAs(UnmanagedType.LPWStr)] string pszTitle);
+    void SetOkButtonLabel([MarshalAs(UnmanagedType.LPWStr)] string pszText);
+    void SetFileNameLabel([MarshalAs(UnmanagedType.LPWStr)] string pszLabel);
+    void GetResult(out IShellItem ppsi);
+    void AddPlace(IShellItem psi, int fdap);
+    void SetDefaultExtension([MarshalAs(UnmanagedType.LPWStr)] string pszDefaultExtension);
+    void Close(int hr);
+    void SetClientGuid(ref Guid guid);
+    void ClearClientData();
+    void SetFilter(IntPtr pFilter);
+    void GetResults(out IntPtr ppenum);
+    void GetSelectedItems(out IntPtr ppsai);
+  }
+  [ComImport, Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  interface IShellItem {
+    void BindToHandler(IntPtr pbc, ref Guid bhid, ref Guid riid, out IntPtr ppv);
+    void GetParent(out IShellItem ppsi);
+    void GetDisplayName(uint sigdnName, out IntPtr ppszName);
+    void GetAttributes(uint sfgaoMask, out uint psfgaoAttribs);
+    void Compare(IShellItem psi, uint hint, out int piOrder);
+  }
+  [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+  static extern int SHCreateItemFromParsingName(string pszPath, IntPtr pbc, ref Guid riid, out IShellItem ppv);
+  public static string Pick(IntPtr owner, string title, string initial) {
+    IFileOpenDialog dlg = (IFileOpenDialog)new FileOpenDialogRCW();
+    try {
+      uint opts;
+      dlg.GetOptions(out opts);
+      opts |= 0x00000020u | 0x00000040u | 0x00000800u;
+      dlg.SetOptions(opts);
+      if (!String.IsNullOrEmpty(title)) dlg.SetTitle(title);
+      if (!String.IsNullOrEmpty(initial)) {
+        try {
+          Guid guid = new Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe");
+          IShellItem item;
+          if (SHCreateItemFromParsingName(initial, IntPtr.Zero, ref guid, out item) == 0 && item != null) dlg.SetFolder(item);
+        } catch { }
+      }
+      int hr = dlg.Show(owner);
+      if (hr != 0) return null;
+      IShellItem result;
+      dlg.GetResult(out result);
+      if (result == null) return null;
+      IntPtr ptr;
+      result.GetDisplayName(0x80058000u, out ptr);
+      if (ptr == IntPtr.Zero) return null;
+      string path = Marshal.PtrToStringUni(ptr);
+      Marshal.FreeCoTaskMem(ptr);
+      return path;
+    } finally {
+      try { Marshal.ReleaseComObject(dlg); } catch { }
+    }
+  }
+}
+'@
+Add-Type -TypeDefinition $modernCode -ErrorAction Stop
+$picked = [XiModernFolderPicker]::Pick($owner.Handle, '选择文件夹（顶部地址栏可直接粘贴 / 复制路径）', '${initialDir}')
+try { $timer.Stop() } catch {}; try { $owner.Close(); $owner.Dispose() } catch {}
+if ($picked) { @($picked) | ConvertTo-Json -Compress } else { '[]' }
 `;
   } else {
     script = ownerSetup + promoteTimer + `
@@ -386,7 +462,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && pathname === '/api/pick') {
       const body = await readJsonBody(req);
-      const paths = await pickNative(body.kind === 'folder' ? 'folder' : 'files');
+      const paths = await pickNative(body.kind === 'folder' ? 'folder' : 'files', body.initial || '');
       return json(res, 200, { ok: true, paths });
     }
 
