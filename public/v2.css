@@ -2664,6 +2664,13 @@ html[data-theme="light"] .adult-source-list { border-top-color: rgba(20,22,30,.1
 /* 2.3.25.2：来源栏添加入口 + 圣诞老人/雪人独立浮层（不被内容遮挡，只在底部两角） */
 .disc-src-chip.disc-src-add { border-style: dashed; border-color: rgba(255,190,92,.55); color: #ffcf86; background: rgba(255,190,92,.06); font-weight: 700; }
 .disc-src-chip.disc-src-add:hover { background: rgba(255,190,92,.14); border-color: rgba(255,190,92,.85); color: #ffe1ae; }
+.disc-src-chip.disc-src-global { display:inline-flex; align-items:center; gap:4px; border-style: dashed; border-color: rgba(108,196,255,.55); color: #9fd4ff; background: rgba(108,196,255,.08); font-weight: 700; }
+.disc-src-chip.disc-src-global:hover { background: rgba(108,196,255,.16); border-color: rgba(108,196,255,.9); color: #cfeaff; }
+.disc-src-chip.disc-src-global svg { width:12px; height:12px; }
+.gc-modal-body { gap: 14px; }.gc-modal-body .gc-group { gap: 10px; }
+.gc-modal-body .gc-group-label { flex-basis: 126px; font-size: 12px; padding-top: 7px; }
+.gc-modal-body .gc-chips { gap: 6px; }
+.gc-modal-body .gc-chip { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 .xi-season-mascots { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
 .xi-season-mascots .fx-mascot { position: absolute; display: grid; place-items: center; pointer-events: none; border-radius: 50%; }
 .xi-season-mascots .fx-mascot span { display: block; line-height: 1; transform-origin: 50% 100%; }

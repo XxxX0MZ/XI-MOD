@@ -2813,7 +2813,7 @@ function renderRecToolbarHTML() {
   };
   const allOn = R.source === 'all';
   const showLive = !R.game || R.game === 'gta6';
-  return `<div class="disc-source-row"><span class="disc-tag-label">来源</span><div class="disc-src-list"><button class="disc-src-chip ${allOn ? 'on' : ''}" data-action="rec-set" data-key="source" data-val="all">全部来源<i>${D ? Object.values(SC).reduce((a, b) => a + b, 0) : '…'}</i></button><button class="disc-src-chip disc-src-add" data-action="custom-sources" title="添加自定义 Mod 来源站点">＋ 添加来源</button>${REC_SOURCE_REGISTRY.map(srcBtn).join('')}</div></div>
+  return `<div class="disc-source-row"><span class="disc-tag-label">来源</span><div class="disc-src-list"><button class="disc-src-chip ${allOn ? 'on' : ''}" data-action="rec-set" data-key="source" data-val="all">全部来源<i>${D ? Object.values(SC).reduce((a, b) => a + b, 0) : '…'}</i></button><button class="disc-src-chip disc-src-global" data-action="open-communities" title="全球 Mod 社区直达：中文、俄语、英文、日系共 ${modCommunities().length} 个站点">${ic('globe', 12)} 全球社区<i>${modCommunities().length || '…'}</i></button><button class="disc-src-chip disc-src-add" data-action="custom-sources" title="添加自定义 Mod 来源站点">＋ 添加来源</button>${REC_SOURCE_REGISTRY.map(srcBtn).join('')}</div></div>
     <div class="disc-quick-row">
       <button class="chip rec-toggle ${R.favorite ? 'on' : ''}" data-action="rec-toggle" data-key="favorite">♥ 我的收藏 <span class="facet-count">${F.favorite || 0}</span></button>
       <button class="chip rec-toggle ${R.installed ? 'on' : ''}" data-action="rec-toggle" data-key="installed">${ic('check', 12)} 已安装</button>
@@ -3103,7 +3103,8 @@ function recCardHTML(it, active) {
   const translated = V.titleTranslated || V.summaryTranslated;
   const author = it.author || it.owner || '社区作者';
   const stars = Number(it.stars) || 0; const downloads = Number(it.downloads) || 0; const views = Number(it.views) || 0;
-  const g = gameById(it.gameId || 'gta6'); const gameName = g ? (g.short || g.name) : recGameLabel(it.gameId || 'gta6');
+  const g = it.gameId ? gameById(it.gameId) : null;
+  const gameName = g ? (g.short || g.name) : (it.gameName || (it.gameId ? recGameLabel(it.gameId) : '多游戏'));
   const tags = (it.catTags || []).slice(0, 3);
   const cover = it.coverUrl ? `<img class="cover-img atlas-cover" loading="lazy" decoding="async" src="${escAttr(withToken(it.coverUrl))}" alt="${escAttr(title)} 预览图" data-fallback-text="${escAttr(group.short)}">` : '';
   return `<article class="atlas-card g-${group.key} ${active ? 'active' : ''}" data-action="rec-open-detail" data-id="${escAttr(it.id)}" tabindex="0" aria-label="${escAttr(title)}">
@@ -3142,7 +3143,7 @@ function renderRecGridHTML() {
     if (R.favorite && !R.q && R.group === 'all' && R.tag === 'all') return `<div class="empty rec-empty disc-empty"><b>还没有收藏 Mod</b>点卡片上的「♡」即可收藏。</div>`;
     const S = D.search || {};
     const aiHint = R.q && S.active ? `<div class="rec-ai-hint">${ic('ai', 13)} ${esc(S.summary || '已启用智能语义搜索')}${(S.expanded || []).length ? `<span>可试试：${(S.expanded || []).slice(0, 5).map(t => `<button class="rec-ai-term" data-action="rec-ai-search" data-q="${escAttr(t)}">${esc(t)}</button>`).join('')}</span>` : ''}</div>` : '';
-    return `<div class="empty rec-empty disc-empty"><b>没有匹配的 Mod</b>${aiHint}调整筛选，或切到「全部游戏」查看精选。<div style="margin-top:14px"><button class="btn" data-action="rec-reset">清空全部筛选</button><button class="btn ghost" data-action="rec-to-web">去全网搜索</button></div></div>`;
+    return `<div class="empty rec-empty disc-empty"><b>${D.liveHint ? esc(D.liveHint) : '没有匹配的 Mod'}</b>${D.liveHint ? '<div class="rp-note" style="margin:6px 0 0">切到「全部来源」或其它社区再搜，或点下方按钮转到全网搜索。</div>' : aiHint}调整筛选，或切到「全部游戏」查看精选。<div style="margin-top:14px"><button class="btn" data-action="rec-reset">清空全部筛选</button><button class="btn ghost" data-action="rec-to-web">去全网搜索</button></div></div>`;
   }
   return `<div class="atlas-grid ${R.loading ? 'is-loading' : ''}">${items.map(it => recCardHTML(it, it.id === R.selectedId)).join('')}</div>${R.loading ? '<div class="rec-loading-bar"><span class="spinner"></span> 正在刷新推荐…</div>' : ''}`;
 }
@@ -3984,9 +3985,13 @@ function webAvailableSites() {
   return list;
 }
 function modCommunities() { return Array.isArray(boot.modCommunities) ? boot.modCommunities : []; }
+function activeCommunityKeyword() {
+  if (state.rec && state.rec.tab === 'web') return String(($('#discQ') && $('#discQ').value) || (state.discover && state.discover.q) || '').trim();
+  return String(($('#recQ') && $('#recQ').value) || (state.rec && state.rec.q) || (state.discover && state.discover.q) || '').trim();
+}
 function communitySearchUrl(c) {
   const D = state.discover || {};
-  const raw = String(D.q || ($('#discQ') && $('#discQ').value) || '').trim();
+  const raw = activeCommunityKeyword();
   const tr = D.data && D.data.searchTranslation;
   const trq = (tr && tr.changed && tr.translated) ? String(tr.translated) : '';
   const q = c.lang === 'en' ? (trq || raw) : (raw || trq);
@@ -4000,26 +4005,36 @@ async function openCommunity(id) {
     const avail = webAvailableSites().map(([k]) => k);
     const site = c.id === 'gta6mod' ? 'gta6mod' : (avail.includes(c.id) ? c.id : '');
     if (site) {
-      collectDiscoverInputs();
+      const curQ = activeCommunityKeyword();
+      closeModal(true);
+      state.discover.q = curQ;
       state.discover.sites = [site]; state.discover.data = null;
-      if (state.nav === 'discover') { const v = $('#view'); if (v) v.innerHTML = renderDiscoverHTML(); }
-      loadDiscover(); return;
+      state.rec.tab = 'web';
+      if (state.nav === 'discover') {
+        const v = $('#view'); if (v) { v.innerHTML = renderDiscoverHTML(); v.scrollTop = 0; }
+        loadDiscover();
+      } else { state.nav = 'discover'; render(); }
+      return;
     }
   }
   const url = communitySearchUrl(c);
   if (!url) { toast('这个站点暂未配置搜索地址', 'warn'); return; }
-  try { await api('/api/open-url', { method: 'POST', body: { url } }); toast('已打开 ' + c.name + (/\{q\}/i.test(String(c.search || '')) && state.discover.q ? ' · 搜索：' + state.discover.q : ''), 'ok'); }
+  const kw = activeCommunityKeyword();
+  try { await api('/api/open-url', { method: 'POST', body: { url } }); closeModal(true); toast('已打开 ' + c.name + (/\{q\}/i.test(String(c.search || '')) && kw ? ' · 搜索：' + kw : ''), 'ok'); }
   catch (e) { toast('打开失败：' + e.message, 'err'); }
 }
-function renderCommunityPanelHTML() {
-  const list = modCommunities(); if (!list.length) return '';
+function openCommunitiesModal() {
+  const list = modCommunities(); if (!list.length) { toast('社区目录还没加载好，请稍后再试', 'warn'); return; }
   const groups = [['zh', '中文社区'], ['ru', '俄语 / 独联体社区'], ['global', '全球 / 英文社区'], ['jp', '日系 / 其他']];
+  const q = activeCommunityKeyword();
   const body = groups.map(([g, label]) => {
     const arr = list.filter(x => (x.region || 'global') === g);
     if (!arr.length) return '';
     return `<div class="gc-group"><span class="gc-group-label">${esc(label)} <i>${arr.length}</i></span><div class="gc-chips">${arr.map(c => `<button class="gc-chip ${c.integrated ? 'integrated' : ''}" data-action="community-open" data-id="${escAttr(c.id)}" title="${escAttr((c.desc || '') + ' · ' + (c.integrated ? '已接入 XI MOD 实时搜索' : (c.search && /\{q\}/.test(c.search) ? '点击用当前关键词打开站内搜索' : '点击打开站点')) )}">${c.integrated ? '⚡ ' : ''}${esc(c.name)}</button>`).join('')}</div></div>`;
   }).join('');
-  return `<details class="gc-panel" open><summary>${ic('globe', 14)} 全球 Mod 社区直达 <b>${list.length}</b> 个 <span class="faint">中文 / 俄语 / 英文 / 日系 · 已接入 ${list.filter(x => x.integrated).length} 个可站内搜 · 其余点一下用当前关键词打开站内搜索</span></summary><div class="gc-groups">${body}</div></details>`;
+  openModal(`<div class="modal-head"><div><div class="eyebrow" style="margin-bottom:8px">GLOBAL MOD COMMUNITIES</div><h3 class="modal-title">全球 Mod 社区 <span class="pill accent">${list.length} 个</span></h3><p class="modal-sub">中文 / 俄语 / 英文 / 日系 · ⚡ 已接入 XI MOD 可直接站内搜 · 其余点一下用当前关键词打开站点搜索。${q ? `当前关键词：<b>${esc(q)}</b>` : '先在搜索框输入关键词，再点社区即可直接搜。'}</p></div><button class="modal-close" data-action="close-modal">${ic('x', 16)}</button></div>
+    <div class="modal-body gc-modal-body">${body}</div>
+    <div class="modal-foot"><button class="btn ghost" data-action="close-modal">关闭</button></div>`, { xwide: true });
 }
 function renderWebBodyHTML() {
   const D = state.discover; const R = state.rec;
@@ -4039,10 +4054,9 @@ function renderWebBodyHTML() {
       <button class="btn primary lg" data-action="discover-search">搜索</button>
     </div>
     <div class="web-tools-row">
-      <div class="source-chips" id="discSites">${sites.map(([k, n]) => `<button class="chip ${D.sites.includes(k) ? 'on' : ''}" data-action="source-toggle" data-site="${k}">${n}</button>`).join('')}${customSources.map(s => `<button class="chip custom-src-chip" data-action="custom-source-open" data-id="${escAttr(s.id)}" title="${escAttr('自定义来源：' + s.url + (/\{q\}|%s/i.test(s.url) ? ' · 使用搜索框关键词' : ''))}">${ic('globe', 12)} ${esc(s.name)}</button>`).join('')}<button class="chip custom-src-manage" data-action="custom-sources">${ic('plus', 12)} 添加来源</button></div>
+      <div class="source-chips" id="discSites">${sites.map(([k, n]) => `<button class="chip ${D.sites.includes(k) ? 'on' : ''}" data-action="source-toggle" data-site="${k}">${n}</button>`).join('')}${customSources.map(s => `<button class="chip custom-src-chip" data-action="custom-source-open" data-id="${escAttr(s.id)}" title="${escAttr('自定义来源：' + s.url + (/\{q\}|%s/i.test(s.url) ? ' · 使用搜索框关键词' : ''))}">${ic('globe', 12)} ${esc(s.name)}</button>`).join('')}<button class="chip custom-src-manage" data-action="custom-sources">${ic('plus', 12)} 添加来源</button><button class="chip gc-trigger-chip" data-action="open-communities" title="全球 Mod 社区直达（中文 / 俄语 / 英文 / 日系）">${ic('globe', 12)} 全球社区 ${modCommunities().length || ''}</button></div>
       <button id="recAutoTransBtn" class="chip rec-toggle ${R.autoTrans ? 'on' : ''}" data-action="rec-auto-trans" title="自动把外文标题和简介翻译为当前界面语言；再点一次可看原文">${ic('globe', 12)} ${transLabel}</button>
     </div>
-    ${renderCommunityPanelHTML()}
     <div id="discStatus">${renderDiscoverStatusHTML()}</div>
     <div id="discResults">${renderDiscoverResultsHTML()}</div>
   </div>`;
@@ -5958,6 +5972,7 @@ document.addEventListener('click', async ev => {
     case 'custom-sources': openCustomSourcesModal(); break;
     case 'custom-source-open': await openCustomSource(el.dataset.id || ''); break;
     case 'community-open': await openCommunity(el.dataset.id || ''); break;
+    case 'open-communities': openCommunitiesModal(); break;
     case 'custom-source-add': {
       const name = (($('#csName') || {}).value || '').trim();
       const url = (($('#csUrl') || {}).value || '').trim();

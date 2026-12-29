@@ -2,7 +2,7 @@
 
 **A local-first, all-in-one Mod manager for Windows — built with first-class support for GTA VI ports and community launchers, and ready for every game in your library.**
 
-[![Version](https://img.shields.io/badge/version-2.3.33-7dd3fc?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.3.34-7dd3fc?style=flat-square)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-60a5fa?style=flat-square)](#english)
 [![License](https://img.shields.io/badge/license-MIT-34d399?style=flat-square)](LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-XxxX0MZ%2FXI--MOD-181717?style=flat-square&logo=github)](https://github.com/XxxX0MZ/XI-MOD)
@@ -233,7 +233,7 @@ XI MOD 是一款 Windows 本地全游戏 Mod 管理器：把智能找 Mod、AI �
 - **深度支持 GTA VI**：识别 VODKA、Vodka Continued、Larp More Better（LMB）、LarpCity / LARP、larp-amd、VODKA-RDNA、MiniXS、VIctory、Darner、VISE、ViceHook、phone-kit、RPF 覆写、Luau 脚本、ASI/DLL Mod、KAW 武器包与社区修改器。
 - **GTA6MOD 中文社区（770 条真实目录）**：gta6mod.cc（毛豆6中文网）已接入来源筛选、中文搜索、详情截图和网盘下载方式，无需 API Key。
 - **3DM MOD站与 Modrinth 实时搜索**：通过官方公开接口实时搜索、查看详情/截图/下载文件——3DM MOD站约 18 万条公开目录（中文关键词优化），Modrinth 官方 API v2 免 Key。
-- **全球 63 个 Mod 社区直达**：内置 63 个主流 Mod 社区与资源站目录，覆盖中文、俄语、英文、日系社区（3DM、踩蘑菇、游侠、9DM、PlayGround、GTAall、LibertyCity.ru、Nexus、ModDB、CurseForge、BOOTH 等）；点击站点会用当前关键词打开站内搜索，已接入的站点直接在 XI MOD 内搜索。
+- **全球 63 个 Mod 社区直达**：Mod 浏览的「来源」栏里有「全球社区 63」按钮，内置 63 个主流 Mod 社区与资源站目录，覆盖中文、俄语、英文、日系社区（3DM、踩蘑菇、游侠、9DM、PlayGround、GTAall、LibertyCity.ru、Nexus、ModDB、CurseForge、BOOTH 等）；点击站点会用当前关键词打开站内搜索，已接入的站点直接在 XI MOD 内搜索。
 - **真实目录，不放假数据**：接入 Nexus Mods、Thunderstore、Modrinth、GameBanana、GitHub、风灵月影修改器，并支持自己的自定义 Mod 站链接。
 - **智能语义搜索**：本地离线理解中文/英文搜索意图，自动扩展同义词、支持拼写容错，按相关度排序而不是只按下载量。
 - **AI 助手能推荐 Mod**：用自然语言提问，直接返回真实目录里可点开的 Mod 卡片，并可一键跳转查看全部结果。
@@ -262,7 +262,7 @@ XI MOD 是一款 Windows 本地全游戏 Mod 管理器：把智能找 Mod、AI �
 
 #### 3. Mod 浏览（原 Mod 推荐）与智能搜索
 
-- **全球 Mod 社区直达**：Mod 浏览页内置 63 个 Mod 社区/资源站，按中文、俄语、全球英文、日系分组；输入关键词后点任意站点即可直达该站搜索结果，已接入的 3DM、Modrinth、GTA6MOD、Nexus、Thunderstore、GameBanana、CurseForge、GitHub 可直接在 XI MOD 内搜索。
+- **全球 Mod 社区直达**：Mod 浏览的「来源」栏里有「全球社区 63」按钮，点开按中文、俄语、全球英文、日系分组列出 63 个 Mod 社区/资源站；输入关键词后点任意站点即可直达该站搜索结果，已接入的 3DM、Modrinth、GTA6MOD、Nexus、Thunderstore、GameBanana、CurseForge、GitHub 可直接在 XI MOD 内搜索。
 - **3DM MOD站实时搜索**：在来源里选中「3DM MOD站」即可实时搜索约 18 万条公开目录；详情页展示介绍、截图和多个下载文件，并可直接加入下载队列。
 - **Modrinth 官方 API**：来源选中「Modrinth」实时搜索项目，详情页列出各版本文件并支持直接下载。
 

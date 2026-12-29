@@ -1,5 +1,23 @@
 # XI MOD 更新说明 / Release Notes
 
+## 2.3.34 更新：全球 Mod 社区入口放进来源栏
+
+### 中文
+
+- **来源栏新增「全球社区」**：Mod 浏览的「来源」筛选行里直接显示 `🌐 全球社区 63` 按钮，位置就在「全部来源」「＋ 添加来源」旁边，不用再往下翻折叠面板。
+- **全球社区弹窗**：点「全球社区」打开分组弹窗，按中文（9）、俄语/独联体（9）、全球/英文（44）、日系（1）列出全部 63 个站；带 ⚡ 的已接入站点会切到 XI MOD 全网搜索直接查，其余站点用当前搜索框关键词打开对应站的站内搜索。
+- **全网搜索同步入口**：全网搜索的站点栏也加了「全球社区」按钮，和 Mod 浏览共用同一份 63 站目录。
+- **关键词联动**：在 Mod 浏览输入的关键词会自动带进社区搜索；点 3DM、Modrinth、GTA6MOD、Nexus、Thunderstore、GameBanana、CurseForge 等已接入站点时，会直接跳到全网搜索并带上该关键词。
+- **修复 3DM / Modrinth 搜索结果串游戏**：之前 3DM 实时搜索没有按游戏过滤，选着 GTA VI 也会返回 3DM 全站的其它游戏 Mod，卡片还把没有游戏归属的条目硬标成 GTA VI。现在 3DM 搜索会按所选游戏自动匹配 3DM 的 `gameId` 分区（如 Skyrim、赛博朋克2077、GTA V 等），没有对应分区（例如 GTA VI）就返回 0 条并提示，不再混入其它游戏；Modrinth 只保留 Minecraft 分区，其它游戏自动过滤。卡片上的游戏名改为显示条目真实所属游戏，不再统一回退成 GTA VI。
+
+### English
+
+- **Global communities in the source bar**: the Mod Browser source row now has a `🌐 全球社区 63` button right next to “All Sources” and “＋ Add Source”, instead of hiding the directory in a collapsible panel below.
+- **Community modal**: clicking it opens a grouped modal with all 63 sites — Chinese (9), Russian/CIS (9), Global/English (44), Japanese (1). ⚡ integrated sites switch to XI MOD web search; the rest open the site's own search using the current keyword.
+- **Web search parity**: the web search source row also has the Global Communities button and shares the same 63-site directory.
+- **Keyword handoff**: the Mod Browser query carries into community search; clicking integrated sites (3DM, Modrinth, GTA6MOD, Nexus, Thunderstore, GameBanana, CurseForge) jumps to web search with that keyword.
+- **Fixed cross-game leakage in 3DM / Modrinth results**: 3DM live search previously ignored the selected game, so picking GTA VI still returned all-game 3DM entries and cards fell back to labelling them “GTA VI”. 3DM search now resolves the selected game to its real 3DM `gameId` partition (Skyrim, Cyberpunk 2077, GTA V, etc.); games without a partition (such as GTA VI) return 0 results with an explanation instead of mixing in other games. Modrinth is limited to Minecraft and filters out other games. Cards now show each item's actual game instead of falling back to GTA VI.
+
 ## 2.3.33 更新：3DM / Modrinth 实时搜索、全球 63 个 Mod 社区直达与导航更名
 
 ### 中文
