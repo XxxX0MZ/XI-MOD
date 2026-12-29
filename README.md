@@ -2,7 +2,7 @@
 
 **A local-first, all-in-one Mod manager for Windows — built with first-class support for GTA VI ports and community launchers, and ready for every game in your library.**
 
-[![Version](https://img.shields.io/badge/version-2.3.32-7dd3fc?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.3.33-7dd3fc?style=flat-square)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-60a5fa?style=flat-square)](#english)
 [![License](https://img.shields.io/badge/license-MIT-34d399?style=flat-square)](LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-XxxX0MZ%2FXI--MOD-181717?style=flat-square&logo=github)](https://github.com/XxxX0MZ/XI-MOD)
@@ -23,6 +23,8 @@ No XI MOD account is required. Settings, catalogs, comments, backups, and Mod fi
 
 - **GTA VI first-class support** — recognizes VODKA, Vodka Continued, Larp More Better (LMB), LarpCity / LARP, larp-amd, VODKA-RDNA, MiniXS, VIctory, Darner, VISE, ViceHook, phone-kit, RPF overrides, Luau scripts, ASI/DLL Mods, KAW packs, and community trainers.
 - **GTA6MOD Chinese community built in** — 770 real entries from gta6mod.cc (毛豆6中文网) with source filters, Chinese search, detail screenshots, and cloud-drive links; no API key needed.
+- **3DM MOD Station & Modrinth live search** — real-time search, detail pages, screenshots and download links through public APIs: 3DM MOD Station (~180k public entries, Chinese searches) and Modrinth (official API v2, no key required).
+- **Global Mod community directory (63 sites)** — a built-in directory of 63 mainstream Mod communities and resource sites across Chinese, Russian, English and Japanese communities (3DM, Caimogu, Ali213, 9DM, PlayGround, GTAall, LibertyCity.ru, Nexus, ModDB, CurseForge, BOOTH, etc.); click a site to open its own search results with the current query, and integrated sources search directly inside XI MOD.
 - **Automatic keyword translation** — type a query in Chinese, Japanese, Korean, Russian, Spanish, French, German, Portuguese, Italian, etc. and XI MOD translates it to English before searching, across all games (not only GTA VI), with a local gaming glossary plus online fallback.
 - **Real catalogs, not placeholders** — pulls from Nexus Mods, Thunderstore, Modrinth, GameBanana, GitHub, FLiNG Trainer, and your own custom source links.
 - **Intelligent semantic search** — local offline query understanding expands Chinese/English intent, tolerates spelling mistakes, and ranks results by relevance instead of raw popularity.
@@ -129,7 +131,7 @@ No XI MOD account is required. Settings, catalogs, comments, backups, and Mod fi
 
 ### Download and launch
 
-1. Download the latest release ZIP and extract it to an empty folder, for example `D:\XI-MOD-2.3.32`. Avoid Desktop and system directories.
+1. Download the latest release ZIP and extract it to an empty folder, for example `D:\XI-MOD-2.3.33`. Avoid Desktop and system directories.
 2. Double-click **`XI MOD.exe`**.
 3. The launcher starts the bundled `runtime\node.exe` service (listening only on `127.0.0.1`) and opens the UI in a WebView2 / Edge window.
 4. Closing the window stops the app and the local service.
@@ -229,6 +231,9 @@ XI MOD 是一款 Windows 本地全游戏 Mod 管理器：把智能找 Mod、AI �
 ### 核心亮点
 
 - **深度支持 GTA VI**：识别 VODKA、Vodka Continued、Larp More Better（LMB）、LarpCity / LARP、larp-amd、VODKA-RDNA、MiniXS、VIctory、Darner、VISE、ViceHook、phone-kit、RPF 覆写、Luau 脚本、ASI/DLL Mod、KAW 武器包与社区修改器。
+- **GTA6MOD 中文社区（770 条真实目录）**：gta6mod.cc（毛豆6中文网）已接入来源筛选、中文搜索、详情截图和网盘下载方式，无需 API Key。
+- **3DM MOD站与 Modrinth 实时搜索**：通过官方公开接口实时搜索、查看详情/截图/下载文件——3DM MOD站约 18 万条公开目录（中文关键词优化），Modrinth 官方 API v2 免 Key。
+- **全球 63 个 Mod 社区直达**：内置 63 个主流 Mod 社区与资源站目录，覆盖中文、俄语、英文、日系社区（3DM、踩蘑菇、游侠、9DM、PlayGround、GTAall、LibertyCity.ru、Nexus、ModDB、CurseForge、BOOTH 等）；点击站点会用当前关键词打开站内搜索，已接入的站点直接在 XI MOD 内搜索。
 - **真实目录，不放假数据**：接入 Nexus Mods、Thunderstore、Modrinth、GameBanana、GitHub、风灵月影修改器，并支持自己的自定义 Mod 站链接。
 - **智能语义搜索**：本地离线理解中文/英文搜索意图，自动扩展同义词、支持拼写容错，按相关度排序而不是只按下载量。
 - **AI 助手能推荐 Mod**：用自然语言提问，直接返回真实目录里可点开的 Mod 卡片，并可一键跳转查看全部结果。
@@ -255,7 +260,11 @@ XI MOD 是一款 Windows 本地全游戏 Mod 管理器：把智能找 Mod、AI �
 - 游戏按需精校，不会套通用模板，也不会在未精校时偷偷写入 Mod 目录。
 - GTA VI 沿用已验证的内置深度预设（100% 置信度）。
 
-#### 3. Mod 推荐与智能搜索
+#### 3. Mod 浏览（原 Mod 推荐）与智能搜索
+
+- **全球 Mod 社区直达**：Mod 浏览页内置 63 个 Mod 社区/资源站，按中文、俄语、全球英文、日系分组；输入关键词后点任意站点即可直达该站搜索结果，已接入的 3DM、Modrinth、GTA6MOD、Nexus、Thunderstore、GameBanana、CurseForge、GitHub 可直接在 XI MOD 内搜索。
+- **3DM MOD站实时搜索**：在来源里选中「3DM MOD站」即可实时搜索约 18 万条公开目录；详情页展示介绍、截图和多个下载文件，并可直接加入下载队列。
+- **Modrinth 官方 API**：来源选中「Modrinth」实时搜索项目，详情页列出各版本文件并支持直接下载。
 
 - **库内推荐**：按游戏、主分类、标签、来源、收藏、已安装、有封面、可直下筛选本地 Mod 目录。
 - **智能语义搜索**：本地离线搜索引擎把中文/英文自然表达扩展为站内可匹配词。例如：`画质提升` → graphics / visual / lighting / reflection / texture；`帧数` → performance / fps / dlss / optiscaler；`涩涩` → 18+ / adult / nsfw；`地图追踪` → map / marker / tracker；`手机` → phone / phone-kit / mobile / app；`载具` → vehicle / car / motorcycle / driving。
@@ -333,7 +342,7 @@ XI MOD 是一款 Windows 本地全游戏 Mod 管理器：把智能找 Mod、AI �
 
 ### 下载与启动
 
-1. 下载最新发布压缩包并解压到一个空文件夹，例如 `D:\XI-MOD-2.3.32`，不要放在桌面或系统目录。
+1. 下载最新发布压缩包并解压到一个空文件夹，例如 `D:\XI-MOD-2.3.33`，不要放在桌面或系统目录。
 2. 双击 **`XI MOD.exe`**。
 3. 启动器会启动随包附带的本地服务 `runtime\node.exe`（只监听 `127.0.0.1`），并打开 WebView2 / Edge 窗口。
 4. 关闭窗口后应用和本地服务会一起退出。

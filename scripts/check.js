@@ -98,5 +98,17 @@ try {
   else ok('catalog/app-meta.json githubRepo=' + (repo || '(empty · 由 Actions 发布时写入)'));
 } catch (e) { fail('catalog/app-meta.json invalid: ' + e.message); }
 
+// 3.6) Global mod community directory + nav label
+try {
+  const comm = JSON.parse(fs.readFileSync(path.join(ROOT, 'catalog', 'mod-communities.json'), 'utf8'));
+  const arr = Array.isArray(comm.items) ? comm.items : [];
+  const ids = new Set(arr.map(x => x && x.id).filter(Boolean));
+  if (arr.length < 50) fail(`catalog/mod-communities.json only ${arr.length} entries (need >= 50)`);
+  else if (ids.size !== arr.length) fail('catalog/mod-communities.json contains duplicate ids');
+  else ok(`catalog/mod-communities.json ${arr.length} communities (${arr.filter(x => x.integrated).length} integrated)`);
+} catch (e) { fail('catalog/mod-communities.json invalid: ' + e.message); }
+if (!html.includes('>Mod 浏览<')) fail('public/v2.html nav label should be Mod 浏览');
+else ok('public/v2.html nav label = Mod 浏览');
+
 if (failed) { console.error(`\n${failed} check(s) failed`); process.exit(1); }
 console.log('\nAll checks passed');

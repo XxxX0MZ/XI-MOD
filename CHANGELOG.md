@@ -1,5 +1,25 @@
 # XI MOD 更新说明 / Release Notes
 
+## 2.3.33 更新：3DM / Modrinth 实时搜索、全球 63 个 Mod 社区直达与导航更名
+
+### 中文
+
+- **3DM MOD站实时接入**：通过 3DM 公开接口实时搜索约 18 万条公开目录（支持中文关键词），详情页显示介绍、截图、版本与多个下载文件，可直接加入 XI MOD 下载队列；来源筛选新增「3DM MOD站」。
+- **Modrinth 官方 API 接入**：免 Key 实时搜索 Modrinth 全站项目，详情页显示项目介绍、截图、各版本文件与官方 CDN 直链，可直接下载导入；来源筛选新增「Modrinth」。
+- **全球 63 个 Mod 社区直达**：Mod 浏览页新增可折叠社区面板，按中文（9）、俄语/独联体（9）、全球/英文（44）、日系（1）分组，覆盖 3DM、GTA6MOD、踩蘑菇、游侠、9DM、MC百科、其乐、PlayGround.ru、GTAall、LibertyCity.ru、GTAViceCity.ru、AP-PRO、WGMods、SPT Hub、Nexus、ModDB、CurseForge、Modrinth、Thunderstore、mod.io、Steam 创意工坊、GitHub、Planet Minecraft、Mod The Sims、LoversLab、AFK Mods、WoWInterface、ESOUI、Overtake.gg、Flightsim.to、BeamNG、SpigotMC、Factorio、Paradox Mods、ETS2.lt、Doomworld、BOOTH 等；点一下即可用当前关键词打开该站搜索，已接入的站点直接在 XI MOD 内搜索。
+- **全部来源置顶补充**：在「全部来源」搜索时，会同时查询 3DM 与 Modrinth 并把实时结果置顶；搜索关键词自动翻译继续对全球站点生效（中文站优先用原词，英文站用翻译后的英文）。
+- **导航更名**：「Mod 推荐」正式更名为「Mod 浏览」（顶部侧栏、底部移动导航与手柄提示同步更新）。
+- **版本号**：升至 2.3.33。
+
+### English
+
+- **3DM MOD Station live integration**: searches roughly 180,000 public entries in real time via 3DM's public API (optimized for Chinese queries); the detail modal shows description, screenshots, version and multiple download files, and files can be queued directly in XI MOD. A new “3DM MOD站” source filter is available.
+- **Modrinth official API**: keyless real-time search over Modrinth projects; detail modal shows description, gallery, version files and official CDN direct links that can be downloaded and imported directly. A new “Modrinth” source filter is available.
+- **Global directory of 63 Mod communities**: the Mod Browser page now includes a collapsible community panel grouped into Chinese (9), Russian/CIS (9), Global/English (44) and Japanese (1), covering 3DM, GTA6MOD, Caimogu, Ali213, 9DM, MCMOD, Keylol, PlayGround.ru, GTAall, LibertyCity.ru, GTAViceCity.ru, AP-PRO, WGMods, SPT Hub, Nexus, ModDB, CurseForge, Modrinth, Thunderstore, mod.io, Steam Workshop, GitHub, Planet Minecraft, Mod The Sims, LoversLab, AFK Mods, WoWInterface, ESOUI, Overtake.gg, Flightsim.to, BeamNG, SpigotMC, Factorio, Paradox Mods, ETS2.lt, Doomworld, BOOTH and more. One click opens that site's search results with the current query; integrated sites are searched directly inside XI MOD.
+- **Live results on top in All Sources**: searching under “All Sources” also queries 3DM and Modrinth and places their live results first; automatic keyword translation continues to apply globally (Chinese sites prefer the original query, English sites use the translated English query).
+- **Navigation rename**: “Mod 推荐” is now “Mod 浏览” (top dock, mobile bottom navigation, and gamepad toast updated).
+- **Version**: bumped to 2.3.33.
+
 ## 2.3.32 更新：智能启动器/前置检测、GTA6MOD 中文社区接入与全游戏搜索关键词自动翻译
 
 ### 中文
