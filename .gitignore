@@ -24,3 +24,4 @@ desktop.ini
 .vscode/
 *.local
 npm-debug.log*
+_test/

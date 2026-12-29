@@ -1,5 +1,23 @@
 # XI MOD 更新说明 / Release Notes
 
+## 2.4.0 更新：液态玻璃新界面 · 六套 Vice Glass 主题 · Mod 卡片视图
+
+### 中文
+
+- **全新 Liquid Glass 界面语言**：接入开源项目 `fangzhouxiaohai/liquid-glass-ui` 的离线 CSS/JS 与光源跟随模块，统一重画导航 Dock、搜索栏、按钮、设置卡片、Mod 卡片、详情弹窗、列表和侧栏面板；玻璃高光随鼠标移动实时变化，保留圆润的 24–30px 大圆角与克制高光。
+- **六套 Vice Glass 配套色调主题**：设置 → 外观与主题新增「黑曜香槟」「夜海铂金」「极地冰蓝」「暮光紫晶」「深林翡翠」「赤霞熔岩」，每套都有独立背景、玻璃染色、边框高光、强调色和主题卡片预览；点一下立即切换并持久化，支持主题切换扫光动画。
+- **Mod 管理新增卡片 / 列表视图切换**：默认卡片视图，大卡片展示名称、版本、分类、简介、启停状态、查毒状态和快捷开关；可一键切换到紧凑列表，选择会记住。切换时卡片错峰弹入、列表逐行滑入，并带按压回弹和悬停上浮。
+- **点开卡片查看详情或原站**：点击卡片打开 Mod 详情弹窗，显示简介、功能特性、使用提示、安装位置、查毒状态；有原站记录的显示「打开原站 / 复制链接」，本地扫描的提供「在 Mod 浏览中查找原站」。卡片右上角也提供原站快捷按钮。
+- **动画与无障碍**：补充主题切换、视图切换、卡片入场、弹窗和按钮按压动画，同时支持「减少动画」设置与系统 `prefers-reduced-motion`。
+
+### English
+
+- **New Liquid Glass interface language**: integrated the open-source `fangzhouxiaohai/liquid-glass-ui` CSS/JS and light-source follower, redesigning the dock, search bar, buttons, settings cards, Mod cards, detail modal, list rows and side panels with live specular highlights and 24–30px rounded glass surfaces.
+- **Six Vice Glass colour themes**: Obsidian Champagne, Pearl Tide, Arctic Ice, Dusk Amethyst, Emerald Noir and Ember Sunset — each with its own background, glass tint, edge highlight, accent palette and preview card; applies instantly, persists, and plays a glass sweep transition.
+- **Mod card/list view toggle**: cards are the default view with name, version, category, summary, enabled state, antivirus state and quick switch; a compact list view is one click away and remembered. Cards stagger in and list rows slide in with spring hover/press feedback.
+- **Click a card for details or the original site**: opens a Mod detail modal with summary, features, usage tips, install paths and antivirus status; shows “Open original site / Copy link” when a source URL exists, or “Find original site in Mod Browser” for locally scanned entries. A quick original-site button also sits on the card.
+- **Motion and accessibility**: added theme-switch, view-switch, card entrance, modal and button-press animations, with support for the app's Reduce Motion setting and `prefers-reduced-motion`.
+
 ## 2.3.34 更新：全球 Mod 社区入口放进来源栏
 
 ### 中文

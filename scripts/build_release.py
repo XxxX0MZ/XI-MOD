@@ -119,7 +119,7 @@ def main():
     os.makedirs(stage, exist_ok=True)
 
     # 程序文件（白名单，不碰 data/ 与任何本机运行产物）
-    for f in ("server.js", "package.json", "README.md", "LICENSE", "CONTRIBUTING.md", "SECURITY.md", "OPEN_SOURCE.md", ".gitignore"):
+    for f in ("server.js", "package.json", "README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "OPEN_SOURCE.md", ".gitignore"):
         src = os.path.join(ROOT, f)
         if os.path.exists(src):
             shutil.copy2(src, os.path.join(stage, f))

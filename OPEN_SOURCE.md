@@ -19,6 +19,10 @@
 
 提交前建议在干净克隆上运行 `npm run check`，并再用 `git status` 确认 `data/` 等目录没有被加入暂存区。仓库根目录外的旧 `VI MOD.exe` 已移出，不再随源码发布。
 
+## 一点五、第三方开源组件
+
+- **liquid-glass-ui v1.1.2** — 上游仓库 `https://github.com/fangzhouxiaohai/liquid-glass-ui`。XI MOD 2.4.0 在 `public/vendor/liquid-glass-ui/` 中内置其构建产物 `liquid-glass.css` 与 `liquid-glass.js`（未修改源码），用于液态玻璃材质、弹簧动效与鼠标光源跟随。上游仓库当前未附独立 LICENSE 文件，本项目仅按原样引用并在此注明来源；如后续上游补充许可证，以该许可证为准。
+
 ## 二、如何发布新版本（更新推送链路）
 
 1. 修改 `package.json`、`server.js` 的 `APP_VERSION`、`lib/v2.js` 的 `V2_APP_VERSION`、`public/v2.html` 标题及静态资源查询串、`launcher/ViceModLauncher.cs` 的 `AppVersion` 与程序集版本为同一版本号（如 `2.3.12`），在 Windows 上用 `scripts\build_launcher.ps1` 重新编译 `XI MOD.exe`，提交并推送。

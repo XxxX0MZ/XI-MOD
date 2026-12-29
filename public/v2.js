@@ -23,9 +23,18 @@ const SETTINGS_PALETTE = { primary: '#a8b8ff', secondary: '#e2a6ff', accent: '#f
 const THEME_SKIN_PALETTES = {
   christmas: { primary: '#ffd27a', secondary: '#7be3b0', accent: '#ff6b6b', deep: '#03131b', mid: '#08212e', onPrimary: '#1a1202' },
   spring: { primary: '#ffd166', secondary: '#ff6b6b', accent: '#ffd9a3', deep: '#1a080c', mid: '#2a1014', onPrimary: '#241203' },
+  obsidian: { primary: '#d8b889', secondary: '#8b9bb8', accent: '#b98568', deep: '#08090c', mid: '#11131a', onPrimary: '#15100a' },
+  pearl: { primary: '#e6edf5', secondary: '#8eb7cf', accent: '#d5958c', deep: '#05080f', mid: '#0b1420', onPrimary: '#07111d' },
+  arctic: { primary: '#bfe0f2', secondary: '#7ea8c4', accent: '#d9e8f0', deep: '#050b12', mid: '#0c1824', onPrimary: '#061018' },
+  amethyst: { primary: '#d3b7e8', secondary: '#9a86c7', accent: '#e6b08f', deep: '#0b0712', mid: '#171024', onPrimary: '#120a1a' },
+  emerald: { primary: '#a9d6c2', secondary: '#5f9f92', accent: '#d8bf93', deep: '#05100d', mid: '#0c1d18', onPrimary: '#04110d' },
+  ember: { primary: '#e7b28a', secondary: '#b86f5e', accent: '#f0c98f', deep: '#100907', mid: '#1e1210', onPrimary: '#1a0e08' },
 };
-const THEME_SKIN_NAMES = { default: '默认玻璃', christmas: '圣诞主题', spring: '新春主题', 'custom-color': '自定义背景色', 'custom-image': '自定义图片', wallpaper: '桌面壁纸' };
-const THEME_BG_SKINS = ['christmas', 'spring', 'custom-color', 'custom-image', 'wallpaper'];
+const THEME_SKIN_NAMES = {
+  default: '默认玻璃', christmas: '圣诞主题', spring: '新春主题', 'custom-color': '自定义背景色', 'custom-image': '自定义图片', wallpaper: '桌面壁纸',
+  obsidian: '黑曜香槟', pearl: '夜海铂金', arctic: '极地冰蓝', amethyst: '暮光紫晶', emerald: '深林翡翠', ember: '赤霞熔岩',
+};
+const THEME_BG_SKINS = ['christmas', 'spring', 'custom-color', 'custom-image', 'wallpaper', 'obsidian', 'pearl', 'arctic', 'amethyst', 'emerald', 'ember'];
 function currentThemeSkin() { const s = String((boot.settings && boot.settings.themeSkin) || 'default'); return THEME_SKIN_NAMES[s] ? s : 'default'; }
 function isBgSkin(skin) { return THEME_BG_SKINS.includes(skin || currentThemeSkin()); }
 function themeSkinPalette() { const skin = currentThemeSkin(); return THEME_SKIN_PALETTES[skin] || null; }
@@ -34,6 +43,7 @@ const state = {
   nav: 'library', gameId: null, tab: 'overview',
   libFilter: 'all', libCat: 'all', libQuery: '', libSort: 'default',
   theme: 'dark',
+  modView: (() => { try { return localStorage.getItem('xi_mod_view') === 'list' ? 'list' : 'card'; } catch { return 'card'; } })(),
   rec: { tab: 'lib', q: '', game: '', source: 'all', group: 'all', tag: 'all', category: 'all', section: 'all', sort: 'hot', favorite: false, installed: false, coverOnly: false, directOnly: false, live: false, page: 1, pageSize: 48, pageSizeOpen: false, data: null, loading: false, error: '', selectedId: '', detail: null, detailLoading: false, trans: '', transLoading: false, showOrig: false, liveLoading: false, seq: 0, focus: false, expandGroup: 'all', tagsOpen: false, autoTrans: (() => { try { return localStorage.getItem('xi_auto_translate_mods') !== '0'; } catch { return true; } })(), transBusy: false, transDone: 0, transTotal: 0, transErr: '', transSig: '' },
   sync: { status: null, loading: false, starting: false, pollTimer: null, lastAt: 0 },
   life: { records: null, updates: null, loading: false },
@@ -202,6 +212,11 @@ function applyThemeSkin(skin) {
     rootEl.style.removeProperty('--skin-bg-image');
     rootEl.style.removeProperty('--skin-bg-color');
   }
+  if (rootEl.dataset.xiSkinInit === '1' && !state.reduceMotion) {
+    rootEl.classList.remove('xi-theme-swap'); void rootEl.offsetWidth; rootEl.classList.add('xi-theme-swap');
+    clearTimeout(applyThemeSkin._t); applyThemeSkin._t = setTimeout(() => rootEl.classList.remove('xi-theme-swap'), 700);
+  }
+  rootEl.dataset.xiSkinInit = '1';
 }
 function applyUiOpacity(val) {
   const n = Math.max(50, Math.min(100, Math.round(Number(val) || 100)));
@@ -710,9 +725,9 @@ function bindLibraryHover() {
     card.addEventListener('mouseenter', () => {
       const g = gameById(card.dataset.id); if (!g) return;
       rootEl.style.setProperty('--card-hover-color', g.palette.primary);
-      if (!state.reduceMotion) setAmbient(g.palette, false);
+      if (!state.reduceMotion) setAmbient(themeSkinPalette() || g.palette, false);
     });
-    card.addEventListener('mouseleave', () => { if (!state.reduceMotion) setAmbient(DEFAULT_PALETTE, false); });
+    card.addEventListener('mouseleave', () => { if (!state.reduceMotion) setAmbient(themeSkinPalette() || DEFAULT_PALETTE, false); });
   });
 }
 function afterLibraryRender() {
@@ -950,7 +965,7 @@ async function renderTopic() {
   const game = resp.game; const profile = resp.profile || null;
   if (stale()) return;
   state.topic = { game, profile, prereqs: null, mods: null, saves: null, launcher: null, progress: null };
-  if (!sh) setAmbient(game.palette);
+  if (!sh) setAmbient(themeSkinPalette() || game.palette);
   const jobs = [
     api('/api/v2/games/' + encodeURIComponent(id) + '/prereqs').catch(e => ({ items: [], error: e.message })),
     api('/api/v2/games/' + encodeURIComponent(id) + '/mods').catch(e => ({ mods: [], counts: {}, error: e.message })),
@@ -962,7 +977,7 @@ async function renderTopic() {
   // 共享封面还在飞时先不替换骨架，避免目标封面被换掉造成跳变
   if (flight) { try { await flight; } catch {} }
   if (stale()) return;
-  setAmbient(game.palette);
+  setAmbient(themeSkinPalette() || game.palette);
   view.innerHTML = renderTopicHTML();
   const pg2 = view.querySelector('.page'); if (pg2) { pg2.classList.add('topic-reveal'); if (sh) pg2.classList.add('shared-enter'); }
   const tp = $('#topicPanel'); if (tp && !state.reduceMotion) tp.classList.add('panel-in');
@@ -1220,6 +1235,26 @@ async function saveSteamConfig() {
     const panel = $('#topicPanel'); if (panel && state.tab === 'progress' && state.topic) panel.innerHTML = renderProgressPanel(state.topic.game);
   } catch (e) { toast('保存失败：' + e.message, 'err'); }
 }
+function xiModCardHTML(g, m, idx, locked) {
+  const avTone = m.av ? escAttr(m.av.statusTone || avToneFor(m.av.status)) : '';
+  const desc = m.summary || m.typeLabel || m.category || '本地 Mod，点击卡片查看详情与原站入口';
+  return `<article class="xi-mod-card ${m.enabled ? '' : 'off'}" style="--i:${idx}" data-action="xi-mod-open" data-game="${escAttr(g.id)}" data-mod="${escAttr(m.id)}" role="button" tabindex="0" aria-label="查看 ${escAttr(m.name)} 详情">
+    <div class="xi-mod-card-top">
+      <span class="xi-mod-ico">${ic('cube', 18)}</span>
+      <span class="pill ${m.enabled ? 'ok' : ''}">${m.enabled ? '已启用' : '已停用'}</span>
+      ${m.sourceUrl ? `<button class="xi-card-origin" data-action="open-url" data-url="${escAttr(m.sourceUrl)}" title="打开原站（${escAttr(m.sourceName || m.sourceUrl)}）" aria-label="打开 ${escAttr(m.name)} 原站">${ic('external', 13)}</button>` : ''}
+      <button class="switch ${m.enabled ? 'on' : ''} ${locked ? 'busy' : ''}" data-action="${locked ? 'need-calibrate' : 'toggle-mod'}" data-id="${escAttr(g.id)}" data-mod="${escAttr(m.id)}" data-enabled="${m.enabled ? '0' : '1'}" role="switch" aria-checked="${m.enabled ? 'true' : 'false'}" aria-label="切换 ${escAttr(m.name)}"></button>
+    </div>
+    <h4>${esc(m.name)}${m.version ? ` <span class="pill">v${esc(m.version)}</span>` : ''}</h4>
+    <div class="xi-mod-cat">${esc(m.category || m.typeLabel || 'Mod')}${m.author ? ' · ' + esc(m.author) : ''}</div>
+    <p class="xi-mod-desc">${esc(desc)}</p>
+    <div class="xi-mod-card-foot">
+      ${m.av ? `<button class="pill av-pill ${avTone}" data-action="xi-av-result" data-game="${escAttr(g.id)}" data-mod="${escAttr(m.id)}" title="点击查看上次查毒报告">${ic('shield', 11)} ${esc(m.av.statusLabel)}</button>` : `<span class="pill av-pill none">未查毒</span>`}
+      <button class="btn small ghost av-btn" data-action="xi-av-scan" data-game="${escAttr(g.id)}" data-mod="${escAttr(m.id)}" data-name="${escAttr(m.name)}" title="检测该 Mod">${ic('shield', 12)} ${m.av ? '重查' : '查毒'}</button>
+      <span class="xi-card-hint">详情 / 原站 →</span>
+    </div>
+  </article>`;
+}
 function renderModsPanel(g, profile, modsData) {
   const mods = modsData.mods || [];
   const counts = modsData.counts || { total: mods.length, enabled: mods.filter(m => m.enabled).length };
@@ -1234,7 +1269,8 @@ function renderModsPanel(g, profile, modsData) {
   const missingExe = !!(currentGameDir && !g.exePath && !locked);
   const entryPreview = diag && Array.isArray(diag.entries) ? diag.entries.slice(0, 10).map(e => e.name + (e.isDir ? '/' : '')).join('、') : '';
   const scanNote = scan ? ` · 上次扫描 ${esc(new Date(scan.at).toLocaleTimeString('zh-CN', { hour12: false }))}，发现 ${scan.total} 个` : '';
-  const rows = mods.map(m => `<div class="list-row">
+  const modView = state.modView === 'list' ? 'list' : 'card';
+  const rows = mods.map((m, idx) => `<div class="list-row" style="--i:${idx}" data-action="xi-mod-open" data-game="${escAttr(g.id)}" data-mod="${escAttr(m.id)}" role="button" tabindex="0">
     <span class="row-icon">${ic('cube', 17)}</span>
     <div class="row-main"><div class="row-title">${esc(m.name)} ${m.version ? `<span class="pill">v${esc(m.version)}</span>` : ''}</div><div class="row-sub">${esc(m.summary || m.category || '')}</div></div>
     <div class="row-side av-row-side">${m.av ? `<button class="pill av-pill ${escAttr(m.av.statusTone || avToneFor(m.av.status))}" data-action="xi-av-result" data-game="${escAttr(g.id)}" data-mod="${escAttr(m.id)}" title="点击查看上次查毒报告">${ic('shield', 12)} ${esc(m.av.statusLabel)}</button>` : `<span class="pill av-pill none">未查毒</span>`}
@@ -1242,10 +1278,19 @@ function renderModsPanel(g, profile, modsData) {
       <span class="pill ${m.enabled ? 'ok' : ''}">${m.enabled ? '已启用' : '已停用'}</span>
       <button class="switch ${m.enabled ? 'on' : ''} ${locked ? 'busy' : ''}" data-action="${locked ? 'need-calibrate' : 'toggle-mod'}" data-id="${escAttr(g.id)}" data-mod="${escAttr(m.id)}" data-enabled="${m.enabled ? '0' : '1'}" role="switch" aria-checked="${m.enabled ? 'true' : 'false'}" aria-label="切换 ${escAttr(m.name)}"></button>
     </div></div>`).join('');
+  const cards = mods.map((m, idx) => xiModCardHTML(g, m, idx, locked)).join('');
+  const viewToggle = `<div class="xi-view-toggle" role="group" aria-label="切换 Mod 视图">
+    <button class="xi-view-btn ${modView === 'card' ? 'on' : ''}" data-action="mod-view-set" data-view="card" aria-pressed="${modView === 'card'}" title="卡片视图：大卡片展示，点击查看详情或原站"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>卡片</button>
+    <button class="xi-view-btn ${modView === 'list' ? 'on' : ''}" data-action="mod-view-set" data-view="list" aria-pressed="${modView === 'list'}" title="列表视图：紧凑列表，点击查看详情"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>列表</button>
+  </div>`;
+  const bodyHTML = modView === 'card'
+    ? `<div class="xi-mod-grid" id="xiModGrid">${cards || `<div class="xi-mod-empty">没有扫描到 Mod 入口。${scannedDirs ? `已扫描目录：${esc(scannedDirs)}。` : ''}</div>`}</div>`
+    : `<div class="list-rows xi-mod-list" id="xiModList">${rows || `<div class="empty-row">没有扫描到 Mod 入口。<br>${scannedDirs ? `已扫描目录：${esc(scannedDirs)}。把 Mod 放进去后点「重新扫描」。` : `没有找到 mods / plugins / scripts 目录${currentGameDir ? `（已检查游戏目录：${esc(currentGameDir)}）` : ''}。${g.id === 'gta6' ? '先到「路径与适配」确认游戏目录，并安装 VODKA 或 VISE 加载器。' : '先确认游戏目录后再重新扫描。'}`}</div>`}</div>`;
   return `${locked ? calibBannerHTML(g, profile) : ''}
   <div class="section-head">
     <div><h3 class="section-title">Mod 管理</h3><p class="section-desc">${counts.total || 0} 个入口 · 已启用 ${counts.enabled || 0} · 已停用 ${(counts.disabled != null ? counts.disabled : Math.max(0, (counts.total || 0) - (counts.enabled || 0)))}${locked ? ' · 精校后解锁启停与写入' : ''}${scanNote}</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="xi-mod-toolbar">
+      ${viewToggle}
       ${existingDir ? `<button class="btn small" data-action="open-dir" data-dir="${escAttr(existingDir)}" title="${escAttr(existingDir)}">${ic('folder', 14)} ${openDirLabel}</button>` : ''}
       <button class="btn small ghost" data-action="xi-life-open" data-id="${escAttr(g.id)}" title="查看安装记录、可更新版本与回滚快照">${ic('shield', 14)} 更新与回滚</button>
       <button class="btn small ghost" data-action="xi-col-open" title="管理 Mod 集合、加载顺序与分享码">${ic('cube', 14)} 集合与顺序</button>
@@ -1254,8 +1299,55 @@ function renderModsPanel(g, profile, modsData) {
   </div>
   ${missingExe ? `<div class="calib-banner" style="margin-bottom:14px"><span class="cb-icon">${ic('warn', 18)}</span><div class="grow"><b>没有在 ${esc(currentGameDir)} 里找到游戏启动文件</b><small>当前目录${diag ? `共 ${diag.entryCount} 项` : ''}：${entryPreview ? esc(entryPreview) : '空目录'}${diag && diag.entryCount > 10 ? ' 等' : ''}。游戏目录要选到包含 GTA6.exe 或 game_scarlett_master.exe 的那一层；保存路径后会自动重新识别。</small></div><button class="btn small soft" data-action="go-tab" data-tab="adapter">去路径与适配</button>${currentGameDir ? `<button class="btn small ghost" data-action="open-dir" data-dir="${escAttr(currentGameDir)}">打开当前目录</button>` : ''}</div>` : ''}
   ${locked ? '' : avBarHTML(g, mods, modsData.antivirus)}
-  ${locked ? '' : `<div class="list-rows">${rows || `<div class="empty-row">没有扫描到 Mod 入口。<br>${scannedDirs ? `已扫描目录：${esc(scannedDirs)}。把 Mod 放进去后点「重新扫描」。` : `没有找到 mods / plugins / scripts 目录${currentGameDir ? `（已检查游戏目录：${esc(currentGameDir)}）` : ''}。${g.id === 'gta6' ? '先到「路径与适配」确认游戏目录，并安装 VODKA 或 VISE 加载器。' : '先确认游戏目录后再重新扫描。'}`}</div>`}</div>`}
+  ${locked ? '' : bodyHTML}
   ${locked ? `<div class="empty" style="margin-top:16px"><b>完成精校后显示 Mod 列表</b>${mods.length ? `已找到 ${mods.length} 个候选入口。` : '完成精校后会扫描 Mod 目录。'}</div>` : ''}`;
+}
+/* ------------------------- Mod 卡片详情 / 原站入口 ------------------------- */
+function xiModDetailHTML(g, m) {
+  const avTone = m.av ? escAttr(m.av.statusTone || avToneFor(m.av.status)) : '';
+  const features = Array.isArray(m.features) ? m.features.filter(Boolean).slice(0, 8) : [];
+  const usage = Array.isArray(m.usage) ? m.usage.filter(Boolean).slice(0, 6) : [];
+  const paths = Array.isArray(m.paths) && m.paths.length ? m.paths : (m.abs ? [m.abs] : []);
+  const src = String(m.sourceUrl || '').trim();
+  const srcName = m.sourceName || (src ? (() => { try { return new URL(src).hostname.replace(/^www\./, ''); } catch { return '原站'; } })() : '');
+  return `<div class="xi-mod-detail">
+    <div class="xi-mod-detail-hero">
+      <span class="xi-mod-ico">${ic('cube', 22)}</span>
+      <div class="grow">
+        <h3>${esc(m.name)}${m.version ? ` <span class="pill">v${esc(m.version)}</span>` : ''}</h3>
+        <div class="meta">
+          <span class="pill ${m.enabled ? 'ok' : ''}">${m.enabled ? '已启用' : '已停用'}</span>
+          ${m.category ? `<span class="pill">${esc(m.category)}</span>` : ''}
+          ${m.typeLabel ? `<span class="pill">${esc(m.typeLabel)}</span>` : ''}
+          ${m.author ? `<span class="pill">${esc(m.author)}</span>` : ''}
+          ${m.av ? `<button class="pill av-pill ${avTone}" data-action="xi-av-result" data-game="${escAttr(g.id)}" data-mod="${escAttr(m.id)}" title="查看查毒报告">${ic('shield', 11)} ${esc(m.av.statusLabel)}</button>` : `<span class="pill av-pill none">未查毒</span>`}
+        </div>
+      </div>
+    </div>
+    <div class="xi-mod-detail-sec"><b>简介</b><p>${esc(m.summary || '本地扫描到的 Mod 入口。暂无更多说明，可点击下方查看原站或在 Mod 浏览中搜索同款。')}</p></div>
+    ${features.length ? `<div class="xi-mod-detail-sec"><b>功能特性</b><div class="xi-mod-detail-tags">${features.map(f => `<span class="pill">${esc(f)}</span>`).join('')}</div></div>` : ''}
+    ${usage.length ? `<div class="xi-mod-detail-sec"><b>使用提示</b><p>${usage.map(esc).join('<br>')}</p></div>` : ''}
+    ${paths.length ? `<div class="xi-mod-detail-sec"><b>安装位置</b><div class="xi-mod-detail-paths">${paths.map(p => `<span>${esc(p)}</span>`).join('')}</div></div>` : ''}
+    <div class="xi-mod-detail-sec"><b>原站与详情</b>
+      <div class="xi-mod-detail-actions">
+        ${src ? `<button class="btn small primary" data-action="open-url" data-url="${escAttr(src)}">${ic('external', 14)} 打开原站${srcName ? ' · ' + esc(srcName) : ''}</button><button class="btn small" data-action="copy-link" data-url="${escAttr(src)}">复制原站链接</button>` : `<span class="faint" style="font-size:12px;margin-right:4px">该入口是本地扫描的，没有记录原站地址。</span>`}
+        <button class="btn small soft" data-action="xi-mod-find-online" data-q="${escAttr(m.name)}">${ic('search', 13)} 在 Mod 浏览中查找原站</button>
+        <button class="btn small ghost" data-action="xi-av-scan" data-game="${escAttr(g.id)}" data-mod="${escAttr(m.id)}" data-name="${escAttr(m.name)}">${ic('shield', 13)} ${m.av ? '重新查毒' : '查毒检测'}</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" data-action="close-modal">关闭</button>
+      <button class="btn ${m.enabled ? '' : 'primary'}" data-action="xi-mod-detail-toggle" data-game="${escAttr(g.id)}" data-mod="${escAttr(m.id)}" data-enabled="${m.enabled ? '0' : '1'}">${m.enabled ? '停用此 Mod' : '启用此 Mod'}</button>
+    </div>
+  </div>`;
+}
+function xiOpenModDetail(gameId, modId) {
+  const T = state.topic || {};
+  const g = T.game || gameById(gameId);
+  const list = (T.mods && T.mods.mods) || [];
+  const m = list.find(x => String(x.id) === String(modId));
+  if (!g || !m) { toast('没有找到这个 Mod，可能已被移除或重新扫描', 'warn'); return; }
+  openModal(`<div class="modal-head"><div><div class="eyebrow" style="margin-bottom:8px">MOD DETAIL · ${esc(g.short || g.name || '')}</div><h3 class="modal-title">Mod 详情</h3></div><button class="modal-close" data-action="close-modal">${ic('x', 16)}</button></div><div class="modal-body">${xiModDetailHTML(g, m)}</div>`, { wide: true });
 }
 /* ------------------------- 2.3.6 库内 Mod 查毒检测 ------------------------- */
 function avToneFor(status) { return status === 'threat' ? 'err' : status === 'suspicious' ? 'warn' : status === 'clean' ? 'ok' : status === 'partial' ? 'info' : ''; }
@@ -4450,11 +4542,17 @@ function renderSettingsPane(pane) {
       ['custom-color', '自定义背景色', '选一个喜欢的背景色', `<span class="skin-prev skin-prev-color" style="background:${escAttr(bgColor)}"><i></i></span>`],
       ['custom-image', '自定义图片', '本地图片或图片链接', `<span class="skin-prev skin-prev-img" ${customImgUrl ? `style="background-image:${escAttr(customImgUrl)}"` : ''}>${customImgUrl ? '' : ic('palette', 18)}</span>`],
       ['wallpaper', '同步桌面壁纸', 'Windows / Wallpaper Engine', `<span class="skin-prev skin-prev-wall" ${wallImgUrl ? `style="background-image:${escAttr(wallImgUrl)}"` : ''}>${wallImgUrl ? '' : ic('globe', 18)}</span>`],
+      ['obsidian', '黑曜香槟', '低饱和深色玻璃 · 香槟金', '<span class="skin-prev pv-obsidian"></span>'],
+      ['pearl', '夜海铂金', '冷调海夜 · 珍珠铂金高光', '<span class="skin-prev pv-pearl"></span>'],
+      ['arctic', '极地冰蓝', '冰海蓝银 · 冷静通透', '<span class="skin-prev pv-arctic"></span>'],
+      ['amethyst', '暮光紫晶', '暗紫玻璃 · 暖杏点缀', '<span class="skin-prev pv-amethyst"></span>'],
+      ['emerald', '深林翡翠', '深绿玻璃 · 香槟铜光', '<span class="skin-prev pv-emerald"></span>'],
+      ['ember', '赤霞熔岩', '炭黑玻璃 · 落日渐变', '<span class="skin-prev pv-ember"></span>'],
     ];
     return `<section class="set-section"><h3>界面与主题</h3><p class="set-desc">主题、语言、缩放与手柄。</p>
       <div class="set-card" style="margin-bottom:12px"><div class="set-row"><div class="set-label"><b>界面明暗</b><small>${isBgSkin(skin) ? '当前背景主题固定使用深色玻璃；切回「默认玻璃」后可改浅色' : '深色、浅色或跟随系统'}</small></div><div class="set-ctrl"><div class="segmented">${themeModes.map(([k, l, d]) => `<button class="${(s.theme || 'dark') === k ? 'on' : ''}" data-action="set-theme" data-theme="${k}" title="${escAttr(d)}">${l}</button>`).join('')}</div><span class="faint" style="font-size:11.5px">当前：${esc(isBgSkin(skin) ? '深色玻璃（背景主题）' : (((themeModes.find(x => x[0] === (s.theme || 'dark')) || [])[1]) || '深色'))}</span></div></div></div>
       <div class="set-card skin-card-wrap" style="margin-top:12px">
-        <div class="skin-card-head"><div><b>主题皮肤</b><small>季节动态主题、自定义背景和桌面壁纸；点一下立即生效</small></div><span class="pill ${isBgSkin(skin) ? 'accent' : ''}">当前：${esc(THEME_SKIN_NAMES[skin])}</span></div>
+        <div class="skin-card-head"><div><b>主题皮肤 · 液态玻璃</b><small>六套 Vice Glass 主题、季节动态主题、自定义背景和桌面壁纸；点一下立即生效</small></div><span class="pill ${isBgSkin(skin) ? 'accent' : ''}">当前：${esc(THEME_SKIN_NAMES[skin])}</span></div>
         <div class="skin-grid">${skinCards.map(([k, t, d, prev]) => `<button class="skin-card ${skin === k ? 'on' : ''} skin-card-${k}" data-action="theme-skin" data-skin="${k}">${prev}<span class="skin-card-copy"><b>${t}</b><small>${d}</small></span>${skin === k ? `<span class="skin-card-check">${ic('check', 12)} 使用中</span>` : ''}</button>`).join('')}</div>
         <div class="skin-editor">
           <div class="skin-editor-row"><div class="skin-editor-label"><b>自定义背景色</b><small>点色块或打开调色盘选色，立即切换为自定义背景色主题</small></div><div class="skin-editor-ctrl"><input type="color" id="themeBgColor" value="${escAttr(bgColor)}" aria-label="自定义背景色"><button class="btn small ${state.tools.colorWheelOpen ? 'soft' : 'ghost'}" data-action="toggle-color-wheel">🎨 调色盘</button><div class="skin-color-presets">${['#8f2f63', '#102a43', '#0f2e24', '#2a1024', '#3b1d10', '#1d1b3a'].map(c => `<button class="${bgColor === c ? 'on' : ''}" data-action="theme-bg-preset" data-color="${c}" style="background:${c}" title="${c}"></button>`).join('')}</div></div></div>
@@ -6109,6 +6207,33 @@ document.addEventListener('click', async ev => {
     case 'xi-col-queue-all': { const b = el; b.disabled = true; const old = b.innerHTML; b.innerHTML = '<span class="spinner" style="width:12px;height:12px"></span> 排队中…'; await xiColQueueAll(el.dataset.col || ''); b.disabled = false; b.innerHTML = old; break; }
     case 'xi-col-plan-dl': { const idx = Number(el.dataset.idx); if (state.colPlan) { const t = await xiColPlanDownloadIdx(idx); if (t) { toast('已加入顺序下载队列；完成后会自动弹出导入确认', 'ok'); try { await fetchDownloads(true); } catch {} } } break; }
     case 'xi-col-apply-order': { const b = el; b.disabled = true; await xiColApplyOrder(el.dataset.col || '', el.dataset.game || ''); b.disabled = false; break; }
+    case 'mod-view-set': {
+      const v = el.dataset.view === 'list' ? 'list' : 'card';
+      if (state.modView === v) break;
+      state.modView = v;
+      try { localStorage.setItem('xi_mod_view', v); } catch {}
+      applyTopicTabInPlace('mods', { fromPop: true });
+      const grid = $('#xiModGrid');
+      if (grid && !state.reduceMotion) { grid.classList.add('xi-view-enter'); setTimeout(() => grid.classList.remove('xi-view-enter'), 380); }
+      toast(v === 'card' ? '已切换为卡片视图：点击卡片查看详情或原站' : '已切换为列表视图', 'ok');
+      break;
+    }
+    case 'xi-mod-open': xiOpenModDetail(el.dataset.game || state.gameId, el.dataset.mod); break;
+    case 'xi-mod-detail-toggle': {
+      const gid = el.dataset.game || state.gameId, mid = el.dataset.mod;
+      await toggleMod(gid, mid, el.dataset.enabled === '1');
+      xiOpenModDetail(gid, mid);
+      break;
+    }
+    case 'xi-mod-find-online': {
+      const q = String(el.dataset.q || '').trim();
+      if (!q) break;
+      closeModal();
+      Object.assign(state.rec, { tab: 'lib', q, page: 1, selectedId: '', detail: null, data: null, loading: false });
+      navigate('#/discover');
+      setTimeout(() => { const qi = $('#recQ'); if (qi) qi.value = q; }, 120);
+      break;
+    }
     case 'xi-av-scan': avScanOne(el.dataset.game || state.gameId, el.dataset.mod, el.dataset.name || '', el); break;
     case 'xi-av-scan-all': avScanAll(el); break;
     case 'xi-av-result': avOpenResult(el.dataset.game || state.gameId, el.dataset.mod); break;
@@ -6553,6 +6678,68 @@ function xiInitWelcomeEvents() {
   }, true);
 }
 
+/* ============================== Liquid Glass 液态玻璃增强 ============================== */
+const XI_LG_SELECTOR = '.dock,.cmd-trigger,.icon-btn,.set-card,.soft-block,.list-rows,.skin-card,.theme-swatch,.rec-card,.source-card,.dl-task,.dl-form,.topic-rail-card,.md-block,.modal,.xi-mod-card,.xi-mod-detail-sec,.ai-mod-card';
+function xiEnhanceLiquidGlass(root) {
+  root = root || document;
+  const nodes = root.querySelectorAll ? root.querySelectorAll(XI_LG_SELECTOR) : [];
+  for (const el of nodes) {
+    if (!el.hasAttribute('data-lg-light')) el.setAttribute('data-lg-light', '');
+    if (!el.style.getPropertyValue('--lg-light-x')) { el.style.setProperty('--lg-light-x', '28%'); el.style.setProperty('--lg-light-y', '-8%'); }
+  }
+  try { if (window.LG && LG.lightSource && typeof LG.lightSource.init === 'function') LG.lightSource.init(root); } catch {}
+}
+let xiLgRaf = 0;
+function xiScheduleLiquidGlass() {
+  if (xiLgRaf) return;
+  xiLgRaf = requestAnimationFrame(() => { xiLgRaf = 0; try { xiEnhanceLiquidGlass(document); } catch {} });
+}
+function xiInitLiquidGlass() {
+  xiEnhanceLiquidGlass(document);
+  if (window.__xiLgObserved) return;
+  window.__xiLgObserved = true;
+  try {
+    const obs = new MutationObserver(() => xiScheduleLiquidGlass());
+    obs.observe(document.body, { childList: true, subtree: true });
+    window.__xiLgObserver = obs;
+  } catch {}
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    const t = ev.target && ev.target.closest && ev.target.closest('[role="button"][data-action]');
+    if (!t || (ev.target.closest && ev.target.closest('button,input,select,textarea,a[href]'))) return;
+    ev.preventDefault(); t.click();
+  });
+  window.addEventListener('resize', xiScheduleLiquidGlass, { passive: true });
+}
+window.__xiLiquidAudit = function () {
+  const skinCards = Array.from(document.querySelectorAll('.skin-card[data-skin]')).map(b => b.dataset.skin);
+  const glassNodes = Array.from(document.querySelectorAll(XI_LG_SELECTOR));
+  const lightNodes = glassNodes.filter(el => el.hasAttribute('data-lg-light'));
+  const grid = document.querySelector('#xiModGrid');
+  const list = document.querySelector('#xiModList');
+  const modal = document.querySelector('#modalRoot:not(.hidden) .xi-mod-detail');
+  return {
+    lgLoaded: !!(window.LG && LG.lightSource),
+    lgVersion: window.LG && window.LG.version || '',
+    skin: document.documentElement.dataset.skin || '',
+    theme: document.documentElement.dataset.theme || '',
+    skinCards,
+    viceGlassThemes: ['obsidian', 'pearl', 'arctic', 'amethyst', 'emerald', 'ember'].filter(k => skinCards.includes(k)),
+    glassSurfaceCount: glassNodes.length,
+    lightBoundCount: lightNodes.length,
+    modView: state.modView,
+    modCardCount: grid ? grid.querySelectorAll('.xi-mod-card').length : 0,
+    modListCount: list ? list.querySelectorAll('.list-row').length : 0,
+    modGridVisible: !!grid,
+    modListVisible: !!list,
+    modDetailOpen: !!modal,
+    modalOpen: !!document.querySelector('#modalRoot:not(.hidden)'),
+    hasCardToggle: !!document.querySelector('.xi-view-toggle')
+  };
+};
+window.__xiSetTheme = function (skin) { try { return Promise.resolve(setThemeSkin(skin)).then(() => window.__xiLiquidAudit()).catch(e => ({ ok: false, error: String(e) })); } catch (e) { return Promise.resolve({ ok: false, error: String(e) }); } };
+window.__xiSetModView = function (v) { state.modView = v === 'list' ? 'list' : 'card'; try { localStorage.setItem('xi_mod_view', state.modView); } catch {} applyTopicTabInPlace('mods', { fromPop: true }); return window.__xiLiquidAudit(); };
+
 /* ------------------------------ 启动 ------------------------------ */
 (async function init() {
   applyHash(location.hash || '#/library');
@@ -6567,6 +6754,7 @@ function xiInitWelcomeEvents() {
   // 启动时先读取全站同步状态，让 Atlas 来源条第一次渲染就显示真实“需 Key / 被拦截 / 无分区”
   await loadSyncStatus(true).catch(() => {});
   await render();
+  xiInitLiquidGlass();
   await xiSplashFinish();
   updateUpdatePill();
   startAutoUpdatePolling();

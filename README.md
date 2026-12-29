@@ -2,7 +2,7 @@
 
 **A local-first, all-in-one Mod manager for Windows — built with first-class support for GTA VI ports and community launchers, and ready for every game in your library.**
 
-[![Version](https://img.shields.io/badge/version-2.3.34-7dd3fc?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.4.0-7dd3fc?style=flat-square)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-60a5fa?style=flat-square)](#english)
 [![License](https://img.shields.io/badge/license-MIT-34d399?style=flat-square)](LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-XxxX0MZ%2FXI--MOD-181717?style=flat-square&logo=github)](https://github.com/XxxX0MZ/XI-MOD)
@@ -21,6 +21,8 @@ No XI MOD account is required. Settings, catalogs, comments, backups, and Mod fi
 
 ### Core highlights
 
+- **Liquid Glass UI with six Vice Glass themes** — rebuilt on the open-source `fangzhouxiaohai/liquid-glass-ui` engine with live light-source highlights, rounded glass surfaces and motion throughout; choose Obsidian Champagne, Pearl Tide, Arctic Ice, Dusk Amethyst, Emerald Noir or Ember Sunset in Settings → Appearance & Theme.
+- **Mod card & list views** — Mod Management opens in a card grid by default, with staggered card entrance, a compact list toggle, click-to-open details, and an original-site shortcut right on each card that has a source URL.
 - **GTA VI first-class support** — recognizes VODKA, Vodka Continued, Larp More Better (LMB), LarpCity / LARP, larp-amd, VODKA-RDNA, MiniXS, VIctory, Darner, VISE, ViceHook, phone-kit, RPF overrides, Luau scripts, ASI/DLL Mods, KAW packs, and community trainers.
 - **GTA6MOD Chinese community built in** — 770 real entries from gta6mod.cc (毛豆6中文网) with source filters, Chinese search, detail screenshots, and cloud-drive links; no API key needed.
 - **3DM MOD Station & Modrinth live search** — real-time search, detail pages, screenshots and download links through public APIs: 3DM MOD Station (~180k public entries, Chinese searches) and Modrinth (official API v2, no key required).
@@ -78,6 +80,8 @@ No XI MOD account is required. Settings, catalogs, comments, backups, and Mod fi
 
 #### 5. Download, import, and Mod management
 
+- **Card / list view toggle** — Mod Management defaults to card view; switch to a compact list at any time, and the choice is remembered. Click a card or row to open the Mod detail modal (summary, features, usage tips, install paths, antivirus status) or jump straight to the original site when a source URL is known.
+- **Liquid Glass interaction** — cards, list rows, modals, toolbars and buttons share the glass material with staggered entrance animations, hover lift, press spring and reduced-motion fallbacks.
 - Built-in multi-connection downloader with Range splitting, pause/resume, breakpoint resume, local completed-file cache, and configurable connections (4/8/16).
 - Paste a Mod link, choose an optional game, and start downloading; advanced options include save name, mirror URLs, and SHA256 verification.
 - Drag `.zip`, `.7z`, or `.rar` archives — or whole folders — into the window, or use **Import Mod**.
@@ -230,6 +234,8 @@ XI MOD 是一款 Windows 本地全游戏 Mod 管理器：把智能找 Mod、AI �
 
 ### 核心亮点
 
+- **Liquid Glass 液态玻璃界面与六套 Vice Glass 主题**：基于开源 `fangzhouxiaohai/liquid-glass-ui` 引擎重画导航 Dock、搜索栏、按钮、设置卡片、Mod 卡片和弹窗，高光随鼠标移动；设置 → 外观与主题内置黑曜香槟、夜海铂金、极地冰蓝、暮光紫晶、深林翡翠、赤霞熔岩六套配套色调。
+- **Mod 卡片 / 列表双视图**：Mod 管理默认卡片视图，可一键切换紧凑列表并记住选择；点卡片或列表行打开 Mod 详情弹窗，有原站记录的卡片右上角可直接打开原站。
 - **深度支持 GTA VI**：识别 VODKA、Vodka Continued、Larp More Better（LMB）、LarpCity / LARP、larp-amd、VODKA-RDNA、MiniXS、VIctory、Darner、VISE、ViceHook、phone-kit、RPF 覆写、Luau 脚本、ASI/DLL Mod、KAW 武器包与社区修改器。
 - **GTA6MOD 中文社区（770 条真实目录）**：gta6mod.cc（毛豆6中文网）已接入来源筛选、中文搜索、详情截图和网盘下载方式，无需 API Key。
 - **3DM MOD站与 Modrinth 实时搜索**：通过官方公开接口实时搜索、查看详情/截图/下载文件——3DM MOD站约 18 万条公开目录（中文关键词优化），Modrinth 官方 API v2 免 Key。
@@ -289,6 +295,8 @@ XI MOD 是一款 Windows 本地全游戏 Mod 管理器：把智能找 Mod、AI �
 
 #### 5. 下载、导入与 Mod 管理
 
+- **卡片 / 列表视图切换**：Mod 管理默认卡片视图，可随时切到紧凑列表并记住选择；点击卡片或列表行打开 Mod 详情弹窗（简介、功能特性、使用提示、安装位置、查毒状态），有原站记录的显示「打开原站」。
+- **液态玻璃交互**：卡片、列表行、弹窗、工具栏和按钮统一使用玻璃材质，并带错峰入场、悬停上浮、按压回弹和减少动画降级。
 - 内置多线程下载器：Range 分片、暂停/继续、断点续传、已完成文件本地缓存，可选 4/8/16 连接。
 - 粘贴 Mod 链接、选填目标游戏即可开始下载；高级选项包含保存名称、备用镜像与 SHA256 校验。
 - 把 `.zip / .7z / .rar` 压缩包或整个文件夹拖进窗口，或点击顶部「导入 Mod」。
