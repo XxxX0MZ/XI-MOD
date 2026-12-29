@@ -4,14 +4,14 @@
 
 ### 中文
 
-- **一键更新修复**：点击「一键更新」后弹窗会立即显示「正在下载更新包…」并禁用按钮，不再像没反应；下载失败会直接在弹窗里显示原因。更新包下载新增 GitHub 镜像回退（直连被重置时自动尝试 `gh-proxy.com` / `gh-proxy.at9.net`），并在下载后继续做 SHA-256 校验。
+- **一键更新修复**：点击「一键更新」后弹窗会立即显示「正在下载更新包…」并禁用按钮，不再像没反应；下载失败会直接在弹窗里显示原因。更新检查与更新包下载都新增 GitHub 镜像回退（直连 `api.github.com` / `github.com` 被重置时自动走 `gh-proxy.com`，下载再加 `gh-proxy.at9.net` 兜底，并优先使用 IPv4），下载后继续做 SHA-256 校验。
 - **拖拽导入单个 ZIP 修复**：修复从资源管理器拖入单个压缩包时被误判为「文件夹批次」，导致只识别到未解压的 zip、提示「未找到可安装的 Mod 文件」的问题；现在只有多文件或带子目录路径时才按文件夹批次上传。
 - **LMB 插件路径适配**：XI MOD 识别到 LMB 布局后，会把 VISE 的 `plugins/`、`scripts/` 映射到 `bin/plugins/`、`bin/scripts/` 安装，同时安装器白名单同步允许 `bin/plugins`、`bin/scripts`，不再把插件装到 LMB 根目录。
 - **前置体检误报修复**：导入前体检改为检查加载器目录及其 `bin/` 子目录，不再检查 `E:\GTA6\GTA6.Xbox` 而误报缺少 VISE / VODKA / ViceHook。
 
 ### English
 
-- **Fixed one-click updater**: the update modal now immediately switches to “Downloading update…” with the button disabled, and failures are shown inline. Update downloads now fall back to GitHub mirrors (`gh-proxy.com` / `gh-proxy.at9.net`) when direct `github.com` downloads are reset, and still verify SHA-256 after download.
+- **Fixed one-click updater**: the update modal now immediately switches to “Downloading update…” with the button disabled, and failures are shown inline. Both update checks and update downloads now fall back to GitHub mirrors (`gh-proxy.com`, plus `gh-proxy.at9.net` for downloads) and prefer IPv4 when direct `api.github.com` / `github.com` requests fail; SHA-256 is still verified after download.
 - **Fixed single-ZIP drag and drop**: dropping one archive from Explorer is no longer misclassified as a folder batch (which left the ZIP unextracted and reported “no installable Mod files”); only multiple files or files with subdirectory paths use folder-batch upload.
 - **LMB plugin path mapping**: when XI MOD detects an LMB layout, VISE `plugins/` and `scripts/` are mapped to `bin/plugins/` and `bin/scripts/` on install, with the installer path whitelist updated accordingly.
 - **Fixed prerequisite preflight false warning**: preflight now checks the loader directory and its `bin/` subdirectory instead of `E:\GTA6\GTA6.Xbox`, so installed VISE / VODKA / ViceHook are no longer reported missing.
