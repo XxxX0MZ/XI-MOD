@@ -2033,7 +2033,7 @@ async function startImportAnalysis(gameId, files, meta) {
   api('/api/v2/import/preflight', { method: 'POST', body: { gameId, filename: list[0].name || '', catalogId: B.catalogId, source: B.source || 'local-import' } }).then(pf => { B.preflight = pf; if (B.open && !B.busy) renderImportModal(); else if (B.open && B.inspect) renderImportModal(); }).catch(() => {});
   try {
     const total = Math.max(1, list.reduce((s, f) => s + (f.size || 1), 0));
-    const folderBatch = list.length > 1 || list.some(f => f._rel || f.webkitRelativePath);
+    const folderBatch = list.length > 1 || list.some(f => { const rel = String(f._rel || f.webkitRelativePath || ''); return rel.includes('/'); });
     const batchId = 'imp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
     let done = 0; const paths = []; let batchDir = '';
     for (let i = 0; i < list.length; i++) {
@@ -5590,7 +5590,8 @@ function openUpdateModal() {
     body = `<p class="md-desc">当前版本 v${esc(D.currentVersion || boot.version || '')} → 最新版本 <b>v${esc(D.latestVersion || '')}</b>${D.publishedAt ? ' · 发布于 ' + timeAgo(D.publishedAt) : ''}</p>
       <p class="rp-note">${D.assetName ? '更新包：' + esc(D.assetName) + (D.assetSize ? ' · ' + fmtBytes(D.assetSize) : '') : '该 Release 未附带 zip 更新包，只能打开 Release 页面手动查看。'}</p>
       ${D.notes ? `<div class="upd-notes">${esc(D.notes)}</div>` : ''}
-      <div class="upd-actions"><button class="btn primary" data-action="update-apply" ${U.applying || !D.assetUrl ? 'disabled' : ''}>${U.applying ? '<span class="spinner" style="width:13px;height:13px"></span> 下载中' : ic('cube', 14) + ' 一键更新'}</button>${D.releaseUrl ? `<button class="btn ghost" data-action="open-link" data-url="${escAttr(D.releaseUrl)}">${ic('globe', 14)} 查看 Release</button>` : ''}<button class="btn ghost" data-action="close-modal">稍后</button></div>
+      ${U.applyError ? `<p class="rp-note" style="color:#ff7b8a">上次更新失败：${esc(U.applyError)}</p>` : ''}
+      <div class="upd-actions"><button class="btn primary" data-action="update-apply" ${U.applying || !D.assetUrl ? 'disabled' : ''}>${U.applying ? '<span class="spinner" style="width:13px;height:13px"></span> 正在下载更新包…' : ic('cube', 14) + ' 一键更新'}</button>${D.releaseUrl ? `<button class="btn ghost" data-action="open-link" data-url="${escAttr(D.releaseUrl)}">${ic('globe', 14)} 查看 Release</button>` : ''}<button class="btn ghost" data-action="close-modal">稍后</button></div>
       <p class="rp-note">下载后解压到 <code>data/updates/v${esc(D.latestVersion || '')}</code>，关闭 App 后运行 <code>apply-update.bat</code> 完成覆盖。</p>`;
   } else {
     body = `<p class="md-desc">当前版本 v${esc(D.currentVersion || boot.version || '')} 已是最新${D.publishedAt ? '，最新 Release 发布于 ' + timeAgo(D.publishedAt) : ''}。</p><div class="modal-foot"><button class="btn primary" data-action="close-modal">知道了</button>${D.releaseUrl ? `<button class="btn ghost" data-action="open-link" data-url="${escAttr(D.releaseUrl)}">查看 Release</button>` : ''}</div>`;
@@ -5599,15 +5600,22 @@ function openUpdateModal() {
 }
 async function applyAppUpdate() {
   if (state.update.applying) return;
-  state.update.applying = true; if (state.nav === 'settings') { rerenderSettingsPane(); }
+  state.update.applying = true; state.update.applyError = '';
+  if (state.nav === 'settings') { rerenderSettingsPane(); }
+  try { openUpdateModal(); } catch {}
   try {
     const r = await api('/api/v2/update/apply', { method: 'POST', body: {} });
+    state.update.applying = false;
     state.update.data = Object.assign({}, state.update.data || {}, { hasUpdate: false, staged: r });
     updateUpdatePill();
     toast('更新包已下载并解压到：' + (r.stagedDir || 'data/updates'), 'ok');
     openModal(`<div class="modal-head"><div><div class="eyebrow">UPDATE STAGED</div><h3 class="modal-title">更新包已准备就绪</h3></div><button class="modal-close" data-action="close-modal">${ic('x', 16)}</button></div><div class="modal-body"><p class="md-desc">版本 ${esc(r.version || '')} 已下载并解压到：</p><p><code>${esc(r.stagedDir || '')}</code></p><p class="rp-note">关闭 App 后运行 <code>apply-update.bat</code> 完成更新。</p></div><div class="modal-foot"><button class="btn primary" data-action="close-modal">知道了</button></div>`, { xwide: true });
-  } catch (e) { toast('更新失败：' + e.message, 'err'); }
-  state.update.applying = false;
+  } catch (e) {
+    state.update.applying = false;
+    state.update.applyError = (e && e.message) || String(e);
+    toast('更新失败：' + state.update.applyError, 'err');
+    try { openUpdateModal(); } catch {}
+  }
   updateUpdatePill();
   if (state.nav === 'settings') { rerenderSettingsPane(); }
 }
