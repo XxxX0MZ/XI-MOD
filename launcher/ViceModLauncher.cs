@@ -25,7 +25,7 @@ namespace VIMODLauncher
     static class Program
     {
         static readonly string AppTitle = "XI MOD";
-        static readonly string AppVersion = "2.3.30";
+        static readonly string AppVersion = "2.3.31";
         static string BaseDir;
         static string WebViewDir;
         static string NodeExe;

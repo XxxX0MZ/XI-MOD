@@ -1,5 +1,16 @@
 # XI MOD 更新说明 / Release Notes
 
+## 2.3.31 更新：更新流程验证版（实时进度条 + 自动替换重启）
+
+### 中文
+
+- **更新流程验证版**：用于实测 2.3.30 起的新版更新链路——实时进度条（下载/校验/解压/准备安装）、完成后自动替换并重启。
+- **旧版过渡说明**：从 2.3.28 及更早版本升级时，旧版自带的 `apply-update.bat` 存在路径拼接问题，可能提示更新完成但文件没有真正复制；需要直接解压新版发布包覆盖一次（保留 `data` 目录），进入 2.3.30 及以上版本后即可使用新版自动更新。
+
+### English
+
+- **Update-flow verification build**: validates the new updater introduced in 2.3.30 — live progress bar (download, verify, extract, prepare), then automatic file replacement and restart.
+- **Legacy transition note**: the legacy `apply-update.bat` shipped in 2.3.28 and earlier could report success without copying files due to a path issue. Extract the latest release over the install directory once (keeping the `data` folder); from 2.3.30 onward the new automatic updater is used.
 ## 2.3.30 更新：更新下载实时进度条 + 完成后自动替换并重启
 
 ### 中文
