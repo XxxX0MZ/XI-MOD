@@ -3354,7 +3354,7 @@ function mdOpenGithubDiscuss(id, title) {
   const draft = (($('#mdCommentInput') || {}).value || state.community.drafts[id] || '').trim();
   if (draft) comments = draft;
   else if (c && Array.isArray(c.comments) && c.comments.length) comments = c.comments.slice(-3).map(cm => `${cm.nickname || '玩家'}：${cm.text || ''}`).join('\n');
-  const bodyText = `### XI MOD 玩家讨论\n\n- **Mod**：${title || it.title || id}\n- **游戏**：${(res && (res.gameId || it.gameId)) || '—'}\n- **来源**：${it.url || '—'}\n- **玩家**：${idn.nickname}\n\n### 我的评论\n\n${comments || '（写下你的评论、安装经验或问题）'}\n\n---\n由 XI MOD ${boot.version || '2.3.25'} 发起 · 作者 XxxX`;
+  const bodyText = `### XI MOD 玩家讨论\n\n- **Mod**：${title || it.title || id}\n- **游戏**：${(res && (res.gameId || it.gameId)) || '—'}\n- **来源**：${it.url || '—'}\n- **玩家**：${idn.nickname}\n\n### 我的评论\n\n${comments || '（写下你的评论、安装经验或问题）'}\n\n---\n由 XI MOD ${boot.version || '2.3.26'} 发起 · 作者 XxxX`;
   const url = `https://github.com/${xiGithubRepo()}/issues/new?title=${encodeURIComponent('[Mod讨论] ' + (title || it.title || id))}&body=${encodeURIComponent(bodyText)}`;
   api('/api/open-url', { method: 'POST', body: { url } }).then(() => toast('已打开 GitHub 新建讨论页，登录后提交即可公开', 'ok')).catch(e => toast('无法打开系统浏览器：' + e.message, 'err'));
 }
@@ -4542,7 +4542,7 @@ function gpPosterHTML(it) {
   const src = gpCoverSrc(it);
   if (src) return `<img class="gp-cover-img" src="${escAttr(src)}" alt="${escAttr((it.short || it.name) + ' 封面')}" loading="lazy" decoding="async" draggable="false">`;
   const h = gpHue(it.name);
-  return `<span class="gp-fallback" style="--gph:${h};--gph2:${(h + 46) % 360}"><span class="gp-fb-src">${it.kind === 'gamebanana' ? 'GameBanana' : (it.kind === 'steam' ? 'Steam' : (it.kind === 'online' ? 'CheapShark' : 'XI MOD'))}</span><b>${esc(gpInitials(it.name))}</b><small>${esc(it.short || it.name)}</small></span>`;
+  return `<span class="gp-fallback" style="--gph:${h};--gph2:${(h + 46) % 360}"><span class="gp-fb-src">${it.kind === 'steam' ? 'Steam' : (it.kind === 'online' ? 'CheapShark' : 'XI MOD')}</span><b>${esc(gpInitials(it.name))}</b><small>${esc(it.short || it.name)}</small></span>`;
 }
 function gpBadgeHTML(it) {
   if (it.hidden) return '<span class="gp-badge warn">已移除</span>';
@@ -4551,10 +4551,8 @@ function gpBadgeHTML(it) {
 }
 function gpCardHTML(it) {
   const title = it.short && it.short !== it.name ? it.short : it.name;
-  const meta = it.kind === 'gamebanana'
-    ? ('GameBanana #' + it.gbId)
-    : (it.kind === 'online' ? 'CheapShark 商城库' : ([it.year, (it.genres || [])[0]].filter(Boolean).join(' · ') || (it.kind === 'steam' ? 'Steam 商店' : (it.source === 'custom' ? '自定义游戏' : (it.source === 'remote' ? '联网目录游戏' : 'XI MOD 内置目录')))));
-  const srcTag = it.kind === 'gamebanana' ? 'GB' : (it.kind === 'steam' ? 'Steam' : (it.kind === 'online' ? 'CheapShark' : ''));
+  const meta = it.kind === 'online' ? 'CheapShark 商城库' : ([it.year, (it.genres || [])[0]].filter(Boolean).join(' · ') || (it.kind === 'steam' ? 'Steam 商店' : (it.source === 'custom' ? '自定义游戏' : (it.source === 'remote' ? '联网目录游戏' : 'XI MOD 内置目录'))));
+  const srcTag = it.kind === 'steam' ? 'Steam' : (it.kind === 'online' ? 'CheapShark' : '');
   return `<button class="gp-card ${it.inLibrary ? 'inlib' : ''} ${it.hidden ? 'removed' : ''}" data-action="gp-open" data-key="${escAttr(it.key)}" title="查看 ${escAttr(it.name)}">
     <span class="gp-poster">${gpPosterHTML(it)}${gpBadgeHTML(it)}${srcTag ? `<span class="gp-src-tag">${srcTag}</span>` : ''}</span>
     <span class="gp-card-body"><b class="gp-card-name">${esc(title)}</b><small class="gp-card-meta">${esc(meta)}</small></span>
@@ -4566,10 +4564,9 @@ function renderGpSide() {
   const totals = ft.sourceTotals || {}; const st = ft.status || {}; const genres = ft.genres || [];
   const btn = (action, val, label, count, active, hint) => `<button class="gp-filter ${active ? 'on' : ''}" data-action="${action}" data-val="${escAttr(val)}" title="${escAttr(hint || label)}"><span>${esc(label)}</span><b>${count == null ? '' : esc(gpNum(count))}</b></button>`;
   side.innerHTML = `<div class="gp-side-block"><div class="gp-side-title">游戏来源</div>
-      ${btn('gp-source', 'all', '本地 + 在线搜索', '本地 ' + gpNum(totals.all), G.source === 'all', '本地索引与在线搜索')}
+      ${btn('gp-source', 'all', '本地游戏 + Steam 搜索', '本地 ' + gpNum(totals.library || totals.all), G.source === 'all', '本地已收录游戏与 Steam 在线搜索')}
       ${btn('gp-source', 'library', '仅看已收录', totals.library, G.source === 'library', '已收录游戏')}
-      ${btn('gp-source', 'gamebanana', '仅看 GameBanana 总表', totals.gamebanana, G.source === 'gamebanana', 'GameBanana 游戏索引')}
-      ${btn('gp-source', 'steam', '仅看在线搜索', null, G.source === 'steam', '在线搜索 Steam 商店')}
+      ${btn('gp-source', 'steam', '仅看 Steam 在线搜索', null, G.source === 'steam', '在线搜索 Steam 商店')}
     </div>
     <div class="gp-side-block"><div class="gp-side-title">库状态</div>
       ${btn('gp-status', 'all', '全部状态', st.all, G.status === 'all')}
@@ -4579,19 +4576,18 @@ function renderGpSide() {
       ${btn('gp-status', 'hidden', '已从库移除', st.hidden, G.status === 'hidden')}
     </div>
     ${genres.length ? `<div class="gp-side-block"><div class="gp-side-title">游戏类型</div>${btn('gp-genre', '', '全部类型', null, !G.genre)}${genres.slice(0, 30).map(g => btn('gp-genre', g.name, g.name, g.count, G.genre === g.name)).join('')}<div class="gp-side-note">类型按已收录游戏的元数据统计。</div></div>` : ''}
-    ${G.source === 'steam' ? '<div class="gp-side-note">在线搜索 Steam 商店，最多返回前 10 条匹配。</div>' : G.source === 'gamebanana' ? '<div class="gp-side-note">GameBanana 索引提供名称与分区 ID。</div>' : '<div class="gp-side-note">匹配本地索引，输入关键词时同时在线搜索。</div>'}`;
+    ${G.source === 'steam' ? '<div class="gp-side-note">在线搜索 Steam 商店，最多返回前 10 条匹配。</div>' : '<div class="gp-side-note">本地只列已收录游戏；输入关键词时同时搜索 Steam 商店。</div>'}`;
 }
 function updateGpHeadSub() {
   const el = $('#gpSub'); if (!el) return;
   const G = gpState(); const d = G.data; const tot = d && d.facets && d.facets.sourceTotals;
   el.textContent = tot
-    ? `本地索引 ${gpNum(tot.all)} 款 · 输入名称可在线搜索 Steam 商店`
-    : '本地索引 · 输入名称可在线搜索 Steam 商店';
+    ? `本地已收录 ${gpNum(tot.library || tot.all)} 款 · 输入名称可在线搜索 Steam 商店`
+    : '本地已收录游戏 · 输入名称可在线搜索 Steam 商店';
 }
 function gpDetailHTML(it) {
   const G = gpState();
-  const srcLabel = it.kind === 'gamebanana' ? ('GameBanana 公开游戏分区 #' + it.gbId)
-    : it.kind === 'online' ? 'CheapShark 商城价格库'
+  const srcLabel = it.kind === 'online' ? 'CheapShark 商城价格库'
     : it.kind === 'steam' ? ('Steam 商店 App #' + it.steamAppId)
     : (it.source === 'custom' ? '自定义游戏' : (it.source === 'remote' ? '联网目录游戏' : 'XI MOD 内置游戏'));
   const pills = [it.year, ...(it.genres || [])].filter(Boolean).map(x => `<span class="pill">${esc(String(x))}</span>`).join('');
@@ -4602,10 +4598,8 @@ function gpDetailHTML(it) {
       <div class="rp-note">已从游戏库隐藏，本机文件与存档未被删除。</div>
       <div class="gp-detail-actions"><button class="btn primary" data-action="xi-game-restore" data-id="${escAttr(it.id)}">${ic('restart', 14)} 恢复到游戏库</button><button class="btn ghost" data-action="gp-back">返回</button></div></div></div></div>`;
   }
-  const note = it.kind === 'gamebanana'
-    ? 'GameBanana 索引只提供名称与分区 ID；加入后会同步该分区 Mod 目录。'
-    : it.kind === 'online'
-      ? '当前由 CheapShark 提供条目与封面；加入后可在专题补安装目录与 exe。'
+  const note = it.kind === 'online'
+    ? '当前由 CheapShark 提供条目与封面；加入后可在专题补安装目录与 exe。'
     : it.kind === 'steam'
       ? '包含 Steam 商店封面、类型与年份；加入后可修改安装目录与启动文件。'
       : '加入后可精校目录并同步 Mod。';
@@ -5008,7 +5002,7 @@ function buildPaletteItems(q) {
   }
   if (!q || '精校 calibrate'.includes(q)) items.push({ sec: '命令', label: '按需精校当前游戏', sub: '首次配置时使用', icon: 'shield', run: () => { if (state.gameId) runCalibration(state.gameId); else toast('先打开一款游戏的专题页'); } });
   if (!q || '刷新 catalog 更新 游戏'.includes(q)) items.push({ sec: '命令', label: '联网刷新游戏目录', sub: '拉取更新源', icon: 'refresh', run: () => doRefreshManifest() });
-  if (!q || '添加 游戏 add'.includes(q)) items.push({ sec: '命令', label: '添加游戏到游戏库', sub: '搜索内置 / GameBanana / Steam', icon: 'plus', run: () => openAddGameModal() });
+  if (!q || '添加 游戏 add'.includes(q)) items.push({ sec: '命令', label: '添加游戏到游戏库', sub: '搜索已收录游戏 / Steam 商店', icon: 'plus', run: () => openAddGameModal() });
   if (!q || '扫描 本机 游戏 scan'.includes(q)) items.push({ sec: '命令', label: '扫描本机游戏并加入库', sub: 'Steam / Epic / WeGame / 注册表', icon: 'search', run: () => openScanLocalModal() });
   if (!q || '减少动画 motion'.includes(q)) items.push({ sec: '命令', label: '切换「减少动画」', sub: state.reduceMotion ? '当前开启' : '当前关闭', icon: 'settings', run: async () => { const ok = await toggleBooleanSetting('reduceMotion'); if (ok) toast('已' + (state.reduceMotion ? '开启' : '关闭') + '减少动画'); await render(); } });
   return items;

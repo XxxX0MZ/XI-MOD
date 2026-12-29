@@ -1,5 +1,19 @@
 # XI MOD 更新说明 / Release Notes
 
+## 2.3.26 更新：GTA 6 Hub 官网入口、LMB/VISE 目录适配与添加游戏结果清理
+
+### 中文
+
+- **GTA 6 Hub 官网入口**：社区启动器 / 整合工具列表中的 GTA 6 Hub 条目新增「访问官网」按钮，点击打开 `https://gta6hub.cn/`；说明更新为官网已核对（启动器下载、攻略中心、成就清单、罪城影展），保留“独立第三方作品、XI MOD 只做资料展示、不冒充已适配”的说明。
+- **LMB（Larp More Better）目录适配**：启动器能力识别与前置体检现在会检查 LMB 的 `bin/` 目录布局（`bin\vise-bundle.json`、`bin\vise_core.dll`、`bin\ViceHook.dll`、`bin\vise.log`、`bin\plugins` 下的 VISE 插件与 PhoneKit 等），不再把已经装好的 VISE / ViceHook / PhoneKit / vicerpf 误报为缺失。
+- **添加游戏结果清理**：移除 GameBanana 公开 Mod 分区索引混入游戏目录的问题；添加游戏现在只展示本地已收录游戏和 Steam 在线搜索（Steam 失败时回退 CheapShark），不再出现 2XKO、3Dash、4D Miner 等占位“游戏”结果。
+
+### English
+
+- **GTA 6 Hub official website link**: added a “Visit official site” button to the GTA 6 Hub entry in the community launchers / tools list, opening `https://gta6hub.cn/`. The description now notes that the official site was verified (launcher downloads, guides, achievements, gallery) while keeping the independent third-party disclaimer.
+- **LMB (Larp More Better) directory support**: launcher capability detection and prerequisite checks now inspect the LMB `bin/` layout (`bin\vise-bundle.json`, `bin\vise_core.dll`, `bin\ViceHook.dll`, `bin\vise.log`, VISE plugins and PhoneKit under `bin\plugins`, etc.) instead of falsely reporting installed VISE / ViceHook / PhoneKit / vicerpf as missing.
+- **Cleaner Add Game results**: removed GameBanana Mod section index entries from the game picker; Add Game now shows library games plus live Steam store search (falling back to CheapShark when Steam fails), so placeholder results such as 2XKO, 3Dash, and 4D Miner no longer appear.
+
 ## 2.3.25 更新：智能语义搜索、AI 助手推荐 Mod、18+ 提示条折叠、完整双语介绍、壁纸读取与十项实用工具
 
 ### 中文
