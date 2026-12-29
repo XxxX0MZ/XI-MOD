@@ -2,7 +2,7 @@
 
 **A local-first, all-in-one Mod manager for Windows — built with first-class support for GTA VI ports and community launchers, and ready for every game in your library.**
 
-[![Version](https://img.shields.io/badge/version-2.3.31-7dd3fc?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.3.32-7dd3fc?style=flat-square)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-60a5fa?style=flat-square)](#english)
 [![License](https://img.shields.io/badge/license-MIT-34d399?style=flat-square)](LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-XxxX0MZ%2FXI--MOD-181717?style=flat-square&logo=github)](https://github.com/XxxX0MZ/XI-MOD)
@@ -22,6 +22,8 @@ No XI MOD account is required. Settings, catalogs, comments, backups, and Mod fi
 ### Core highlights
 
 - **GTA VI first-class support** — recognizes VODKA, Vodka Continued, Larp More Better (LMB), LarpCity / LARP, larp-amd, VODKA-RDNA, MiniXS, VIctory, Darner, VISE, ViceHook, phone-kit, RPF overrides, Luau scripts, ASI/DLL Mods, KAW packs, and community trainers.
+- **GTA6MOD Chinese community built in** — 770 real entries from gta6mod.cc (毛豆6中文网) with source filters, Chinese search, detail screenshots, and cloud-drive links; no API key needed.
+- **Automatic keyword translation** — type a query in Chinese, Japanese, Korean, Russian, Spanish, French, German, Portuguese, Italian, etc. and XI MOD translates it to English before searching, across all games (not only GTA VI), with a local gaming glossary plus online fallback.
 - **Real catalogs, not placeholders** — pulls from Nexus Mods, Thunderstore, Modrinth, GameBanana, GitHub, FLiNG Trainer, and your own custom source links.
 - **Intelligent semantic search** — local offline query understanding expands Chinese/English intent, tolerates spelling mistakes, and ranks results by relevance instead of raw popularity.
 - **AI assistant that recommends Mods** — ask in natural language and receive real catalog cards you can open directly, plus a one-click “View all results” path into Mod Recommendations.
@@ -50,6 +52,7 @@ No XI MOD account is required. Settings, catalogs, comments, backups, and Mod fi
 
 #### 3. Mod Recommendations and intelligent search
 
+- **Automatic keyword translation** — non-English search queries are translated to English before matching (local multilingual gaming glossary first, online fallback with cache); original words still match Chinese entries, and synonym tolerance covers infinite/unlimited, ammo/bullet, police/cop, etc.
 - **Library Recommendations** — browse the local Mod atlas by game, main category, tag, source, favorites, installed state, cover availability, and direct-download availability.
 - **Intelligent semantic search** — a local offline search engine understands Chinese and English intent and maps everyday phrasing to catalog terms. Examples: `画质提升` → graphics / visual / lighting / reflection / texture; `帧数` → performance / fps / dlss / optiscaler; `涩涩` → 18+ / adult / nsfw; `地图追踪` → map / markers / tracker; `手机` → phone / phone-kit / mobile / app; `载具` → vehicle / car / motorcycle / driving.
 - **Spelling tolerance** — small typos in English words such as `texturr` or `refelction` still match real catalog terms.
@@ -126,7 +129,7 @@ No XI MOD account is required. Settings, catalogs, comments, backups, and Mod fi
 
 ### Download and launch
 
-1. Download the latest release ZIP and extract it to an empty folder, for example `D:\XI-MOD-2.3.31`. Avoid Desktop and system directories.
+1. Download the latest release ZIP and extract it to an empty folder, for example `D:\XI-MOD-2.3.32`. Avoid Desktop and system directories.
 2. Double-click **`XI MOD.exe`**.
 3. The launcher starts the bundled `runtime\node.exe` service (listening only on `127.0.0.1`) and opens the UI in a WebView2 / Edge window.
 4. Closing the window stops the app and the local service.
@@ -330,7 +333,7 @@ XI MOD 是一款 Windows 本地全游戏 Mod 管理器：把智能找 Mod、AI �
 
 ### 下载与启动
 
-1. 下载最新发布压缩包并解压到一个空文件夹，例如 `D:\XI-MOD-2.3.31`，不要放在桌面或系统目录。
+1. 下载最新发布压缩包并解压到一个空文件夹，例如 `D:\XI-MOD-2.3.32`，不要放在桌面或系统目录。
 2. 双击 **`XI MOD.exe`**。
 3. 启动器会启动随包附带的本地服务 `runtime\node.exe`（只监听 `127.0.0.1`），并打开 WebView2 / Edge 窗口。
 4. 关闭窗口后应用和本地服务会一起退出。

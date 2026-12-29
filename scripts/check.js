@@ -65,6 +65,10 @@ const vq = html.match(/v2\.js\?v=(\d+\.\d+\.\d+\.\d+)/);
 if (!vq) fail('public/v2.html missing versioned asset query');
 else if (pkg && vq[1] !== pkg.version + '.0') fail(`version mismatch: public/v2.html assets=${vq[1]} package.json=${pkg.version}.0`);
 else ok('public/v2.html assets ' + vq[1]);
+const bvm = html.match(/id="brandVersion"[^>]*>([^<]+)</);
+if (!bvm) fail('public/v2.html missing #brandVersion');
+else if (pkg && bvm[1].trim() !== pkg.version) fail(`brand version mismatch: public/v2.html=${bvm[1].trim()} package.json=${pkg.version}`);
+else ok('public/v2.html brandVersion ' + bvm[1].trim());
 
 // 2.5) Launcher source version + required repo files
 try {

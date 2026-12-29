@@ -60,7 +60,7 @@ const state = {
   community: { data: {}, loading: {}, drafts: {}, seq: 0 },
   tools: { conflicts: null, conflictsGame: '', checkup: null, checkupGame: '', busy: '', langQ: '', langResult: null, langBusy: false, timeline: null, timelineGame: '', timelineBusy: false, feedbackItems: null, feedbackBusy: false, feedbackMsg: '', themePackCode: '', themePackMsg: '', lan: null, lanBusy: false, lanRecv: null, colorWheelOpen: false, wheelLight: 22, wheelColor: '', wheelDragging: false },
 };
-let boot = { version: '2.3.12', games: [], settings: {}, sources: [], downloads: [], cache: {}, manifest: {}, coverPrefs: {}, gamePrefs: { favorites: [], recent: [] }, coverCredits: {}, favorites: [], sync: null };
+let boot = { version: '2.3.32', games: [], settings: {}, sources: [], downloads: [], cache: {}, manifest: {}, coverPrefs: {}, gamePrefs: { favorites: [], recent: [] }, coverCredits: {}, favorites: [], sync: null };
 
 /* ------------------------------ 基础工具 ------------------------------ */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -473,6 +473,7 @@ async function reloadBoot(silent) {
   try {
     const r = await api('/api/v2/bootstrap');
     boot = r;
+  try { const _bv = document.getElementById('brandVersion'); if (_bv && r && r.version) _bv.textContent = r.version; } catch {}
     boot.games = r.games || []; boot.settings = r.settings || {}; boot.sources = r.sources || []; boot.downloads = r.downloads || [];
     boot.coverPrefs = r.coverPrefs || {}; boot.gamePrefs = r.gamePrefs || { favorites: [], recent: [] }; boot.coverCredits = r.coverCredits || {}; boot.favorites = r.favorites || [];
     state.reduceMotion = !!boot.settings.reduceMotion || !!(boot.settings && boot.settings.reduceMotion);
@@ -2389,7 +2390,7 @@ function gpTick() {
 }
 
 /* ============================== Mod 推荐（库内优先 + 全网搜索） ============================== */
-const REC_SITE_NAMES = { libertycity: 'LibertyCity', github: 'GitHub', web: '网页聚合', nexus: 'Nexus Mods', moddb: 'ModDB', curse: 'CurseForge', thunderstore: 'Thunderstore', modrinth: 'Modrinth', gamebanana: 'GameBanana', modio: 'mod.io', steam: 'Steam 创意工坊', itch: 'itch.io' };
+const REC_SITE_NAMES = { libertycity: 'LibertyCity', github: 'GitHub', web: '网页聚合', nexus: 'Nexus Mods', moddb: 'ModDB', curse: 'CurseForge', thunderstore: 'Thunderstore', modrinth: 'Modrinth', gamebanana: 'GameBanana', gta6mod: 'GTA6MOD 中文社区', modio: 'mod.io', steam: 'Steam 创意工坊', itch: 'itch.io' };
 /* 全游戏统一主分类（参考 Nexus Mods 的“主分类 + 标签”层级，界面与文案为自研） */
 const REC_GROUPS = [
   { key: 'gameplay', label: '玩法与机制', short: '玩法', desc: '战斗手感 · 难度 · 任务 · 经济' },
@@ -2409,6 +2410,7 @@ const REC_SOURCE_REGISTRY = [
   { key: 'thunderstore', label: 'Thunderstore', note: '多游戏 Mod 平台', integrated: true },
   { key: 'modrinth', label: 'Modrinth', note: 'Minecraft / 跨游戏', integrated: true },
   { key: 'gamebanana', label: 'GameBanana', note: '多游戏社区目录', integrated: true },
+  { key: 'gta6mod', label: 'GTA6MOD 中文社区', note: 'gta6mod.cc · GTA6 中文 Mod 社区', integrated: true },
   { key: 'nexus', label: 'Nexus Mods', note: '官方 GraphQL 公开目录 · 已匿名接入', integrated: true },
   { key: 'curse', label: 'CurseForge', note: '需个人 API Key' },
   { key: 'moddb', label: 'ModDB', note: '网页人机验证拦截', integrated: true },
@@ -2718,7 +2720,7 @@ function renderRecHeroStatsHTML() {
 function renderRecSearchBarHTML() {
   const R = state.rec;
   return `<div class="disc-searchbar disc-searchbar-main">
-    <div class="disc-search-input">${ic('search', 18)}<input id="recQ" class="input" placeholder="搜全部游戏：Mod 名称、作者、玩法、载具、画质、存档…" value="${escAttr(R.q)}" autocomplete="off"></div>
+    <div class="disc-search-input">${ic('search', 18)}<input id="recQ" class="input" placeholder="搜全部游戏：中文/英文/多语言关键词都能搜（如“鲨鱼”自动译成 shark）…" value="${escAttr(R.q)}" autocomplete="off"></div>
     <button type="button" class="search-clear-btn search-clear-outside" data-action="clear-search" data-target="recQ" aria-label="清空搜索" title="清空搜索">${ic('x', 15)}</button>
     <span class="disc-sort-label" title="调整 Mod 排序方式">排序</span>
     <select id="recSort" class="input disc-sort" aria-label="排序方式" title="调整 Mod 排序方式">
@@ -3066,7 +3068,7 @@ function scheduleDiscoverTranslate(delay) {
 }
 function renderRecMetaHTML() {
   const R = state.rec; const D = R.data;
-  if (!D) return R.loading ? `<span class="muted"><span class="spinner" style="width:13px;height:13px;vertical-align:-2px"></span> 正在读取全游戏 Mod 目录…</span>` : '';
+  if (!D) return R.loading ? `<span class="muted"><span class="spinner" style="width:13px;height:13px;vertical-align:-2px"></span> ${/[^\x00-\x7f]/.test(R.q || '') ? '正在翻译关键词并搜索…' : '正在读取全游戏 Mod 目录…'}</span>` : '';
   const chips = [];
   chips.push(`<span class="disc-active-chip">${R.game ? esc(recGameLabel(R.game)) : '全部游戏'}</span>`);
   if (R.group !== 'all') { const gm = REC_GROUP_MAP[R.group]; chips.push(`<span class="disc-active-chip">${esc(gm ? gm.label : R.group)}</span>`); }
@@ -3074,6 +3076,7 @@ function renderRecMetaHTML() {
   if (R.source !== 'all') chips.push(`<span class="disc-active-chip">${esc(recSourceLabel(R.source))}</span>`);
   if (R.q) chips.push(`<span class="disc-active-chip">“${esc(R.q)}”</span>`);
   const S = D.search || {};
+  if (S.original && S.translated && String(S.original).toLowerCase() !== String(S.translated).toLowerCase()) chips.push(`<span class="disc-active-chip ai-search-chip trans-search-chip" title="自动把关键词翻译成英文后再搜索；同时保留原词匹配中文条目">${ic('globe', 12)} 关键词已翻译：${esc(S.original)} → ${esc(S.translated)}（${esc(S.translationSource === 'online' ? '在线翻译' : S.translationSource === 'local+online' ? '词典+在线' : '本地词典')}）</span>`);
   if (R.q && S.active && S.summary) chips.push(`<span class="disc-active-chip ai-search-chip" title="已自动扩展同义词、中英映射并支持拼写容错${(S.expanded || []).length ? '：' + escAttr((S.expanded || []).join(' / ')) : ''}">${ic('ai', 12)} ${esc(S.summary)}</span>`);
   if (R.favorite) chips.push('<span class="disc-active-chip">仅收藏</span>');
   if (R.installed) chips.push('<span class="disc-active-chip">仅已安装</span>');
@@ -3239,6 +3242,24 @@ async function toggleRecFavorite(id) {
     return r.favorite;
   } catch (e) { toast('收藏失败：' + e.message, 'err'); return null; }
 }
+function g6mDescHTML(md) {
+  let h = esc(String(md || ''));
+  h = h.replace(/^#{1,6}\s*(.+)$/gm, '<b>$1</b>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
+  return h;
+}
+function g6mDetailBlockHTML(g6m) {
+  if (!g6m) return '';
+  const shots = (Array.isArray(g6m.screenshots) ? g6m.screenshots : []).map(s => typeof s === 'string' ? s : ((s && (s.url || s.src || s.image)) || '')).filter(Boolean).slice(0, 8);
+  const links = (Array.isArray(g6m.downloadLinks) ? g6m.downloadLinks : []).filter(x => x && x.url).slice(0, 8);
+  const desc = g6m.description || g6m.summary || '';
+  const err = g6m.offline && g6m.error ? '<div class="rp-note">在线详情暂时读取失败，下面显示的是目录缓存简介；点「内置浏览器打开来源页」可查看完整页面。</div>' : '';
+  if (!desc && !shots.length && !links.length && !err) return '';
+  return `<div class="md-block g6m-block"><div class="md-block-head"><b>GTA6MOD 中文社区详情</b><span class="faint">gta6mod.cc · 毛豆6中文网</span></div>${err}
+    ${desc ? `<div class="g6m-desc"><p>${g6mDescHTML(desc)}</p></div>` : ''}
+    ${shots.length ? `<div class="g6m-shots">${shots.map(u => `<img class="g6m-shot" loading="lazy" src="${escAttr(withToken('/api/v2/img?u=' + encodeURIComponent(u)))}" alt="截图" data-action="open-url" data-url="${escAttr(u)}">`).join('')}</div>` : ''}
+    ${links.length ? `<div class="g6m-links"><b>下载方式</b><div class="g6m-link-row">${links.map(l => `<button class="btn small soft" data-action="open-url" data-url="${escAttr(l.url)}">${ic('download', 13)} ${esc(l.channel || '网盘下载')}${l.code ? ' · 提取码 ' + esc(l.code) : ''}</button>`).join('')}</div><div class="rp-note">网盘链接来自 gta6mod.cc，请在系统浏览器中打开并自行下载；下载后的压缩包拖进 XI MOD 即可导入。</div></div>` : ''}
+  </div>`;
+}
 function modDetailHTML(res) {
   const R = state.rec; const it = res.item;
   const raw = recItemRaw(it);
@@ -3271,6 +3292,7 @@ function modDetailHTML(res) {
       <div class="md-grid">
         <div class="md-main">
           <div class="md-block"><div class="md-block-head"><b>Mod 介绍</b><div class="md-trans-tools"><button class="btn small ghost" data-action="mod-translate" data-id="${escAttr(it.id)}" ${R.transLoading ? 'disabled' : ''}>${R.transLoading ? '<span class="spinner" style="width:12px;height:12px"></span> 翻译中' : (hasTrans ? '重新翻译' : `翻译成 ${esc(mtLabel)}`)}</button>${hasTrans ? `<button class="btn small ghost" data-action="mod-orig-toggle">${R.showOrig ? `看${esc(mtLabel)}译文` : '看原文'}</button>` : ''}<button class="btn small ghost" data-action="xi-glossary-export" data-format="json" title="把所有翻译过的 Mod 简介导出成术语表 JSON">${ic('download', 12)} 导出术语表</button></div></div><p class="md-desc">${esc(text)}</p>${hasTrans && !R.showOrig ? `<div class="rp-note">${esc(mtLabel)}机器翻译，仅供参考，请以来源页原文为准。</div>` : `<div class="rp-note">简介来自来源目录，完整说明请以来源页为准。</div>`}</div>
+          ${g6mDetailBlockHTML(res.gta6mod)}
           <div class="md-block"><div class="md-block-head"><b>安装参考</b><span class="faint">当前游戏精校档案</span></div><ol class="md-steps"><li>打开来源页下载压缩包，或复制直链到「下载与任务」。</li><li>解压后放入对应目录：${dirs.map(d => `<code>${esc(d)}</code>`).join(' ')}。</li><li>回到游戏专题的「Mod 管理」重新扫描并启用。</li></ol></div>
         </div>
         <aside class="md-side">
@@ -3934,7 +3956,7 @@ function recToWeb() {
   if (state.nav === 'discover') { const v = $('#view'); if (v) v.innerHTML = renderDiscoverHTML(); loadDiscover(); }
 }
 function webAvailableSites() {
-  const list = [['nexus', 'Nexus Mods'], ['thunderstore', 'Thunderstore']];
+  const list = [['nexus', 'Nexus Mods'], ['thunderstore', 'Thunderstore'], ['gta6mod', 'GTA6MOD 中文社区']];
   if (boot.settings && boot.settings.hasCurseKey) list.push(['curse', 'CurseForge']);
   return list;
 }
@@ -3950,7 +3972,7 @@ function renderWebBodyHTML() {
   const customSources = parseCustomSources();
   return `<div class="web-search-wrap">
     <div class="discover-bar">
-      <div class="search-main">${ic('search', 17)}<input id="discQ" class="input" placeholder="输入 Mod 名称或英文关键词，比如 night sky、save、NSFW…" value="${escAttr(D.q)}" autocomplete="off"></div>
+      <div class="search-main">${ic('search', 17)}<input id="discQ" class="input" placeholder="输入中文或任意语言关键词，自动翻译成英文搜索（如 鲨鱼 → shark）…" value="${escAttr(D.q)}" autocomplete="off"></div>
       <button type="button" class="search-clear-btn search-clear-outside" data-action="clear-search" data-target="discQ" aria-label="清空搜索" title="清空搜索">${ic('x', 16)}</button>
       <select id="discGame" class="input" aria-label="选择游戏">${gameOpts}</select>
       <button class="btn primary lg" data-action="discover-search">搜索</button>
@@ -3981,12 +4003,14 @@ function discoverResultMetaInnerHTML() {
   const D = state.discover; const items = (D.data && D.data.items) || [];
   if (!items.length) return '';
   let tail = '数据来自各站点实时接口';
+  const Dtr = D.data && D.data.searchTranslation;
+  const trChip = (Dtr && Dtr.changed && Dtr.translated && String(Dtr.original).toLowerCase() !== String(Dtr.translated).toLowerCase()) ? `<span class="disc-active-chip ai-search-chip trans-search-chip" title="自动把关键词翻译成英文后再搜索各站点">${ic('globe', 12)} 关键词已翻译：${esc(Dtr.original)} → ${esc(Dtr.translated)}（${esc(Dtr.source === 'online' ? '在线翻译' : Dtr.source === 'local+online' ? '词典+在线' : '本地词典')}）</span> ` : '';
   if (state.rec.autoTrans) {
     const MT = recTransTarget();
     const n = items.reduce((acc, it) => { const raw = recItemRaw(it); for (const t of [raw.title, raw.summary]) { if (recNeedsTrans(t, MT.code) && recTransGet(t, MT.code)) acc++; } return acc; }, 0);
     if (n) tail += ` · 已自动译为${MT.code === 'zh-CN' ? '中文' : MT.native} ${n} 处（机器翻译）`;
   } else tail += ' · 已关闭自动翻译，显示原文';
-  return `<span>共 ${items.length} 条结果 · ${D.game ? '游戏：' + esc((gameById(D.game) || {}).short || D.game) : '全部游戏'}</span><span>${esc(tail)}</span>`;
+  return `<span>${trChip}共 ${items.length} 条结果 · ${D.game ? '游戏：' + esc((gameById(D.game) || {}).short || D.game) : '全部游戏'}</span><span>${esc(tail)}</span>`;
 }
 function renderDiscoverResultMetaHTML() {
   return `<div class="disc-result-meta" id="discResultMeta">${discoverResultMetaInnerHTML()}</div>`;
@@ -4001,7 +4025,7 @@ function renderDiscoverResultsHTML() {
   return `${renderDiscoverResultMetaHTML()}<div class="mod-grid">${items.map((it, i) => modCardHTML(it, i)).join('')}</div>`;
 }
 function modCardHTML(it, idx) {
-  const siteNames = { nexus: 'Nexus Mods', moddb: 'ModDB', curse: 'CurseForge', thunderstore: 'Thunderstore' };
+  const siteNames = { nexus: 'Nexus Mods', moddb: 'ModDB', curse: 'CurseForge', thunderstore: 'Thunderstore', gta6mod: 'GTA6MOD 中文社区' };
   const suggested = safeDownloadName(it);
   const V = recItemView(it);
   const translated = V.titleTranslated || V.summaryTranslated;
@@ -6283,7 +6307,7 @@ document.addEventListener('input', ev => {
     discLiveSearchTimer = setTimeout(() => {
       if (state.nav !== 'discover' || state.rec.tab !== 'web') return;
       collectDiscoverInputs(); loadDiscover();
-    }, t.value.trim() ? 450 : 120);
+    }, t.value.trim() ? (/[^\x00-\x7f]/.test(t.value) ? 620 : 450) : 120);
   }
   else if (t.id === 'flingQ') state.fling.q = t.value;
   else if (t.id === 'recQ') {
@@ -6292,7 +6316,7 @@ document.addEventListener('input', ev => {
     recLiveSearchTimer = setTimeout(() => {
       if (state.nav !== 'discover' || state.rec.tab !== 'lib') return;
       state.rec.page = 1; state.rec.selectedId = ''; loadRec();
-    }, t.value.trim() ? 180 : 0);
+    }, t.value.trim() ? (/[^\x00-\x7f]/.test(t.value) ? 620 : 180) : 0);
   }
   else if (t.id === 'uiScaleRange') { applyUiScale(Number(t.value) || 100); const out = $('#uiScaleOut'); if (out) out.textContent = state.uiScale + '%'; }
   else if (t.id === 'uiOpacityRange') { applyUiOpacity(Number(t.value) || 100); }

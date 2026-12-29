@@ -1,5 +1,24 @@
 # XI MOD 更新说明 / Release Notes
 
+## 2.3.32 更新：智能启动器/前置检测、GTA6MOD 中文社区接入与全游戏搜索关键词自动翻译
+
+### 中文
+
+- **GTA 启动器检测更聪明**：选择外层父目录时自动下钻到真正含启动程序的版本子目录（例如 `D:\LarpMoreBetter-0.9.1\LarpMoreBetter-0.9.1`），自动识别真实启动程序与启动参数（LMB 的 `larp-launcher.exe --play`）；覆盖 LMB、VODKA、Vodka Continued、VODKA-RDNA、VISE 独立环境、LarpCity、larp-amd、MiniXS、Victory、Darner 等布局，版本号会从 `release-manifest.json`、`lmb.toml`、`vodka.version` 等实际文件读取，不再只认 `version.txt`。
+- **前置检测更聪明**：按实际根目录及 `bin/plugins`、`bin/scripts`（含 Junction）去重检测 VISE、ViceHook、vicerpf、Luau、Phone Kit、KAW；Luau 只认真正的 `vise-luau.asi`，不再把任意 `vise-*.asi` 当成 Luau；新增 VISE 键鼠组件 `vise-mnk.asi` 检测。已安装但被禁用/改名的组件会标黄提示“已禁用”并给出具体路径（如 `bin\plugins.disabled_test\vise-mnk.asi.disabled`），按需组件如实显示“按需”，不再误报缺失或漏报。
+- **接入 GTA6MOD 中文社区（gta6mod.cc · 毛豆6中文网）**：内置 770 条真实目录，来源筛选、库内搜索、全网搜索和同步引擎均可直接搜到它的中文 Mod；详情页展示社区介绍、截图和网盘下载方式（夸克/迅雷/百度等，附提取码），无需 API Key。
+- **搜索关键词自动翻译（全游戏通用，不止 GTA VI）**：输入中文、日文、韩文、俄文、西班牙语、法语、德语、葡萄牙语、意大利语等关键词时，自动翻译成英文再匹配 Mod（例如“鲨鱼 → shark”“钢铁侠 → iron man”“无限子弹 → infinite ammo”“喷气背包 → jetpack”）。本地多语言游戏术语词典优先秒翻，词典未覆盖时自动调用在线翻译兜底并缓存；同时保留原词匹配中文条目；搜索栏上方会显示“关键词已翻译：原词 → 英文”；并增加同义词容错（infinite/unlimited、ammo/bullet、police/cop 等）。
+- **修复左上角版本号不更新**：左上角品牌版本号不再写死 2.3.28，改为启动时读取实际版本号动态显示，并同步更新到 2.3.32。
+
+### English
+
+- **Smarter GTA launcher detection**: selecting a parent folder now drills down to the real version subfolder containing the launcher (e.g. `D:\LarpMoreBetter-0.9.1\LarpMoreBetter-0.9.1`) and detects the real launcher executable plus arguments (LMB's `larp-launcher.exe --play`). Covers LMB, VODKA, Vodka Continued, VODKA-RDNA, standalone VISE, LarpCity, larp-amd, MiniXS, Victory, and Darner layouts; versions are read from `release-manifest.json`, `lmb.toml`, `vodka.version`, etc. instead of only `version.txt`.
+- **Smarter prerequisite detection**: detects VISE, ViceHook, vicerpf, Luau, Phone Kit, and KAW from the resolved root plus `bin/plugins` / `bin/scripts` (including junctions); Luau only matches the real `vise-luau.asi` instead of any `vise-*.asi`; adds detection for the VISE keyboard/mouse component `vise-mnk.asi`. Installed-but-disabled components are flagged amber with a concrete path (e.g. `bin\plugins.disabled_test\vise-mnk.asi.disabled`), optional components say “optional” instead of false missing warnings.
+- **GTA6MOD Chinese community (gta6mod.cc) integrated**: bundles 770 real catalog entries searchable from source filters, library search, web search, and the sync engine; the detail modal shows community description, screenshots, and cloud-drive download links (Quark/Xunlei/Baidu with access codes). No API key required.
+- **Automatic search keyword translation (all games, not only GTA VI)**: queries in Chinese, Japanese, Korean, Russian, Spanish, French, German, Portuguese, Italian, etc. are translated to English before matching (e.g. 鲨鱼 → shark, 钢铁侠 → iron man, 无限子弹 → infinite ammo, 喷气背包 → jetpack). A local multilingual gaming glossary answers instantly, with online translation fallback and caching for unknown terms; the original query still matches Chinese entries; a chip shows “Keyword translated: original → English”; synonym tolerance covers infinite/unlimited, ammo/bullet, police/cop, and more.
+- **Fixed stale top-left version label**: the brand version is no longer hard-coded to 2.3.28 and now reflects the actual running version, updated to 2.3.32.
+
+
 ## 2.3.31 更新：更新流程验证版（实时进度条 + 自动替换重启）
 
 ### 中文
