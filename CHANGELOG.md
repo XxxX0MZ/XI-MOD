@@ -1,5 +1,23 @@
 # XI MOD 更新说明 / Release Notes
 
+## 2.3.29 更新：修复拖入 ZIP 识别不到 / 嵌套目录与自带安装器包被误判
+
+### 中文
+
+- **多层包装目录自动剥离**：压缩包和拖入文件夹里常见的 `中文目录/ModName-v1.0/...` 会连续剥掉多层纯包装目录，不再因为多套一层文件夹导致 `.asi` 超出识别深度、提示“未找到可安装的 Mod 文件”。
+- **安装器目录不再干扰识别**：包内 `installer/`、`licenses/` 里的 `vicerpf_mods.dll`、`kaw.exe`、`.kawpak` 等文件不再被当成 Mod 主体，也不会触发“与核心组件同名”或 KAW 包误判；`.asi` 主插件会正常被识别。
+- **支持嵌套 `bin/` 目录**：`ModName/bin/Mod.asi` 这类没有 `mods/`、`plugins/` 明确结构的包，会自动把主插件和同目录配套文件平铺到 `mods\` 或 `plugins\`，不会再生成 `mods\bin\...` 这种加载不到的路径。
+- **自带安装器的包明确识别**：像 PhoneUnlock、vise-skate 这类必须运行 `install.bat` / `Setup.cmd` 修改游戏文件的包，现在会识别为「自带安装器 Mod」，直接显示安装器名称与原因，并提供「打开安装器文件夹」按钮，不再笼统提示“检测不到”；XI MOD 仍不会自动执行第三方 bat / ps1 / exe。
+- **前置体检不再误报 KAW**：普通 Mod 的 README 里顺带提到安装器附带的 KAW / vicerpf 时，不再被当成缺失前置；PhoneUnlock 的识别标题和说明也同步修正为“需要运行 install.bat”。
+
+### English
+
+- **Strip multiple wrapper folders**: manually nested archives and dropped folders like `ChineseFolder/ModName-v1.0/...` now have all pure wrapper layers removed, so a nested `.asi` no longer falls outside the detection depth and reports “no installable Mod files”.
+- **Bundled installer folders no longer break detection**: files under `installer/` and `licenses/` (`vicerpf_mods.dll`, `kaw.exe`, `.kawpak`, etc.) are ignored when classifying the Mod payload, so they no longer trigger false “protected core filename” or KAW-package blocks and the real `.asi` plugin is detected.
+- **Nested `bin/` payloads supported**: archives without explicit `mods/` / `plugins/` structure, such as `ModName/bin/Mod.asi`, now flatten the main plugin and its sibling files into `mods\` or `plugins\` instead of an unloadable `mods\bin\...` path.
+- **Installer-based packages are identified explicitly**: packages that require running `install.bat` / `Setup.cmd` to patch game files (PhoneUnlock, vise-skate, etc.) are now classified as “自带安装器 Mod”, showing the installer name, reason, and an “打开安装器文件夹” button instead of a vague “not detected” error. XI MOD still never executes third-party bat / ps1 / exe automatically.
+- **No more false KAW prerequisite warnings**: incidental mentions of bundled KAW / vicerpf tools in READMEs no longer count as missing prerequisites for normal Mods, and PhoneUnlock metadata now correctly states that `install.bat` is required.
+
 ## 2.3.28 更新：修复一键更新无反馈/下载失败、拖拽导入单个 ZIP 与 LMB 插件路径
 
 ### 中文
