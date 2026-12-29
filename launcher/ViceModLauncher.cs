@@ -558,12 +558,17 @@ namespace VIMODLauncher
             this.BackColor = Color.FromArgb(11, 13, 19);
             this.StartPosition = FormStartPosition.Manual;
             this.MinimumSize = new Size(820, 560);
+            this.ShowIcon = true;
             try
             {
                 string ico = Path.Combine(baseDir, "public", "favicon.ico");
                 if (File.Exists(ico)) this.Icon = new Icon(ico);
             }
             catch { }
+            if (this.Icon == null)
+            {
+                try { this.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            }
             Rectangle r = InitialBounds();
             this.Bounds = r;
             try { Program.SaveWindowRect(r); } catch { }

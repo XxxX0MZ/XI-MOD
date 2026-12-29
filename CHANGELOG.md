@@ -9,6 +9,7 @@
 - **支持嵌套 `bin/` 目录**：`ModName/bin/Mod.asi` 这类没有 `mods/`、`plugins/` 明确结构的包，会自动把主插件和同目录配套文件平铺到 `mods\` 或 `plugins\`，不会再生成 `mods\bin\...` 这种加载不到的路径。
 - **自带安装器的包明确识别**：像 PhoneUnlock、vise-skate 这类必须运行 `install.bat` / `Setup.cmd` 修改游戏文件的包，现在会识别为「自带安装器 Mod」，直接显示安装器名称与原因，并提供「打开安装器文件夹」按钮，不再笼统提示“检测不到”；XI MOD 仍不会自动执行第三方 bat / ps1 / exe。
 - **前置体检不再误报 KAW**：普通 Mod 的 README 里顺带提到安装器附带的 KAW / vicerpf 时，不再被当成缺失前置；PhoneUnlock 的识别标题和说明也同步修正为“需要运行 install.bat”。
+- **修复桌面 / 任务栏随机白图标**：`favicon.ico` 原来全部使用 PNG 压缩帧，Windows 资源管理器与 .NET 窗口图标接口在部分尺寸下会解析失败，导致 XI MOD 桌面图标、快捷方式或任务栏时常变成空白文件图标；现改为标准的 16–256 多尺寸 32 位 BMP/DIB 帧，并给启动器增加从 exe 内嵌图标回退读取，重新启动后即可稳定显示 XI MOD 图标（若旧图标仍被系统缓存，重启资源管理器或刷新图标缓存即可）。
 
 ### English
 
@@ -17,6 +18,7 @@
 - **Nested `bin/` payloads supported**: archives without explicit `mods/` / `plugins/` structure, such as `ModName/bin/Mod.asi`, now flatten the main plugin and its sibling files into `mods\` or `plugins\` instead of an unloadable `mods\bin\...` path.
 - **Installer-based packages are identified explicitly**: packages that require running `install.bat` / `Setup.cmd` to patch game files (PhoneUnlock, vise-skate, etc.) are now classified as “自带安装器 Mod”, showing the installer name, reason, and an “打开安装器文件夹” button instead of a vague “not detected” error. XI MOD still never executes third-party bat / ps1 / exe automatically.
 - **No more false KAW prerequisite warnings**: incidental mentions of bundled KAW / vicerpf tools in READMEs no longer count as missing prerequisites for normal Mods, and PhoneUnlock metadata now correctly states that `install.bat` is required.
+- **Fixed random blank desktop / taskbar icon**: `favicon.ico` previously stored every frame as PNG-compressed data, which Windows Explorer and the .NET window icon API can fail to decode at some sizes, making the XI MOD desktop shortcut and taskbar icon intermittently appear as a blank white file. It is now a standard multi-size 16–256 32-bit BMP/DIB icon, and the launcher falls back to its embedded exe icon if needed; restarting XI MOD shows the proper icon (if Windows still caches the old one, restart Explorer or refresh the icon cache).
 
 ## 2.3.28 更新：修复一键更新无反馈/下载失败、拖拽导入单个 ZIP 与 LMB 插件路径
 
