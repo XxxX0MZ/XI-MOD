@@ -19,7 +19,7 @@ const MODCOMMUNITY = require('./lib/modcommunity');
 const FEEDBACK = require('./lib/feedback');
 const V2 = require('./lib/v2');
 
-const APP_VERSION = '2.3.27';
+const APP_VERSION = '2.3.28';
 const LOCAL_TOKEN = String(process.env.VICEMOD_TOKEN || '').trim() || crypto.randomBytes(24).toString('base64url');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const HOST = '127.0.0.1';
