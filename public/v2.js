@@ -4467,7 +4467,7 @@ function renderSettingsPane(pane) {
         <div class="set-row"><div class="set-label"><b>GitHub 仓库</b><small>${builtinRepo ? '内置仓库：<code>' + esc(builtinRepo) + '</code>' : '填写 <code>owner/repo</code>'} · 当前版本 v${esc(boot.version || '2.3.12')}</small></div><div class="set-ctrl"><input id="setGithubRepo" class="input" value="${escAttr(s.githubRepo || '')}" placeholder="${escAttr(builtinRepo || 'owner/repo')}"><button class="btn small primary" data-action="save-repo-settings">${ic('check', 14)} 保存仓库</button></div></div>
         <div class="set-row"><div class="set-label"><b>开源准备</b><small>已排除密钥、缓存与本机存档</small></div><div class="set-ctrl"><span class="pill ok">MIT 开源</span><span class="pill">GitHub Actions</span></div></div>
       </div>
-      <div class="engine-note">更新包下载到 <code>data/updates/</code>，关闭 App 后运行 <code>apply-update.bat</code> 完成覆盖。</div>
+      <div class="engine-note">下载过程会显示实时进度，完成后自动替换文件并重启 XI MOD；如果自动安装失败，可打开更新目录运行 <code>apply-update.bat</code>。</div>
     </section>`;
   }
   return `<section class="set-section"><h3>XI MOD ${esc(boot.version || '2.3.12')}</h3><p class="set-desc">全游戏 Mod 管理器。</p>
@@ -5501,6 +5501,91 @@ window.addEventListener('message', ev => {
 let autoUpdateTimer = null;
 let autoUpdateFocusBound = false;
 let autoUpdateRunning = false;
+let updatePollTimer = null;
+let updateAutoTimer = null;
+function stopUpdateProgressPolling() {
+  if (updatePollTimer) { clearInterval(updatePollTimer); updatePollTimer = null; }
+}
+function startUpdateProgressPolling() {
+  stopUpdateProgressPolling();
+  const pull = async () => {
+    if (!state.update || (!state.update.applying && !state.update.installing)) return;
+    try {
+      const r = await api('/api/v2/update/progress');
+      if (r && r.job) { state.update.job = r.job; applyUpdateJobToDom(r.job); }
+    } catch {}
+  };
+  pull();
+  updatePollTimer = setInterval(pull, 280);
+}
+function stopAutoInstallTimer(clearState) {
+  if (updateAutoTimer) { clearInterval(updateAutoTimer); updateAutoTimer = null; }
+  if (clearState && state.update) state.update.autoCountdown = 0;
+}
+function updateAutoCountdownDom() {
+  const n = (state.update && state.update.autoCountdown) || 0;
+  document.querySelectorAll('[data-upd-count]').forEach(el => { el.textContent = String(n); });
+}
+function startAutoInstallCountdown(sec) {
+  stopAutoInstallTimer(false);
+  const U = state.update = state.update || {};
+  U.autoCountdown = Math.max(1, Number(sec) || 2);
+  updateAutoCountdownDom();
+  updateAutoTimer = setInterval(() => {
+    const S = state.update || {};
+    if (!S.applying && !S.installing && S.autoCountdown > 0) {
+      S.autoCountdown -= 1;
+      updateAutoCountdownDom();
+      if (S.autoCountdown <= 0) { stopAutoInstallTimer(false); installStagedUpdateNow(); }
+    } else if (!S.applying && !S.installing) {
+      stopAutoInstallTimer(false);
+    }
+  }, 1000);
+}
+function updateJobMeta(J) {
+  J = J || {};
+  const phase = J.phase || 'checking';
+  const pct = Math.max(0, Math.min(100, Math.round(Number(J.percent) || 0)));
+  const isDone = phase === 'ready';
+  const isErr = phase === 'error';
+  const isActive = !isDone && !isErr;
+  const label = J.phaseLabel || (isErr ? '更新失败' : '准备更新…');
+  let left = '';
+  if (Number(J.total) > 0) left = fmtBytes(J.downloaded || 0) + ' / ' + fmtBytes(J.total);
+  else if (Number(J.downloaded) > 0) left = '已下载 ' + fmtBytes(J.downloaded);
+  let speed = '';
+  if (J.speed > 0 && (phase === 'downloading' || phase === 'connecting')) speed = fmtBytes(J.speed) + '/s';
+  else if (phase === 'verifying') speed = 'SHA-256';
+  else if (phase === 'extracting') speed = '解压中';
+  else if (phase === 'installing') speed = '安装中';
+  const note = J.error || J.message || '';
+  return { phase, pct, isDone, isErr, isActive, label, left, speed, note };
+}
+function updateProgressHTML(J, compact) {
+  const M = updateJobMeta(J);
+  const cls = [compact ? 'upd-progress-sm' : '', M.isActive ? 'is-busy' : '', M.isDone ? 'is-done' : '', M.isErr ? 'is-error' : ''].filter(Boolean).join(' ');
+  return `<div class="upd-progress ${cls}" data-upd-progress>
+    <div class="upd-progress-head"><span data-upd-phase>${esc(M.label)}</span><b data-upd-pct>${M.pct}%</b></div>
+    <div class="upd-progress-track"><div class="upd-progress-fill" data-upd-fill style="width:${M.pct}%"></div></div>
+    <div class="upd-progress-meta"><span data-upd-bytes>${esc(M.left || ' ')}</span><span data-upd-speed>${esc(M.speed || '')}</span></div>
+    <p class="upd-progress-note" data-upd-note${M.note ? '' : ' style="display:none"'}>${esc(M.note || '')}</p>
+  </div>`;
+}
+function applyUpdateJobToDom(J) {
+  const M = updateJobMeta(J);
+  document.querySelectorAll('[data-upd-progress]').forEach(root => {
+    root.classList.toggle('is-busy', M.isActive);
+    root.classList.toggle('is-done', M.isDone);
+    root.classList.toggle('is-error', M.isErr);
+    const fill = root.querySelector('[data-upd-fill]'); if (fill) fill.style.width = M.pct + '%';
+    const pct = root.querySelector('[data-upd-pct]'); if (pct) pct.textContent = M.pct + '%';
+    const phase = root.querySelector('[data-upd-phase]'); if (phase) phase.textContent = M.label;
+    const bytes = root.querySelector('[data-upd-bytes]'); if (bytes) bytes.textContent = M.left || ' ';
+    const speed = root.querySelector('[data-upd-speed]'); if (speed) speed.textContent = M.speed || '';
+    const note = root.querySelector('[data-upd-note]');
+    if (note) { note.textContent = M.note || ''; note.style.display = M.note ? '' : 'none'; }
+  });
+}
 function updateRepoConfigured() {
   const s = (boot && boot.settings) || {};
   return !!(s.githubRepo || s.defaultGithubRepo || s.resolvedGithubRepo);
@@ -5516,17 +5601,20 @@ function updateUpdatePill() {
 }
 function renderUpdateBlock() {
   const U = state.update || {}; const D = U.data; const s = boot.settings || {};
+  const staged = (D && D.staged) || U.staged || (U.job && U.job.result) || null;
+  const running = U.applying || U.installing;
   const repoText = s.resolvedGithubRepo || s.defaultGithubRepo || s.githubRepo || '';
   const autoOn = s.autoCheckUpdate !== false;
   let body = '';
-  if (U.loading) body = `<div class="upd-row"><span class="spinner" style="width:14px;height:14px"></span> 正在检查 GitHub Release…</div>`;
+  if (U.loading && !running) body = `<div class="upd-row"><span class="spinner" style="width:14px;height:14px"></span> 正在检查 GitHub Release…</div>`;
+  else if (running) body = `<div class="upd-row"><span class="pill accent">${U.installing ? '正在安装更新' : '正在更新'}</span><span>${esc((U.job && (U.job.phaseLabel || U.job.message)) || '准备中…')}</span></div>${updateProgressHTML(U.job, true)}`;
   else if (D && D.configured === false) body = `<div class="upd-row"><span class="pill">未配置仓库</span><span>发布包会自动内置更新仓库；也可以在下方填写 <code>owner/repo</code> 后检查并一键更新。当前版本 v${esc(boot.version || '2.3.12')}。</span></div>`;
-  else if (D && D.staged) body = `<div class="upd-row"><span class="pill ok">更新包已下载</span><span>v${esc(D.staged.version || '')} 已解压到待应用目录 <code>${esc(D.staged.stagedDir || 'data/updates')}</code>，关闭 App 后运行其中的 <code>apply-update.bat</code> 完成更新。</span></div>`;
-  else if (D && D.hasUpdate) body = `<div class="upd-row"><span class="pill accent">发现新版本 ${esc(D.latestVersion || '')}</span><span>当前 v${esc(D.currentVersion || boot.version || '')}。${D.assetName ? '更新包：' + esc(D.assetName) : '该 Release 未附带 zip 资产'}</span></div><div class="upd-actions"><button class="btn primary small" data-action="update-apply" ${U.applying || !D.assetUrl ? 'disabled' : ''}>${U.applying ? '<span class="spinner" style="width:12px;height:12px"></span> 下载中' : ic('cube', 13) + ' 一键更新'}</button>${D.releaseUrl ? `<button class="btn ghost small" data-action="open-link" data-url="${escAttr(D.releaseUrl)}">${ic('globe', 13)} 查看 Release</button>` : ''}</div>`;
+  else if (staged) body = `<div class="upd-row"><span class="pill ok">更新包已就绪</span><span>v${esc(staged.version || '')} 已下载完成，点击「立即更新并重启」会自动替换文件并重新打开新版本。</span></div><div class="upd-actions"><button class="btn primary small" data-action="update-install">${ic('restart', 13)} 立即更新并重启</button><button class="btn ghost small" data-action="open-dir" data-dir="${escAttr(staged.stagedDir || '')}">${ic('folder', 13)} 打开更新目录</button></div>`;
+  else if (D && D.hasUpdate) body = `<div class="upd-row"><span class="pill accent">发现新版本 ${esc(D.latestVersion || '')}</span><span>当前 v${esc(D.currentVersion || boot.version || '')}。${D.assetName ? '更新包：' + esc(D.assetName) : '该 Release 未附带 zip 资产'}</span></div><div class="upd-actions"><button class="btn primary small" data-action="update-apply" ${U.applying || !D.assetUrl ? 'disabled' : ''}>${ic('cube', 13)} 一键更新</button>${D.releaseUrl ? `<button class="btn ghost small" data-action="open-link" data-url="${escAttr(D.releaseUrl)}">${ic('globe', 13)} 查看 Release</button>` : ''}</div>`;
   else if (D && D.error) body = `<div class="upd-row"><span class="pill warn">检查失败</span><span>${esc(D.error)}</span></div>`;
   else if (D) body = `<div class="upd-row"><span class="pill ok">已是最新</span><span>当前 v${esc(D.currentVersion || boot.version || '')}${D.publishedAt ? ' · 最新 Release 发布于 ' + timeAgo(D.publishedAt) : ''}${D.cached ? ' · 5 分钟缓存' : ''}</span></div>`;
   else body = `<div class="upd-row"><span>点击右侧按钮检查 GitHub Release 更新${repoText ? ' · 当前更新源 ' + esc(repoText) : ''}。</span></div>`;
-  return `<div class="soft-block update-block"><div class="section-head"><div><h3 class="section-title">${ic('refresh', 15)} 检查更新 / 一键更新</h3><p class="section-desc">从 GitHub Release 检查并下载新版本；自动检查${autoOn ? '已开启（每 4 小时）' : '已关闭'}。</p></div><button class="btn small" data-action="update-check" ${U.loading ? 'disabled' : ''}>${ic('refresh', 14)} 强制检查</button></div>${body}</div>`;
+  return `<div class="soft-block update-block"><div class="section-head"><div><h3 class="section-title">${ic('refresh', 15)} 检查更新 / 一键更新</h3><p class="section-desc">从 GitHub Release 检查并下载新版本；自动检查${autoOn ? '已开启（每 4 小时）' : '已关闭'}。</p></div><button class="btn small" data-action="update-check" ${U.loading || running ? 'disabled' : ''}>${ic('refresh', 14)} 强制检查</button></div>${body}</div>`;
 }
 async function checkAppUpdate(auto, force) {
   const isAuto = auto === true;
@@ -5536,7 +5624,7 @@ async function checkAppUpdate(auto, force) {
     autoUpdateRunning = true;
     state.update.lastAutoAt = Date.now();
   } else {
-    state.update = Object.assign({}, state.update || {}, { loading: true, applying: false });
+    state.update = Object.assign({}, state.update || {}, { loading: true });
     if (state.nav === 'settings') { rerenderSettingsPane(); }
   }
   try {
@@ -5575,50 +5663,112 @@ function startAutoUpdatePolling() {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   }
 }
-function openUpdateModal() {
-  const D = state.update && state.update.data;
+function renderUpdateApplyingModal() {
   const U = state.update || {};
+  const J = U.job || {};
+  const D = U.data || {};
+  if (U.installing) {
+    const ver = (U.staged && U.staged.version) || (D.staged && D.staged.version) || J.version || D.latestVersion || '';
+    const J2 = Object.assign({}, J, { active: true, phase: 'installing', phaseLabel: '正在替换文件并重启…', percent: 100, message: U.installMsg || J.message || '正在关闭旧版本并写入新文件…' });
+    openModal(`<div class="modal-head"><div><div class="eyebrow">UPDATE · INSTALLING</div><h3 class="modal-title">正在安装更新${ver ? ' v' + esc(ver) : ''}</h3></div></div><div class="modal-body"><p class="md-desc">更新包已下载完成，正在替换文件并重启 XI MOD，请稍候…</p>${updateProgressHTML(J2)}<p class="rp-note">窗口会自动关闭并重新打开，期间请不要重复启动 XI MOD。</p></div>`, { xwide: true });
+    return;
+  }
+  const ver = J.version || D.latestVersion || '';
+  openModal(`<div class="modal-head"><div><div class="eyebrow">UPDATE · DOWNLOADING</div><h3 class="modal-title">正在更新 XI MOD${ver ? ' v' + esc(ver) : ''}</h3></div><button class="modal-close" data-action="close-modal">${ic('x', 16)}</button></div><div class="modal-body"><p class="md-desc">实时显示下载、校验、解压进度；完成后会自动替换文件并重启 XI MOD。</p>${updateProgressHTML(J)}<p class="rp-note">更新时会先用镜像源重试；下载完成后自动安装，不需要手动运行脚本。</p><div class="modal-foot"><button class="btn ghost" data-action="close-modal">后台进行</button></div></div>`, { xwide: true });
+}
+function openUpdateModal() {
+  const U = state.update || {};
+  const D = U.data;
+  if (U.applying || U.installing) { renderUpdateApplyingModal(); return; }
   if (!D && !U.loading) { checkAppUpdate(false, true).then(() => { if (state.update.data) openUpdateModal(); }); return; }
   if (!D) return;
+  const staged = D.staged || U.staged || (U.job && U.job.result) || null;
   let body = '';
   if (D.configured === false) {
     body = `<p class="md-desc">尚未配置 GitHub 仓库。请在设置中填写 <code>owner/repo</code>。</p><div class="modal-foot"><button class="btn primary" data-action="update-goto-settings">去设置</button><button class="btn ghost" data-action="close-modal">关闭</button></div>`;
   } else if (D.error) {
     body = `<p class="md-desc">检查 GitHub Release 失败：${esc(D.error)}</p><div class="modal-foot"><button class="btn primary" data-action="update-check">重试</button><button class="btn ghost" data-action="close-modal">关闭</button></div>`;
-  } else if (D.staged) {
-    body = `<p class="md-desc">版本 v${esc(D.staged.version || '')} 已下载到：</p><p><code>${esc(D.staged.stagedDir || 'data/updates')}</code></p><p class="rp-note">关闭 App 后运行 <code>apply-update.bat</code> 完成更新。</p><div class="modal-foot"><button class="btn primary" data-action="close-modal">知道了</button></div>`;
+  } else if (staged) {
+    const readyJob = (U.job && U.job.phase === 'ready') ? U.job : { active: false, phase: 'ready', phaseLabel: '更新包已准备就绪', percent: 100, downloaded: U.job && U.job.downloaded || 0, total: U.job && U.job.total || 0, message: '已下载并解压完成，等待自动安装' };
+    const cnt = Number(U.autoCountdown) || 0;
+    body = `<p class="md-desc">版本 v${esc(staged.version || '')} 已下载并解压完成，将自动替换当前版本并重启 XI MOD。</p>
+      ${updateProgressHTML(readyJob)}
+      <p><code>${esc(staged.stagedDir || 'data/updates')}</code></p>
+      ${cnt > 0 ? `<p class="rp-note"><b>将在 <span data-upd-count>${cnt}</span> 秒后自动安装并重启…</b></p>` : `<p class="rp-note">点击「立即更新并重启」，应用会自动替换文件并重新打开新版本。</p>`}
+      ${U.applyError ? `<p class="rp-note" style="color:#ff7b8a">${esc(U.applyError)}</p>` : ''}
+      <div class="modal-foot">${cnt > 0 ? `<button class="btn ghost" data-action="update-cancel-auto">暂停自动安装</button>` : ''}<button class="btn ghost" data-action="open-dir" data-dir="${escAttr(staged.stagedDir || '')}">${ic('folder', 14)} 打开更新目录</button><button class="btn primary" data-action="update-install">${ic('restart', 14)} 立即更新并重启</button></div>`;
   } else if (D.hasUpdate) {
     body = `<p class="md-desc">当前版本 v${esc(D.currentVersion || boot.version || '')} → 最新版本 <b>v${esc(D.latestVersion || '')}</b>${D.publishedAt ? ' · 发布于 ' + timeAgo(D.publishedAt) : ''}</p>
       <p class="rp-note">${D.assetName ? '更新包：' + esc(D.assetName) + (D.assetSize ? ' · ' + fmtBytes(D.assetSize) : '') : '该 Release 未附带 zip 更新包，只能打开 Release 页面手动查看。'}</p>
       ${D.notes ? `<div class="upd-notes">${esc(D.notes)}</div>` : ''}
       ${U.applyError ? `<p class="rp-note" style="color:#ff7b8a">上次更新失败：${esc(U.applyError)}</p>` : ''}
-      <div class="upd-actions"><button class="btn primary" data-action="update-apply" ${U.applying || !D.assetUrl ? 'disabled' : ''}>${U.applying ? '<span class="spinner" style="width:13px;height:13px"></span> 正在下载更新包…' : ic('cube', 14) + ' 一键更新'}</button>${D.releaseUrl ? `<button class="btn ghost" data-action="open-link" data-url="${escAttr(D.releaseUrl)}">${ic('globe', 14)} 查看 Release</button>` : ''}<button class="btn ghost" data-action="close-modal">稍后</button></div>
-      <p class="rp-note">下载后解压到 <code>data/updates/v${esc(D.latestVersion || '')}</code>，关闭 App 后运行 <code>apply-update.bat</code> 完成覆盖。</p>`;
+      <div class="upd-actions"><button class="btn primary" data-action="update-apply" ${U.applying || !D.assetUrl ? 'disabled' : ''}>${ic('cube', 14)} 一键更新</button>${D.releaseUrl ? `<button class="btn ghost" data-action="open-link" data-url="${escAttr(D.releaseUrl)}">${ic('globe', 14)} 查看 Release</button>` : ''}<button class="btn ghost" data-action="close-modal">稍后</button></div>
+      <p class="rp-note">下载过程显示实时进度，完成后自动替换文件并重启 XI MOD，无需手动运行脚本。</p>`;
   } else {
     body = `<p class="md-desc">当前版本 v${esc(D.currentVersion || boot.version || '')} 已是最新${D.publishedAt ? '，最新 Release 发布于 ' + timeAgo(D.publishedAt) : ''}。</p><div class="modal-foot"><button class="btn primary" data-action="close-modal">知道了</button>${D.releaseUrl ? `<button class="btn ghost" data-action="open-link" data-url="${escAttr(D.releaseUrl)}">查看 Release</button>` : ''}</div>`;
   }
-  openModal(`<div class="modal-head"><div><div class="eyebrow">UPDATE · GITHUB RELEASE</div><h3 class="modal-title">${D.hasUpdate ? '发现新版本 v' + esc(D.latestVersion || '') : 'XI MOD 更新'}</h3></div><button class="modal-close" data-action="close-modal">${ic('x', 16)}</button></div><div class="modal-body">${body}</div>`, { xwide: true });
+  openModal(`<div class="modal-head"><div><div class="eyebrow">UPDATE · GITHUB RELEASE</div><h3 class="modal-title">${staged ? '更新包已准备就绪' : (D.hasUpdate ? '发现新版本 v' + esc(D.latestVersion || '') : 'XI MOD 更新')}</h3></div><button class="modal-close" data-action="close-modal">${ic('x', 16)}</button></div><div class="modal-body">${body}</div>`, { xwide: true });
+}
+function cancelAutoInstall() {
+  stopAutoInstallTimer(true);
+  openUpdateModal();
 }
 async function applyAppUpdate() {
-  if (state.update.applying) return;
-  state.update.applying = true; state.update.applyError = '';
+  if (state.update.applying || state.update.installing) return;
+  state.update.applying = true; state.update.applyError = ''; state.update.autoCountdown = 0;
+  state.update.job = { active: true, phase: 'checking', phaseLabel: '正在检查更新…', percent: 1, downloaded: 0, total: 0, speed: 0, message: '正在连接 GitHub Release…' };
   if (state.nav === 'settings') { rerenderSettingsPane(); }
-  try { openUpdateModal(); } catch {}
+  try { renderUpdateApplyingModal(); } catch {}
+  startUpdateProgressPolling();
   try {
     const r = await api('/api/v2/update/apply', { method: 'POST', body: {} });
+    stopUpdateProgressPolling();
     state.update.applying = false;
+    state.update.staged = r;
+    state.update.job = Object.assign({}, state.update.job || {}, { active: false, phase: 'ready', phaseLabel: '更新包已准备就绪', percent: 100, speed: 0, result: r, message: '已下载、校验并解压完成，即将自动安装' });
     state.update.data = Object.assign({}, state.update.data || {}, { hasUpdate: false, staged: r });
     updateUpdatePill();
-    toast('更新包已下载并解压到：' + (r.stagedDir || 'data/updates'), 'ok');
-    openModal(`<div class="modal-head"><div><div class="eyebrow">UPDATE STAGED</div><h3 class="modal-title">更新包已准备就绪</h3></div><button class="modal-close" data-action="close-modal">${ic('x', 16)}</button></div><div class="modal-body"><p class="md-desc">版本 ${esc(r.version || '')} 已下载并解压到：</p><p><code>${esc(r.stagedDir || '')}</code></p><p class="rp-note">关闭 App 后运行 <code>apply-update.bat</code> 完成更新。</p></div><div class="modal-foot"><button class="btn primary" data-action="close-modal">知道了</button></div>`, { xwide: true });
+    toast('更新包已下载完成，即将自动安装并重启 XI MOD', 'ok');
+    openUpdateModal();
+    startAutoInstallCountdown(2);
   } catch (e) {
+    stopUpdateProgressPolling();
     state.update.applying = false;
     state.update.applyError = (e && e.message) || String(e);
+    if (state.update.job) state.update.job = Object.assign({}, state.update.job, { active: false, phase: 'error', phaseLabel: '更新失败', error: state.update.applyError });
     toast('更新失败：' + state.update.applyError, 'err');
     try { openUpdateModal(); } catch {}
   }
   updateUpdatePill();
   if (state.nav === 'settings') { rerenderSettingsPane(); }
+}
+async function installStagedUpdateNow() {
+  if (state.update.installing || state.update.applying) return;
+  stopAutoInstallTimer(true);
+  stopUpdateProgressPolling();
+  const staged = state.update.staged || (state.update.data && state.update.data.staged) || (state.update.job && state.update.job.result) || {};
+  state.update.installing = true;
+  state.update.applyError = '';
+  state.update.installMsg = '正在替换文件并重启 XI MOD…';
+  state.update.job = Object.assign({}, state.update.job || {}, { active: true, phase: 'installing', phaseLabel: '正在替换文件并重启…', percent: 100, message: state.update.installMsg });
+  try { renderUpdateApplyingModal(); } catch {}
+  try {
+    const r = await api('/api/v2/update/install', { method: 'POST', body: { version: staged.version || '' } });
+    if (r && r.scheduled) {
+      state.update.installMsg = '窗口即将关闭并自动重启，请稍候…';
+      if (state.update.job) { state.update.job.message = state.update.installMsg; applyUpdateJobToDom(state.update.job); }
+      const note = document.querySelector('[data-upd-progress] [data-upd-note]');
+      if (note) { note.textContent = state.update.installMsg; note.style.display = ''; }
+    } else {
+      state.update.installing = false;
+      state.update.applyError = (r && r.message) || '未能自动重启，请打开更新目录并运行 apply-update.bat';
+      openUpdateModal();
+    }
+  } catch (e) {
+    state.update.installing = false;
+    state.update.applyError = '自动安装失败：' + ((e && e.message) || e);
+    try { openUpdateModal(); } catch {}
+  }
 }
 
 /* ============================== 全局事件 ============================== */
@@ -5948,6 +6098,8 @@ document.addEventListener('click', async ev => {
     case 'update-goto-settings': { closeModal(true); state.settingsTab = 'update'; navigate('#/settings'); break; }
     case 'toggle-auto-update': { const cur = boot.settings.autoCheckUpdate !== false; if (await saveSetting({ autoCheckUpdate: !cur })) { boot.settings.autoCheckUpdate = !cur; state.update.lastAutoAt = 0; startAutoUpdatePolling(); toast(!cur ? '已开启自动接收更新推送' : '已关闭自动检查更新', 'ok'); rerenderSettingsPane(); } break; }
     case 'update-apply': applyAppUpdate(); break;
+    case 'update-install': installStagedUpdateNow(); break;
+    case 'update-cancel-auto': cancelAutoInstall(); break;
     case 'open-site-docs': { const url = el.dataset.url; if (url) { try { await api('/api/open-url', { method: 'POST', body: { url } }); } catch (e) { toast(e.message, 'err'); } } break; }
     case 'go-tab': case 'topic-tab': {
       const tab = el.dataset.tab;

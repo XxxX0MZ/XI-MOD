@@ -2,7 +2,7 @@
 
 **A local-first, all-in-one Mod manager for Windows — built with first-class support for GTA VI ports and community launchers, and ready for every game in your library.**
 
-[![Version](https://img.shields.io/badge/version-2.3.29-7dd3fc?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.3.30-7dd3fc?style=flat-square)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-60a5fa?style=flat-square)](#english)
 [![License](https://img.shields.io/badge/license-MIT-34d399?style=flat-square)](LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-XxxX0MZ%2FXI--MOD-181717?style=flat-square&logo=github)](https://github.com/XxxX0MZ/XI-MOD)
@@ -126,7 +126,7 @@ No XI MOD account is required. Settings, catalogs, comments, backups, and Mod fi
 
 ### Download and launch
 
-1. Download the latest release ZIP and extract it to an empty folder, for example `D:\XI-MOD-2.3.29`. Avoid Desktop and system directories.
+1. Download the latest release ZIP and extract it to an empty folder, for example `D:\XI-MOD-2.3.30`. Avoid Desktop and system directories.
 2. Double-click **`XI MOD.exe`**.
 3. The launcher starts the bundled `runtime\node.exe` service (listening only on `127.0.0.1`) and opens the UI in a WebView2 / Edge window.
 4. Closing the window stops the app and the local service.
@@ -330,7 +330,7 @@ XI MOD 是一款 Windows 本地全游戏 Mod 管理器：把智能找 Mod、AI �
 
 ### 下载与启动
 
-1. 下载最新发布压缩包并解压到一个空文件夹，例如 `D:\XI-MOD-2.3.29`，不要放在桌面或系统目录。
+1. 下载最新发布压缩包并解压到一个空文件夹，例如 `D:\XI-MOD-2.3.30`，不要放在桌面或系统目录。
 2. 双击 **`XI MOD.exe`**。
 3. 启动器会启动随包附带的本地服务 `runtime\node.exe`（只监听 `127.0.0.1`），并打开 WebView2 / Edge 窗口。
 4. 关闭窗口后应用和本地服务会一起退出。

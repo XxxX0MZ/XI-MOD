@@ -1,5 +1,23 @@
 # XI MOD 更新说明 / Release Notes
 
+## 2.3.30 更新：更新下载实时进度条 + 完成后自动替换并重启
+
+### 中文
+
+- **完整更新进度条**：点击「一键更新」后不再只显示“正在下载更新包…”，弹窗会实时展示当前阶段（检查更新 → 连接下载源 → 下载 → SHA-256 校验 → 解压 → 生成脚本 → 准备安装）、百分比、已下载体积/总大小、实时速度与当前镜像源；解压和校验阶段也有明确的动画进度，进度条始终可见。
+- **更新完成后自动替换并重启**：下载、校验、解压完成后倒计时 2 秒自动关闭旧版本、替换文件并重新启动新版本，不再要求用户关闭 App 后手动去找 `apply-update.bat`；也可以点「立即更新并重启」或「暂停自动安装」后再手动应用。
+- **自动安装更稳**：更新脚本等待旧进程退出后再复制文件，遇到文件被占用会先结束旧 XI MOD 进程；复制失败会自动重新打开旧版本并写入 `data/logs/update-apply.log`。即使自动安装失败，弹窗也提供「打开更新目录」按钮可手动运行 `apply-update.bat`。
+- **下载超时逻辑修复**：原来整个下载只给 90 秒，大包镜像稍慢就报“下载更新包超时”；现在改为 45 秒无数据才算卡死、单次下载最长 10 分钟，并在镜像失败时自动切换下一个源继续下载。
+- **断点保留与已暂存识别**：重启或重新检查更新时能识别已经下载好的待安装更新包（例如 `data/updates/v2.3.30`），设置页直接显示「立即更新并重启」，不用重新下载一遍。
+
+### English
+
+- **Full update progress UI**: clicking “One-click update” now shows a live progress bar with the current phase (checking → connecting → downloading → SHA-256 verification → extracting → preparing installer), percentage, downloaded/total size, transfer speed, and active mirror. Verification and extraction also show labeled animated progress.
+- **Auto-apply and restart after download**: once download, verification, and extraction finish, XI MOD counts down 2 seconds, replaces the files, and relaunches the new version automatically. No more manually closing the app and finding `apply-update.bat`; users can also choose “Install and restart now” or “Pause auto install”.
+- **More reliable installer script**: the updater waits for the old process to exit before copying, stops the old XI MOD process if files are locked, and relaunches the old version on copy failure while logging to `data/logs/update-apply.log`. A manual fallback button opens the staged update directory.
+- **Fixed download timeout**: the old 90-second total limit caused “update download timed out” on slower mirrors. Downloads now time out only after 45 seconds without data, allow up to 10 minutes total, and automatically fall back to the next mirror on failure.
+- **Staged update detection**: after restarting or rechecking updates, an already downloaded staged package (e.g. `data/updates/v2.3.30`) is detected and the settings page offers “Install and restart now” without re-downloading.
+
 ## 2.3.29 更新：修复拖入 ZIP 识别不到 / 嵌套目录与自带安装器包被误判
 
 ### 中文
