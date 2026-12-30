@@ -379,6 +379,7 @@ function viewPalette() {
   if (state.nav === 'discover') return DISCOVER_PALETTE;
   if (state.nav === 'settings') return SETTINGS_PALETTE;
   if (state.nav === 'downloads') return { primary: '#7fe0b4', secondary: '#5aa8ff', accent: '#f0c66b', deep: '#050d0a', mid: '#0c1a16', onPrimary: '#04140d' };
+  if (state.nav === 'motrix') return { primary: '#7fd6ff', secondary: '#9b8cff', accent: '#ffcb85', deep: '#060b10', mid: '#0c1620', onPrimary: '#04131c' };
   if (state.nav === 'ai') return { primary: '#c3a6ff', secondary: '#ff9dd0', accent: '#8ee8ff', deep: '#0a0812', mid: '#151024', onPrimary: '#120820' };
   if (state.nav === 'progress') return { primary: '#ffc857', secondary: '#7ed6a5', accent: '#ff8a65', deep: '#0b0905', mid: '#19140b', onPrimary: '#1a1202' };
   return DEFAULT_PALETTE;
@@ -394,7 +395,7 @@ function applyHash(h) {
     if (state.tab === 'launchers' && state.gameId !== 'gta6') state.tab = 'overview';
   } else {
     const sec = parts[0] === 'progress' ? 'library' : parts[0];
-    state.nav = ['library', 'discover', 'downloads', 'ai', 'settings'].includes(sec) ? sec : 'library';
+    state.nav = ['library', 'discover', 'downloads', 'motrix', 'ai', 'settings'].includes(sec) ? sec : 'library';
     state.gameId = null; state.topic = null;
     if (parts[0] === 'progress') { try { history.replaceState(null, '', '#/library'); } catch {} }
   }
@@ -515,6 +516,7 @@ async function render() {
   const seq = ++state.renderSeq;
   state.cardOpenToken = (state.cardOpenToken || 0) + 1;
   if (state.nav !== 'downloads') stopDlPolling();
+  if (state.nav !== 'motrix' && window.XIMotrix) { try { window.XIMotrix.onLeave(); } catch {} }
   if (state.nav !== 'topic' && state.sharedTile) cleanupSharedTile();
   if (state.nav !== 'library' && state.backFly) cleanupBackFly();
   updateDock();
@@ -538,6 +540,10 @@ async function render() {
     } else if (nav === 'downloads') {
       setAmbient(viewPalette());
       view.innerHTML = renderDownloadsHTML(); afterDownloadsRender();
+    } else if (nav === 'motrix') {
+      setAmbient(viewPalette());
+      if (window.XIMotrix) { view.innerHTML = window.XIMotrix.renderHTML(); window.XIMotrix.afterRender(); }
+      else view.innerHTML = '<div class="page"><div class="empty"><b>下载器组件未加载</b><p>请重新启动 XI MOD。</p></div></div>';
     } else if (nav === 'ai') {
       setAmbient(viewPalette());
       view.innerHTML = renderAIHTML(); scrollAIBottom();
@@ -2216,10 +2222,11 @@ async function filesFromDataTransfer(dt) {
 function showDropOverlay(show) { const o = $('#dropOverlay'); if (o) { o.classList.toggle('show', !!show); o.setAttribute('aria-hidden', show ? 'false' : 'true'); } }
 let __dragDepth = 0;
 function initImportDnD() {
-  window.addEventListener('dragenter', ev => { if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return; ev.preventDefault(); __dragDepth++; showDropOverlay(true); });
-  window.addEventListener('dragover', ev => { if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return; ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; });
-  window.addEventListener('dragleave', ev => { if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return; __dragDepth = Math.max(0, __dragDepth - 1); if (__dragDepth === 0) showDropOverlay(false); });
+  window.addEventListener('dragenter', ev => { if (state.nav === 'motrix') return; if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return; ev.preventDefault(); __dragDepth++; showDropOverlay(true); });
+  window.addEventListener('dragover', ev => { if (state.nav === 'motrix') return; if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return; ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; });
+  window.addEventListener('dragleave', ev => { if (state.nav === 'motrix') return; if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return; __dragDepth = Math.max(0, __dragDepth - 1); if (__dragDepth === 0) showDropOverlay(false); });
   window.addEventListener('drop', async ev => {
+    if (state.nav === 'motrix') return;
     if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return;
     ev.preventDefault(); ev.stopPropagation(); __dragDepth = 0; showDropOverlay(false);
     try {
@@ -2322,10 +2329,10 @@ function gpScrollBy(dy) {
   cont.scrollTop += dy;
 }
 function gpSwitchNav(dir) {
-  const order = ['library', 'discover', 'downloads', 'ai', 'settings'];
+  const order = ['library', 'discover', 'downloads', 'motrix', 'ai', 'settings'];
   const i = Math.max(0, order.indexOf(state.nav));
   const next = order[(i + dir + order.length) % order.length];
-  gpClearFocus(); navigate('#/' + next); gpToast('切换到 · ' + ({ library: '游戏库', discover: 'Mod 浏览', downloads: '下载', ai: 'AI 助手', settings: '设置' }[next]));
+  gpClearFocus(); navigate('#/' + next); gpToast('切换到 · ' + ({ library: '游戏库', discover: 'Mod 浏览', downloads: '下载', motrix: '下载器', ai: 'AI 助手', settings: '设置' }[next]));
 }
 function initGamepad() {
   state.gp.supported = !!(navigator.getGamepads);
@@ -4251,7 +4258,8 @@ function renderDownloadsHTML() {
   const tasks = state.downloads || [];
   return `<div class="page dl-page">
     <div class="page-head">
-      <div><div class="eyebrow">DOWNLOAD CENTER</div><h1 class="page-title">下载 <em>Mod</em></h1><p class="page-sub">粘贴下载链接，点「开始下载」就行。</p></div>
+      <div><div class="eyebrow">DOWNLOAD CENTER</div><h1 class="page-title">下载 <em>Mod</em></h1><p class="page-sub">支持 http / https 直链下载 Mod；BT 种子、磁力链接、FTP 请使用「下载器」。</p></div>
+      <div class="head-actions"><button class="btn soft" data-action="dl-open-motrix">${ic('download', 15)} BT / 磁力 / FTP 下载器</button></div>
     </div>
     <div class="dl-simple-card">
       <div>
@@ -6383,6 +6391,7 @@ document.addEventListener('click', async ev => {
       el.disabled = false; break;
     }
     case 'dl-start': startDownloadFromForm(); break;
+      case 'dl-open-motrix': navigate('#/motrix'); break;
       case 'dl-paste': {
         try {
           const txt = await readClipboardPath();
@@ -6580,7 +6589,7 @@ $('#themeQuickBtn').addEventListener('click', () => { setThemeMode(state.theme =
 window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').addEventListener && window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if ((boot.settings && boot.settings.theme) === 'auto') applyTheme(); });
 // 初始化 Dock 上的图标
 (function initChrome() {
-  const map = { library: 'library', discover: 'discover', downloads: 'downloads', ai: 'ai', settings: 'settings' };
+  const map = { library: 'library', discover: 'discover', downloads: 'downloads', motrix: 'download', ai: 'ai', settings: 'settings' };
   $$('#nav .dock-item').forEach(b => { const i = $('.di', b); if (i) i.innerHTML = ic(map[b.dataset.nav], 16); b.addEventListener('click', () => navigate('#/' + b.dataset.nav)); });
   initDockIndicator();
   $('#searchIcon').innerHTML = ic('search', 15);
@@ -6619,12 +6628,64 @@ window.addEventListener('beforeunload', () => { stopDlPolling(); });
 const xiSplashStartAt = Date.now();
 let xiWelcomeIndex = 0;
 const XI_WELCOME_SLIDES = [
-  { icon: '👋', title: '欢迎使用 <em>XI MOD</em>', body: '一个 App 管理游戏库、Mod 推荐、拖入导入与进度成就。', tips: ['游戏库', 'Mod 推荐', '本地导入'] },
-  { icon: '🎮', title: '游戏库与<em>进度成就</em>', body: '扫描本机或手动添加游戏；首次管理 Mod 时完成按需精校。进度排行与 Steam 成就直接显示在游戏库和专题页。', tips: ['扫描本机', '按需精校', 'Steam 成就'] },
-  { icon: '🧭', title: '全游戏 <em>Mod Atlas</em>', body: '按游戏、主分类与标签筛选 Mod，同步 Nexus Mods、Modrinth、Thunderstore、GameBanana、GitHub 等来源。', tips: ['多来源同步', '分类筛选', '实时搜索'] },
-  { icon: '📦', title: '拖入导入与<em>回滚</em>', body: '拖入压缩包或文件夹，确认安装计划后导入；覆盖前自动备份，可随时检查更新并回滚，也支持 Mod 集合分享码。', tips: ['拖拽导入', '覆盖前备份', '更新与回滚'] },
-  { icon: '✨', title: '更多功能', body: 'Mod 简介翻译、内置浏览器下载、手柄导航与 75%–150% 界面缩放。', tips: ['翻译', '内置浏览器', '手柄与缩放'], last: true },
-];
+  {
+    kicker: 'WELCOME', title: '欢迎使用 <em>XI MOD</em>',
+    body: '一个 App 管理游戏库、Mod 推荐、拖入导入、下载器与进度成就，液态玻璃界面覆盖全部模块。',
+    tips: ['游戏库', 'Mod Atlas', 'Motrix 下载器'],
+    visual: `<div class="xi-vis">
+      <div class="xi-vis-logo">XI</div>
+      <div class="xi-vis-head"><b>XI MOD 2.5</b><span>已就绪</span></div>
+      <div class="xi-vis-stats"><div><b>5</b><small>核心模块</small></div><div><b>50+</b><small>Mod 来源</small></div><div><b>aria2</b><small>下载引擎</small></div></div>
+      <div class="xi-vis-mini"><span>液态玻璃</span><span>多主题</span><span>手柄导航</span></div>
+    </div>`
+  },
+  {
+    kicker: 'LIBRARY', title: '游戏库与<em>进度成就</em>',
+    body: '自动扫描本机游戏，也可以手动添加；游玩时长、章节进度与 Steam 成就直接汇总在游戏库和专题页。',
+    tips: ['扫描本机', '添加游戏', 'Steam 成就'],
+    visual: `<div class="xi-vis">
+      <div class="xi-vis-head"><b>我的游戏库</b><span>已扫描</span></div>
+      <div class="xi-vis-row"><span class="xi-vis-ico">VI</span><div><b>GTA VI</b><small>故事进度 42% · 68 小时</small><div class="xi-vis-bar"><i style="width:42%"></i></div></div><span class="xi-vis-badge">24 成就</span></div>
+      <div class="xi-vis-row"><span class="xi-vis-ico">CP</span><div><b>Cyberpunk 2077</b><small>更新可用 · 12 个 Mod</small><div class="xi-vis-bar"><i style="width:78%"></i></div></div><span class="xi-vis-badge ghost">进行中</span></div>
+      <div class="xi-vis-row"><span class="xi-vis-ico">＋</span><div><b>添加游戏</b><small>Steam / Epic / 本地目录</small></div><span class="xi-vis-badge ghost">手动</span></div>
+    </div>`
+  },
+  {
+    kicker: 'MOD ATLAS', title: '全游戏 <em>Mod 搜索</em>',
+    body: '按游戏、主分类和标签筛选 Mod，同步 Nexus Mods、Modrinth、GitHub、3DM 等来源，列表或卡片视图自由切换。',
+    tips: ['多来源实时搜索', '分类筛选', '卡片 / 列表'],
+    visual: `<div class="xi-vis">
+      <div class="xi-vis-search">搜索 Mod、作者或标签<kbd>Ctrl K</kbd></div>
+      <div class="xi-vis-sources"><span class="on">Nexus</span><span class="on">Modrinth</span><span>GitHub</span><span>3DM</span><span>GameBanana</span></div>
+      <div class="xi-vis-row"><span class="xi-vis-ico">★</span><div><b>LibertyCity Map Expansion</b><small>地图扩展 · 1.2k 收藏</small></div><span class="xi-vis-badge">热门</span></div>
+      <div class="xi-vis-row"><span class="xi-vis-ico">◆</span><div><b>Roadmap 1.2</b><small>体验优化 · 刚更新</small></div><span class="xi-vis-badge ghost">新</span></div>
+      <div class="xi-vis-row"><span class="xi-vis-ico">↧</span><div><b>拖拽压缩包到这里</b><small>自动识别安装路径与前置</small></div><span class="xi-vis-badge ghost">导入</span></div>
+    </div>`
+  },
+  {
+    kicker: 'MOTRIX ENGINE', title: 'Motrix 风格 <em>下载器</em>',
+    body: '内置 aria2 引擎，支持 HTTP/HTTPS/FTP、BT 种子与磁力链接；断点续传、全局与单任务限速、BT 做种都能直接用。',
+    tips: ['HTTP / FTP', 'BT / 磁力', '限速与做种'],
+    visual: `<div class="xi-vis">
+      <div class="xi-vis-head"><b>下载器</b><span>aria2 已就绪</span></div>
+      <div class="xi-vis-row"><span class="xi-vis-ico">↧</span><div><b>GTA6_Mod_Pack.zip</b><small>12.4 MB/s · 剩余 00:42</small><div class="xi-vis-bar"><i style="width:64%"></i></div></div><span class="xi-vis-badge">64%</span></div>
+      <div class="xi-vis-row"><span class="xi-vis-ico">◉</span><div><b>magnet:?xt=urn:btih…</b><small>做种中 · 8 个连接</small><div class="xi-vis-bar"><i style="width:100%"></i></div></div><span class="xi-vis-badge ghost">完成</span></div>
+      <div class="xi-vis-row"><span class="xi-vis-ico">＋</span><div><b>新建下载任务</b><small>粘贴多条链接 / 选择 .torrent</small></div><span class="xi-vis-badge ghost">添加</span></div>
+    </div>`
+  },
+  {
+    kicker: 'EXPERIENCE', title: '细节与<em>体验</em>',
+    body: '多套液态玻璃主题、手柄与键盘导航、界面缩放、Mod 简介翻译、覆盖前备份与更新回滚，常用操作都在顺手的位置。',
+    tips: ['多主题皮肤', '手柄导航', '更新与回滚'],
+    visual: `<div class="xi-vis">
+      <div class="xi-vis-head"><b>界面与主题</b><span>实时切换</span></div>
+      <div class="xi-vis-swatches"><i style="background:linear-gradient(160deg,#0e1520,#1c2b40)"></i><i style="background:linear-gradient(160deg,#dbe6f2,#9fb4cc)"></i><i style="background:linear-gradient(160deg,#23243c,#5b4c86)"></i><i style="background:linear-gradient(160deg,#12271f,#2d6a4f)"></i><i style="background:linear-gradient(160deg,#2c1512,#8b3a2b)"></i></div>
+      <div class="xi-vis-row"><span class="xi-vis-ico">◎</span><div><b>手柄 / 键盘导航</b><small>方向键选择 · 确认键进入</small></div><span class="xi-vis-badge ghost">已适配</span></div>
+      <div class="xi-vis-row"><span class="xi-vis-ico">A⁺</span><div><b>界面缩放</b><small>75% – 150% 全尺寸清晰适配</small></div><span class="xi-vis-badge ghost">自动</span></div>
+      <div class="xi-vis-keys">快捷键 <kbd>Ctrl K</kbd> 搜索 <kbd>Esc</kbd> 返回 <kbd>← →</kbd> 翻页</div>
+    </div>`
+  },
+].map((s, i, arr) => ({ ...s, last: i === arr.length - 1 }));
 function xiSplashFinish() {
   return new Promise(resolve => {
     const el = $('#xiSplash'); const wait = Math.max(0, 520 - (Date.now() - xiSplashStartAt));
@@ -6635,10 +6696,13 @@ function xiRenderWelcome() {
   const host = $('#xiWelcome'); if (!host) return; const i = Math.max(0, Math.min(XI_WELCOME_SLIDES.length - 1, xiWelcomeIndex)); const s = XI_WELCOME_SLIDES[i];
   host.innerHTML = `<div class="xi-slide ${state.reduceMotion ? 'no-anim' : ''}" data-xi-slide-advance>
     <div class="xi-slide-top"><span class="xi-slide-mark">XI</span><span>XI MOD · 新手引导</span><span class="xi-slide-step">${String(i + 1).padStart(2, '0')} / ${String(XI_WELCOME_SLIDES.length).padStart(2, '0')}</span></div>
-    <div class="xi-slide-art">${s.icon}</div>
-    <h2>${s.title}</h2><p>${s.body}</p>
-    <div class="xi-slide-tips">${s.tips.map(t => `<span>${esc(t)}</span>`).join('')}</div>
-    <div class="xi-slide-foot"><div class="xi-dots">${XI_WELCOME_SLIDES.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div><span class="xi-slide-hint">点一下翻到下一页</span><button class="xi-slide-skip" data-xi-welcome-skip type="button">跳过引导</button><button class="xi-slide-next" data-xi-welcome-next type="button">${s.last ? '开启 XI MOD 🎉' : '下一页 →'}</button></div>
+    <div class="xi-slide-main">
+      <div class="xi-slide-kicker">${esc(s.kicker || 'WELCOME')}</div>
+      <h2>${s.title}</h2><p>${s.body}</p>
+      <div class="xi-slide-tips">${s.tips.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+    </div>
+    <div class="xi-slide-art">${s.visual || ''}</div>
+    <div class="xi-slide-foot"><div class="xi-dots">${XI_WELCOME_SLIDES.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div><span class="xi-slide-hint">点击卡片或按 → 翻页</span><button class="xi-slide-skip" data-xi-welcome-skip type="button">跳过引导</button><button class="xi-slide-next" data-xi-welcome-next type="button">${s.last ? '开启 XI MOD' : '下一页 →'}</button></div>
   </div>`;
   host.classList.remove('open'); void host.offsetWidth; host.classList.add('open');
 }

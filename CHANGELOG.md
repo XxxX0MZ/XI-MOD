@@ -1,5 +1,25 @@
 # XI MOD 更新说明 / Release Notes
 
+## 2.5.0 更新：Motrix 风格下载器（aria2 内核）· 下载类型说明 · 新手引导重做
+
+### 中文
+
+- **全新「下载器」模块**：导航栏新增独立「下载器」入口，内置 aria2 1.37.0 引擎与本地 JSON-RPC 控制，界面按 Motrix 的布局重做：顶部实时速度/任务统计卡、状态筛选（全部/下载中/等待中/已完成/已暂停/出错）、搜索框、全部暂停/继续、清除已完成、任务详情抽屉、单任务限速、新建任务弹窗和偏好设置。
+- **支持哪些下载直接写在页面上**：下载器页面顶部新增醒目的「支持下载的类型」说明区，列出 HTTP/HTTPS 直链、FTP/SFTP、.torrent 种子、磁力链接、多文件种子可选文件、断点续传、全局/单任务限速、BT 做种；同时注明不支持迅雷 `thunder://`、`ed2k`、网盘私有链接或需要登录的网页视频嗅探。旧下载页也增加了「下载 Mod」与「前往下载器」的说明和入口。
+- **完整的下载任务操作**：支持一次粘贴多行链接批量添加、选择或拖拽 `.torrent` 并勾选要下载的文件、保存目录与高级选项（分片数、单服务器连接数、单任务限速、做种比例）；任务可暂停/继续/重试/删除（可选连文件一起删）、打开所在文件夹或打开文件；偏好设置可调下载目录、全局下载/上传限速、并发数、BT 监听端口、最大节点数、做种比例/时间、自定义 Tracker 等，修改端口会自动重启引擎。
+- **下载引擎与依赖随包**：发布包加入 `runtime/aria2c.exe`（来自本机 Motrix 附带的 `aria2 1.37.0-motrix.14`）与 `runtime/aria2-LICENSE.txt`（GPLv2），打包脚本会校验并复制，开箱即用；`OPEN_SOURCE.md` 补充 aria2 第三方组件说明。
+- **新手引导整页重做**：首次启动欢迎页改为双栏液态玻璃卡片，左侧标题与要点、右侧功能预览（游戏库进度、Mod 搜索、下载器任务、主题色板），五页内容覆盖游戏库、Mod 搜索、Motrix 下载器与细节体验，支持点击翻页、方向键切换和跳过。
+- **界面与缩进细节**：补充下载任务的上传量字段与默认下载目录显示，修正成功/错误提示与任务进度的对齐，下载器页面适配浅色与深色主题以及 75%–150% 界面缩放。
+
+### English
+
+- **New Downloader module**: a dedicated Downloader entry in the nav dock powered by the bundled aria2 1.37.0 engine over local JSON-RPC, laid out like Motrix: live speed/task stat cards, status filters (all / active / waiting / complete / paused / error), search, pause all / resume all, clear completed, a task detail drawer, per-task speed limit, a new-task modal and a preferences modal.
+- **Supported download types shown up front**: the Downloader page now has a prominent “Supported download types” panel listing HTTP/HTTPS direct links, FTP/SFTP, .torrent files, magnet links, per-file torrent selection, resume, global/per-task speed limits and BT seeding; it also states clearly that `thunder://`, `ed2k`, private cloud-drive links and login-only web video sniffing are not supported. The legacy Downloads page now explains the split and links to the Downloader.
+- **Full task controls**: paste multiple links at once, pick or drag a `.torrent` and choose files, set save directory and advanced options (splits, connections per server, per-task limit, seed ratio); pause/resume/retry/remove (optionally deleting files), open folder or open file. Preferences cover download folder, global download/upload limits, concurrency, BT listen port, max peers, seed ratio/time and custom trackers; changing the port restarts the engine automatically.
+- **Engine bundled with the release**: the package now includes `runtime/aria2c.exe` (from the locally installed Motrix build `aria2 1.37.0-motrix.14`) and `runtime/aria2-LICENSE.txt` (GPLv2); the release script validates and copies both. `OPEN_SOURCE.md` documents the aria2 third-party component.
+- **Onboarding redesigned**: the first-launch welcome is now a two-column liquid-glass card with copy and highlights on the left and a live feature preview on the right (library progress, Mod search, downloader tasks, theme swatches). Five pages cover the library, Mod search, Motrix Downloader and experience details, with click, arrow-key and skip controls.
+- **UI details**: task upload length and the default download folder are surfaced, progress/error alignment is tidied, and the Downloader page supports light/dark themes and 75%–150% UI zoom.
+
 ## 2.4.1 更新：重做 GitHub 封面 · LibertyCity 排在 GitHub 前面
 
 ### 中文

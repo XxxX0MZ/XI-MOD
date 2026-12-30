@@ -24,8 +24,9 @@ NODE_SHASUMS_URL = f"https://nodejs.org/dist/{NODE_VERSION}/SHASUMS256.txt"
 NODE_EXE_SHA256 = "0d0f5e39f9f3d9587bc19f73eab3c2c9c4903fd02d6dbf9c853dd81b3d95fad4"
 REQUIRED = [
     "server.js", "package.json", "README.md", "LICENSE", ".gitignore",
-    "catalog/app-meta.json", "lib/v2.js", "public/v2.html", "public/v2.js",
-    "public/v2.css", "XI MOD.exe", "runtime/node.exe",
+    "catalog/app-meta.json", "lib/v2.js", "lib/v2-motrix.js", "public/v2.html", "public/v2.js",
+    "public/v2.css", "public/v2-motrix.js", "public/v2-motrix.css", "XI MOD.exe", "runtime/node.exe",
+    "runtime/aria2c.exe", "runtime/aria2-LICENSE.txt",
     "runtime/webview2/Microsoft.Web.WebView2.Core.dll",
     "runtime/webview2/Microsoft.Web.WebView2.WinForms.dll",
     "runtime/webview2/WebView2Loader.dll",
@@ -159,6 +160,17 @@ def main():
             for name in os.listdir(rt):
                 shutil.copy2(os.path.join(rt, name), os.path.join(stage, "runtime", name))
         log("runtime: downloaded Node " + NODE_VERSION)
+
+    # aria2 下载引擎（Motrix 下载器用，随包分发；GPLv2，见 runtime/aria2-LICENSE.txt）
+    aria2_src = os.path.join(ROOT, "runtime", "aria2c.exe")
+    if not os.path.exists(aria2_src):
+        raise SystemExit("missing runtime/aria2c.exe")
+    shutil.copy2(aria2_src, os.path.join(stage, "runtime", "aria2c.exe"))
+    aria2_lic = os.path.join(ROOT, "runtime", "aria2-LICENSE.txt")
+    if not os.path.exists(aria2_lic):
+        raise SystemExit("missing runtime/aria2-LICENSE.txt")
+    shutil.copy2(aria2_lic, os.path.join(stage, "runtime", "aria2-LICENSE.txt"))
+    log("runtime: aria2c.exe copied")
 
     # WebView2 原生窗口组件（启动器用，随包分发）
     wv_src = os.path.join(ROOT, "runtime", "webview2")

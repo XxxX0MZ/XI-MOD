@@ -22,6 +22,7 @@
 ## 一点五、第三方开源组件
 
 - **liquid-glass-ui v1.1.2** — 上游仓库 `https://github.com/fangzhouxiaohai/liquid-glass-ui`。XI MOD 2.4.0 在 `public/vendor/liquid-glass-ui/` 中内置其构建产物 `liquid-glass.css` 与 `liquid-glass.js`（未修改源码），用于液态玻璃材质、弹簧动效与鼠标光源跟随。上游仓库当前未附独立 LICENSE 文件，本项目仅按原样引用并在此注明来源；如后续上游补充许可证，以该许可证为准。
+- **aria2 1.37.0** — 上游仓库 `https://github.com/aria2/aria2`，许可证 GNU GPL v2.0（随包文件 `runtime/aria2-LICENSE.txt`）。XI MOD 2.5.0 在 `runtime/aria2c.exe` 内置 aria2c 可执行文件（来自本机 Motrix 发行版附带构建 `1.37.0-motrix.14`），仅作为独立进程通过本地 JSON-RPC 调用，供下载器模块使用；aria2 源码未修改，若再分发请保留其 GPLv2 许可与源码获取途径。
 
 ## 二、如何发布新版本（更新推送链路）
 

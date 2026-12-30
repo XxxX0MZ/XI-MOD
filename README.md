@@ -2,7 +2,7 @@
 
 **A local-first, all-in-one Mod manager for Windows — built with first-class support for GTA VI ports and community launchers, and ready for every game in your library.**
 
-[![Version](https://img.shields.io/badge/version-2.4.1-7dd3fc?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.5.0-7dd3fc?style=flat-square)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-60a5fa?style=flat-square)](#english)
 [![License](https://img.shields.io/badge/license-MIT-34d399?style=flat-square)](LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-XxxX0MZ%2FXI--MOD-181717?style=flat-square&logo=github)](https://github.com/XxxX0MZ/XI-MOD)
@@ -21,6 +21,7 @@ No XI MOD account is required. Settings, catalogs, comments, backups, and Mod fi
 
 ### Core highlights
 
+- **Motrix-style downloader with aria2** — a dedicated Downloader module with its own aria2c engine: HTTP/HTTPS/FTP/SFTP direct links, .torrent files with per-file selection, magnet links, multi-link batch input, resume, global/per-task speed limits, seeding, download history and a local RPC control panel. The Downloader page lists every supported protocol up front.
 - **Liquid Glass UI with six Vice Glass themes** — rebuilt on the open-source `fangzhouxiaohai/liquid-glass-ui` engine with live light-source highlights, rounded glass surfaces and motion throughout; choose Obsidian Champagne, Pearl Tide, Arctic Ice, Dusk Amethyst, Emerald Noir or Ember Sunset in Settings → Appearance & Theme.
 - **Mod card & list views** — Mod Management opens in a card grid by default, with staggered card entrance, a compact list toggle, click-to-open details, and an original-site shortcut right on each card that has a source URL.
 - **GTA VI first-class support** — recognizes VODKA, Vodka Continued, Larp More Better (LMB), LarpCity / LARP, larp-amd, VODKA-RDNA, MiniXS, VIctory, Darner, VISE, ViceHook, phone-kit, RPF overrides, Luau scripts, ASI/DLL Mods, KAW packs, and community trainers.
@@ -235,6 +236,7 @@ XI MOD 是一款 Windows 本地全游戏 Mod 管理器：把智能找 Mod、AI �
 ### 核心亮点
 
 - **Liquid Glass 液态玻璃界面与六套 Vice Glass 主题**：基于开源 `fangzhouxiaohai/liquid-glass-ui` 引擎重画导航 Dock、搜索栏、按钮、设置卡片、Mod 卡片和弹窗，高光随鼠标移动；设置 → 外观与主题内置黑曜香槟、夜海铂金、极地冰蓝、暮光紫晶、深林翡翠、赤霞熔岩六套配套色调。
+- **Motrix 风格下载器（aria2 内核）**：导航栏独立「下载器」页面，支持 HTTP/HTTPS/FTP/SFTP 直链、`.torrent` 种子（可勾选文件）、磁力链接、多链接批量添加、断点续传、全局/单任务限速、BT 做种和历史记录；页面顶部直接说明支持与不支持的下载类型，旧「下载」页负责 Mod 直链并引导到下载器。
 - **Mod 卡片 / 列表双视图**：Mod 管理默认卡片视图，可一键切换紧凑列表并记住选择；点卡片或列表行打开 Mod 详情弹窗，有原站记录的卡片右上角可直接打开原站。
 - **深度支持 GTA VI**：识别 VODKA、Vodka Continued、Larp More Better（LMB）、LarpCity / LARP、larp-amd、VODKA-RDNA、MiniXS、VIctory、Darner、VISE、ViceHook、phone-kit、RPF 覆写、Luau 脚本、ASI/DLL Mod、KAW 武器包与社区修改器。
 - **GTA6MOD 中文社区（770 条真实目录）**：gta6mod.cc（毛豆6中文网）已接入来源筛选、中文搜索、详情截图和网盘下载方式，无需 API Key。
