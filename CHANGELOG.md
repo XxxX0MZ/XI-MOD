@@ -1,5 +1,19 @@
 # XI MOD 更新说明 / Release Notes
 
+## 2.4.1 更新：重做 GitHub 封面 · LibertyCity 排在 GitHub 前面
+
+### 中文
+
+- **重做 GitHub Mod 封面**：不再直接裁切 GitHub 默认的 1200×600 白底社交卡片（在竖版卡片里只剩半截大字）。改为 XI MOD 自绘的竖版玻璃海报：GitHub 图标、作者、仓库名、星标 / Fork / 语言和真实渐变底色，每张封面按仓库名生成不同配色，卡片与详情页统一使用。
+- **默认「最热门」排序调整**：LibertyCity 社区 Mod 排在最前，GTA6MOD 等社区随后，GitHub 开源仓库统一排在后面；按「最新 / 名称 / 星标 / 下载量」排序或只筛选 GitHub 来源时仍按所选排序正常显示。
+- **详情页封面取景修正**：GitHub 自制封面在详情横幅中偏上取景，完整露出作者与仓库名，不再被顶部裁掉。
+
+### English
+
+- **Redesigned GitHub Mod covers**: stopped cropping GitHub's default 1200×600 white social card (which left giant half-cut letters in the portrait card slot). XI MOD now renders its own portrait glass poster per repository — GitHub mark, owner, repo name, stars / forks / language and a deterministic gradient palette — used consistently on cards and detail pages.
+- **Default "Hot" ordering**: LibertyCity community Mods now come first, followed by other Mod communities such as GTA6MOD, while GitHub repositories are placed after them. Choosing New / Name / Stars / Downloads or filtering to GitHub still sorts normally.
+- **Detail hero framing fix**: GitHub posters use an upward focal crop in the wide detail banner so the owner and repository name are fully visible.
+
 ## 2.4.0 更新：液态玻璃新界面 · 六套 Vice Glass 主题 · Mod 卡片视图
 
 ### 中文

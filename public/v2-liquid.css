@@ -249,3 +249,5 @@ html.reduce-motion .xi-view-btn { animation: none !important; transition: none !
 @media (prefers-reduced-motion: reduce) {
   .xi-mod-card, .xi-mod-list .list-row, .xi-mod-grid.xi-view-enter, .xi-view-btn { animation: none !important; transition: none !important; }
 }
+/* GitHub 自制竖版封面在详情横幅里取景偏上，完整露出仓库名与作者 */
+.md-hero > img[src*="gh-cover.svg"] { object-position: center 36% !important; }
