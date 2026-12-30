@@ -172,3 +172,13 @@
   .xm-detail-grid { grid-template-columns: 1fr; }
 }
 body.reduce-motion .xm-modal, body.reduce-motion .xm-drawer, body.reduce-motion .xm-backdrop { animation: none !important; }
+
+/* 统一下载页 · Mod 直链导入弹窗 */
+.legacy-dl-modal { position: fixed; inset: 0; z-index: 10050; display: flex; align-items: flex-start; justify-content: center; padding: 34px 20px; overflow: auto; background: rgba(3,6,10,.72); backdrop-filter: blur(10px); }
+.legacy-dl-panel { width: min(980px, 96vw); border-radius: 26px; background: linear-gradient(150deg, rgba(22,31,46,.98), rgba(10,15,24,.98)); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 34px 100px rgba(0,0,0,.62); overflow: hidden; }
+.legacy-dl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.legacy-dl-head b { display: block; font-size: 15px; color: var(--ink); }
+.legacy-dl-head small { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); }
+.legacy-dl-body { padding: 16px 20px 20px; }
+.legacy-dl-body .page { padding: 0; max-width: none; }
+.legacy-dl-body .page-head { margin-top: 0; }

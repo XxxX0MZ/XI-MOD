@@ -1,5 +1,21 @@
 # XI MOD 更新说明 / Release Notes
 
+## 2.5.1 更新：统一下载中心（合并「下载」与「下载器」）
+
+### 中文
+
+- **只保留一个「下载」入口**：导航栏移除重复的「下载器」按钮，原来的「下载」与「下载器」合并成一个「下载中心」页面，不再分成两个板块；旧地址 `#/motrix` 会自动跳到 `#/downloads`。
+- **一个页面搞定所有下载**：保留 Motrix 风格的统计卡、支持下载的类型说明、状态筛选、搜索、全部暂停/继续、清除已完成、任务详情、新建任务和偏好设置，同时覆盖 HTTP / HTTPS / FTP / SFTP、BT 种子和磁力链接。
+- **Mod 直链与导入游戏不丢**：旧的「下载 Mod」表单和任务列表收进下载中心右上角的「Mod 链接导入」弹窗，仍可给下载绑定游戏，完成后点「导入到游戏」；Mod 浏览页触发的自动导入链路继续沿用原接口。
+- **细节统一**：下载任务角标、拖拽 `.torrent`、手柄导航顺序和导航高亮都按单一下载入口重新适配。
+
+### English
+
+- **One Download entry only**: the duplicate Downloader nav button is removed and the old Downloads and Downloader pages are merged into a single Download Center; legacy `#/motrix` links redirect to `#/downloads`.
+- **Everything in one page**: keeps the Motrix-style stat cards, supported-types panel, status filters, search, pause all / resume all, clear completed, task detail drawer, new-task modal and preferences, covering HTTP/HTTPS, FTP/SFTP, .torrent and magnet links.
+- **Mod direct links and game import preserved**: the old “Download Mod” form and task list now live in a “Mod link import” modal at the top right of the Download Center, still allowing a game to be bound and an “Import to game” action after download; auto-import flows from Mod browsing keep using the existing API.
+- **Consistency fixes**: download badge, `.torrent` drag-and-drop, gamepad navigation order and nav highlighting now all follow the single Download entry.
+
 ## 2.5.0 更新：Motrix 风格下载器（aria2 内核）· 下载类型说明 · 新手引导重做
 
 ### 中文

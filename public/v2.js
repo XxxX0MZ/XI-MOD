@@ -378,8 +378,7 @@ function viewPalette() {
   if (state.nav === 'topic' && state.gameId) { const g = gameById(state.gameId); if (g) return g.palette; }
   if (state.nav === 'discover') return DISCOVER_PALETTE;
   if (state.nav === 'settings') return SETTINGS_PALETTE;
-  if (state.nav === 'downloads') return { primary: '#7fe0b4', secondary: '#5aa8ff', accent: '#f0c66b', deep: '#050d0a', mid: '#0c1a16', onPrimary: '#04140d' };
-  if (state.nav === 'motrix') return { primary: '#7fd6ff', secondary: '#9b8cff', accent: '#ffcb85', deep: '#060b10', mid: '#0c1620', onPrimary: '#04131c' };
+  if (state.nav === 'downloads' || state.nav === 'motrix') return { primary: '#7fd6ff', secondary: '#9b8cff', accent: '#ffcb85', deep: '#060b10', mid: '#0c1620', onPrimary: '#04131c' };
   if (state.nav === 'ai') return { primary: '#c3a6ff', secondary: '#ff9dd0', accent: '#8ee8ff', deep: '#0a0812', mid: '#151024', onPrimary: '#120820' };
   if (state.nav === 'progress') return { primary: '#ffc857', secondary: '#7ed6a5', accent: '#ff8a65', deep: '#0b0905', mid: '#19140b', onPrimary: '#1a1202' };
   return DEFAULT_PALETTE;
@@ -394,8 +393,9 @@ function applyHash(h) {
     state.nav = 'topic'; state.gameId = parts[1]; state.tab = parts[2] || 'overview';
     if (state.tab === 'launchers' && state.gameId !== 'gta6') state.tab = 'overview';
   } else {
-    const sec = parts[0] === 'progress' ? 'library' : parts[0];
-    state.nav = ['library', 'discover', 'downloads', 'motrix', 'ai', 'settings'].includes(sec) ? sec : 'library';
+    let sec = parts[0] === 'progress' ? 'library' : parts[0];
+    if (sec === 'motrix') { sec = 'downloads'; try { history.replaceState(null, '', '#/downloads'); } catch {} }
+    state.nav = ['library', 'discover', 'downloads', 'ai', 'settings'].includes(sec) ? sec : 'library';
     state.gameId = null; state.topic = null;
     if (parts[0] === 'progress') { try { history.replaceState(null, '', '#/library'); } catch {} }
   }
@@ -516,7 +516,7 @@ async function render() {
   const seq = ++state.renderSeq;
   state.cardOpenToken = (state.cardOpenToken || 0) + 1;
   if (state.nav !== 'downloads') stopDlPolling();
-  if (state.nav !== 'motrix' && window.XIMotrix) { try { window.XIMotrix.onLeave(); } catch {} }
+  if (state.nav !== 'downloads' && window.XIMotrix) { try { window.XIMotrix.onLeave(); } catch {} }
   if (state.nav !== 'topic' && state.sharedTile) cleanupSharedTile();
   if (state.nav !== 'library' && state.backFly) cleanupBackFly();
   updateDock();
@@ -539,11 +539,8 @@ async function render() {
       else if (!state.discover.data && !state.discover.loading) loadDiscover();
     } else if (nav === 'downloads') {
       setAmbient(viewPalette());
-      view.innerHTML = renderDownloadsHTML(); afterDownloadsRender();
-    } else if (nav === 'motrix') {
-      setAmbient(viewPalette());
       if (window.XIMotrix) { view.innerHTML = window.XIMotrix.renderHTML(); window.XIMotrix.afterRender(); }
-      else view.innerHTML = '<div class="page"><div class="empty"><b>下载器组件未加载</b><p>请重新启动 XI MOD。</p></div></div>';
+      else { view.innerHTML = renderDownloadsHTML(); afterDownloadsRender(); }
     } else if (nav === 'ai') {
       setAmbient(viewPalette());
       view.innerHTML = renderAIHTML(); scrollAIBottom();
@@ -2222,11 +2219,11 @@ async function filesFromDataTransfer(dt) {
 function showDropOverlay(show) { const o = $('#dropOverlay'); if (o) { o.classList.toggle('show', !!show); o.setAttribute('aria-hidden', show ? 'false' : 'true'); } }
 let __dragDepth = 0;
 function initImportDnD() {
-  window.addEventListener('dragenter', ev => { if (state.nav === 'motrix') return; if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return; ev.preventDefault(); __dragDepth++; showDropOverlay(true); });
-  window.addEventListener('dragover', ev => { if (state.nav === 'motrix') return; if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return; ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; });
-  window.addEventListener('dragleave', ev => { if (state.nav === 'motrix') return; if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return; __dragDepth = Math.max(0, __dragDepth - 1); if (__dragDepth === 0) showDropOverlay(false); });
+  window.addEventListener('dragenter', ev => { if (state.nav === 'downloads') return; if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return; ev.preventDefault(); __dragDepth++; showDropOverlay(true); });
+  window.addEventListener('dragover', ev => { if (state.nav === 'downloads') return; if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return; ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; });
+  window.addEventListener('dragleave', ev => { if (state.nav === 'downloads') return; if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return; __dragDepth = Math.max(0, __dragDepth - 1); if (__dragDepth === 0) showDropOverlay(false); });
   window.addEventListener('drop', async ev => {
-    if (state.nav === 'motrix') return;
+    if (state.nav === 'downloads') return;
     if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return;
     ev.preventDefault(); ev.stopPropagation(); __dragDepth = 0; showDropOverlay(false);
     try {
@@ -2329,10 +2326,10 @@ function gpScrollBy(dy) {
   cont.scrollTop += dy;
 }
 function gpSwitchNav(dir) {
-  const order = ['library', 'discover', 'downloads', 'motrix', 'ai', 'settings'];
+  const order = ['library', 'discover', 'downloads', 'ai', 'settings'];
   const i = Math.max(0, order.indexOf(state.nav));
   const next = order[(i + dir + order.length) % order.length];
-  gpClearFocus(); navigate('#/' + next); gpToast('切换到 · ' + ({ library: '游戏库', discover: 'Mod 浏览', downloads: '下载', motrix: '下载器', ai: 'AI 助手', settings: '设置' }[next]));
+  gpClearFocus(); navigate('#/' + next); gpToast('切换到 · ' + ({ library: '游戏库', discover: 'Mod 浏览', downloads: '下载', ai: 'AI 助手', settings: '设置' }[next]));
 }
 function initGamepad() {
   state.gp.supported = !!(navigator.getGamepads);
@@ -4377,6 +4374,22 @@ function afterDownloadsRender() {
   fetchDownloads(true);
   startDlPolling();
 }
+/* 统一下载页里的「Mod 直链（导入游戏）」弹窗：复用旧下载中心表单与任务导入逻辑 */
+window.XIUnifiedDownloads = {
+  openModModal() {
+    if (document.getElementById('legacyModModal')) return;
+    const host = document.createElement('div');
+    host.id = 'legacyModModal'; host.className = 'legacy-dl-modal';
+    host.innerHTML = `<div class="legacy-dl-panel" role="dialog" aria-modal="true" aria-label="Mod 直链下载">
+      <div class="legacy-dl-head"><div><b>Mod 直链下载</b><small>可选绑定游戏，下载完成后直接点「导入到游戏」</small></div><button class="xm-icon-btn" data-xm-action="legacy-close" title="关闭">${ic('x', 16)}</button></div>
+      <div class="legacy-dl-body">${renderDownloadsHTML()}</div>
+    </div>`;
+    document.body.appendChild(host);
+    host.addEventListener('click', ev => { if (ev.target === host) host.remove(); });
+    afterDownloadsRender();
+  },
+  closeModModal() { const m = document.getElementById('legacyModModal'); if (m) m.remove(); }
+};
 async function startDownloadFromForm() {
   const url = ($('#dlUrl') || {}).value || '';
   const name = ($('#dlName') || {}).value || '';
@@ -6589,7 +6602,7 @@ $('#themeQuickBtn').addEventListener('click', () => { setThemeMode(state.theme =
 window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').addEventListener && window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if ((boot.settings && boot.settings.theme) === 'auto') applyTheme(); });
 // 初始化 Dock 上的图标
 (function initChrome() {
-  const map = { library: 'library', discover: 'discover', downloads: 'downloads', motrix: 'download', ai: 'ai', settings: 'settings' };
+  const map = { library: 'library', discover: 'discover', downloads: 'download', ai: 'ai', settings: 'settings' };
   $$('#nav .dock-item').forEach(b => { const i = $('.di', b); if (i) i.innerHTML = ic(map[b.dataset.nav], 16); b.addEventListener('click', () => navigate('#/' + b.dataset.nav)); });
   initDockIndicator();
   $('#searchIcon').innerHTML = ic('search', 15);

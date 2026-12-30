@@ -87,12 +87,13 @@
     return `<div class="page xm-page" id="xmPage">
       <div class="xm-hero">
         <div>
-          <div class="eyebrow">MOTRIX ENGINE · ARIA2</div>
-          <h1 class="page-title">下载 <em>器</em></h1>
-          <p class="page-sub">HTTP / HTTPS / FTP / SFTP / BT 种子 / 磁力链接，多线程全速下载，支持断点续传、限速与做种。</p>
+          <div class="eyebrow">DOWNLOAD CENTER · ARIA2</div>
+          <h1 class="page-title">下载 <em>中心</em></h1>
+          <p class="page-sub">Mod、文件、种子、磁力链接都在这里下载：支持 HTTP / HTTPS / FTP / SFTP、BT 种子、磁力链接，多线程、断点续传、限速与做种。</p>
         </div>
         <div class="xm-hero-actions">
           <span class="xm-engine-chip" id="xmEngineChip"><i></i><span>aria2 引擎连接中…</span></span>
+          <button class="btn ghost" data-xm-action="mod-dl">${icon('file', 15)} Mod 链接导入</button>
           <button class="btn soft" data-xm-action="prefs">${icon('info', 15)} 偏好设置</button>
           <button class="btn primary" data-xm-action="new">${icon('plus', 16)} 新建任务</button>
         </div>
@@ -109,7 +110,7 @@
           <span class="xm-support-chip">全局 / 单任务限速</span>
           <span class="xm-support-chip">BT 做种</span>
         </div>
-        <div class="xm-support-note">支持一次粘贴多行添加多个任务，默认 16 线程分片下载；不支持迅雷 thunder://、ed2k、网盘私有链接或需要登录才能访问的网页视频嗅探。</div>
+        <div class="xm-support-note">支持一次粘贴多行添加多个任务，默认 16 线程分片下载；需要绑定游戏并自动导入 Mod 时，点右上角「Mod 链接导入」。不支持迅雷 thunder://、ed2k、网盘私有链接或需要登录才能访问的网页视频嗅探。</div>
       </div>
       <div class="xm-stats" id="xmStats"></div>
       <div class="xm-toolbar">
@@ -214,7 +215,7 @@
     }).join('');
   }
   function updateDynamic(force) {
-    if (typeof state !== 'undefined' && state.nav !== 'motrix') return;
+    if (typeof state !== 'undefined' && state.nav !== 'downloads') return;
     const chip = document.getElementById('xmEngineChip');
     if (chip) {
       if (XM.error && !XM.data) { chip.classList.add('off'); chip.innerHTML = '<i></i><span>aria2 引擎未连接</span>'; }
@@ -260,7 +261,7 @@
   function startPoll() {
     stopPoll();
     XM.poll = setInterval(() => {
-      if (typeof state === 'undefined' || state.nav !== 'motrix') { stopPoll(); return; }
+      if (typeof state === 'undefined' || state.nav !== 'downloads') { stopPoll(); return; }
       if (document.hidden) return;
       fetchState(true);
     }, 1000);
@@ -593,6 +594,8 @@
       if (action === 'confirm-yes') { ev.preventDefault(); const fn = XM.confirm && XM.confirm.onConfirm; if (fn) fn(); return; }
       if (action === 'new') { ev.preventDefault(); openNewModal('', null); return; }
       if (action === 'prefs') { ev.preventDefault(); openPrefsModal(); return; }
+      if (action === 'mod-dl') { ev.preventDefault(); if (window.XIUnifiedDownloads) window.XIUnifiedDownloads.openModModal(); else toastMsg('Mod 直链面板未加载', 'warn'); return; }
+      if (action === 'legacy-close') { ev.preventDefault(); if (window.XIUnifiedDownloads) window.XIUnifiedDownloads.closeModModal(); return; }
       if (action === 'refresh') { ev.preventDefault(); fetchState(true); return; }
       if (action === 'filter') { ev.preventDefault(); XM.filter = el.dataset.filter || 'all'; updateDynamic(true); return; }
       if (action === 'detail') { ev.preventDefault(); if (el.dataset.gid) openDrawer(el.dataset.gid); return; }
@@ -679,19 +682,19 @@
     // 捕获阶段处理拖拽，避免触发 Mod 导入浮层
     const hasFiles = ev => !!(ev.dataTransfer && Array.from(ev.dataTransfer.types || []).includes('Files'));
     window.addEventListener('dragenter', ev => {
-      if (typeof state === 'undefined' || state.nav !== 'motrix') return;
+      if (typeof state === 'undefined' || state.nav !== 'downloads') return;
       if (hasFiles(ev)) { ev.preventDefault(); ev.stopPropagation(); const p = document.getElementById('xmPage'); if (p) p.classList.add('xm-dragging'); }
     }, true);
     window.addEventListener('dragover', ev => {
-      if (typeof state === 'undefined' || state.nav !== 'motrix') return;
+      if (typeof state === 'undefined' || state.nav !== 'downloads') return;
       if (hasFiles(ev)) { ev.preventDefault(); ev.stopPropagation(); ev.dataTransfer.dropEffect = 'copy'; const d = document.getElementById('xmDrop'); if (d) d.classList.add('over'); }
     }, true);
     window.addEventListener('dragleave', ev => {
-      if (typeof state === 'undefined' || state.nav !== 'motrix') return;
+      if (typeof state === 'undefined' || state.nav !== 'downloads') return;
       const d = document.getElementById('xmDrop'); if (d && !d.contains(ev.relatedTarget)) d.classList.remove('over');
     }, true);
     window.addEventListener('drop', async ev => {
-      if (typeof state === 'undefined' || state.nav !== 'motrix') return;
+      if (typeof state === 'undefined' || state.nav !== 'downloads') return;
       const d = document.getElementById('xmDrop'); if (d) d.classList.remove('over');
       const p = document.getElementById('xmPage'); if (p) p.classList.remove('xm-dragging');
       if (hasFiles(ev)) {
@@ -727,6 +730,6 @@
       setTimeout(() => updateDynamic(true), 0);
     },
     onLeave() { stopPoll(); const p = document.getElementById('xmPage'); if (p) p.classList.remove('xm-dragging'); },
-    closeAll() { closeModal(); closeDrawer(); stopPoll(); },
+    closeAll() { closeModal(); closeDrawer(); stopPoll(); if (window.XIUnifiedDownloads) window.XIUnifiedDownloads.closeModModal(); },
   };
 })();
