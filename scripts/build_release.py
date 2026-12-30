@@ -30,7 +30,7 @@ REQUIRED = [
     "runtime/webview2/Microsoft.Web.WebView2.Core.dll",
     "runtime/webview2/Microsoft.Web.WebView2.WinForms.dll",
     "runtime/webview2/WebView2Loader.dll",
-    "scripts/check.js", "scripts/build_release.py",
+    "scripts/check.js", "scripts/build_release.py", "scripts/update-apply.ps1",
     "launcher/ViceModLauncher.cs", "launcher/README.md",
 ]
 

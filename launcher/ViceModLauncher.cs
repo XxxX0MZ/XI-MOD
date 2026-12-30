@@ -16,16 +16,16 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: System.Reflection.AssemblyProduct("XI MOD")]
 [assembly: System.Reflection.AssemblyCompany("XxxX · Thanks NO cap")]
 [assembly: System.Reflection.AssemblyCopyright("© 2026 XxxX · Thanks NO cap · MIT License")]
-[assembly: System.Reflection.AssemblyVersion("2.5.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.5.1.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("2.5.1")]
+[assembly: System.Reflection.AssemblyVersion("2.5.2.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.5.2.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("2.5.2")]
 
 namespace VIMODLauncher
 {
     static class Program
     {
         static readonly string AppTitle = "XI MOD";
-        static readonly string AppVersion = "2.5.1";
+        static readonly string AppVersion = "2.5.2";
         static string BaseDir;
         static string WebViewDir;
         static string NodeExe;

@@ -5889,7 +5889,7 @@ function renderUpdateApplyingModal() {
   if (U.installing) {
     const ver = (U.staged && U.staged.version) || (D.staged && D.staged.version) || J.version || D.latestVersion || '';
     const J2 = Object.assign({}, J, { active: true, phase: 'installing', phaseLabel: '正在替换文件并重启…', percent: 100, message: U.installMsg || J.message || '正在关闭旧版本并写入新文件…' });
-    openModal(`<div class="modal-head"><div><div class="eyebrow">UPDATE · INSTALLING</div><h3 class="modal-title">正在安装更新${ver ? ' v' + esc(ver) : ''}</h3></div></div><div class="modal-body"><p class="md-desc">更新包已下载完成，正在替换文件并重启 XI MOD，请稍候…</p>${updateProgressHTML(J2)}<p class="rp-note">窗口会自动关闭并重新打开，期间请不要重复启动 XI MOD。</p></div>`, { xwide: true });
+    openModal(`<div class="modal-head"><div><div class="eyebrow">UPDATE · INSTALLING</div><h3 class="modal-title">正在安装更新${ver ? ' v' + esc(ver) : ''}</h3></div></div><div class="modal-body"><p class="md-desc">更新包已下载完成，正在替换文件并重启 XI MOD，请稍候…</p>${updateProgressHTML(J2)}<p class="rp-note">窗口会自动关闭并重新打开（不会弹出黑色命令行窗口），期间请不要重复启动 XI MOD。</p></div>`, { xwide: true });
     return;
   }
   const ver = J.version || D.latestVersion || '';
@@ -5965,6 +5965,7 @@ async function installStagedUpdateNow() {
   if (state.update.installing || state.update.applying) return;
   stopAutoInstallTimer(true);
   stopUpdateProgressPolling();
+  clearTimeout(state.update.installWatchdog);
   const staged = state.update.staged || (state.update.data && state.update.data.staged) || (state.update.job && state.update.job.result) || {};
   state.update.installing = true;
   state.update.applyError = '';
@@ -5978,6 +5979,13 @@ async function installStagedUpdateNow() {
       if (state.update.job) { state.update.job.message = state.update.installMsg; applyUpdateJobToDom(state.update.job); }
       const note = document.querySelector('[data-upd-progress] [data-upd-note]');
       if (note) { note.textContent = state.update.installMsg; note.style.display = ''; }
+      clearTimeout(state.update.installWatchdog);
+      state.update.installWatchdog = setTimeout(() => {
+        if (!state.update.installing) return;
+        state.update.installing = false;
+        state.update.applyError = '更新程序没有在 25 秒内完成重启。请点「立即更新并重启」重试；如果仍然失败，关闭 XI MOD 后重新打开，或查看 data\\logs\\update-apply.log。';
+        try { openUpdateModal(); } catch {}
+      }, 25000);
     } else {
       state.update.installing = false;
       state.update.applyError = (r && r.message) || '未能自动重启，请打开更新目录并运行 apply-update.bat';
@@ -5985,7 +5993,7 @@ async function installStagedUpdateNow() {
     }
   } catch (e) {
     state.update.installing = false;
-    state.update.applyError = '自动安装失败：' + ((e && e.message) || e);
+    state.update.applyError = '自动安装请求中断：' + ((e && e.message) || e) + '。如果窗口没有自动重启，请关闭 XI MOD 后重新打开，新文件通常已经写入。';
     try { openUpdateModal(); } catch {}
   }
 }

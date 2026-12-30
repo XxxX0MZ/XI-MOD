@@ -1,5 +1,21 @@
 # XI MOD 更新说明 / Release Notes
 
+## 2.5.2 更新：修复自动更新卡在 100% 与黑色命令行弹窗
+
+### 中文
+
+- **修复安装卡死**：自动更新改为隐藏运行的 PowerShell 更新器，不再用 cmd/批处理连续弹出黑色命令行窗口；安装时只启动一次，重复点击「立即更新并重启」不会并发启动多个安装进程。
+- **修复文件复制失败**：更新时先停止当前安装目录下的 XI MOD.exe、node.exe、aria2c.exe，再逐个文件比对 SHA-256 并带重试复制；遇到被占用文件会改名旧文件后继续，不会覆盖 `data` 数据、存档或设置。
+- **卡住有明确提示**：前端增加 25 秒安装看门狗，若更新未完成自动重启会结束“安装中”状态并显示可重试提示，不再无限停在 100%；重新启动后会清掉旧前端缓存（静态资源版本号同步更新）。
+- **保留更新日志**：替换过程和失败文件会写入 `data\logs\update-apply.log`，方便定位问题。
+
+### English
+
+- **Fixed update stuck at 100%**: automatic install now runs through a hidden PowerShell updater instead of cmd batch scripts, so no black console windows pop up; repeated clicks on “Install and restart” are guarded against spawning duplicate installers.
+- **Fixed file copy failures**: stops XI MOD.exe, node.exe and aria2c.exe under the install directory first, then copies files one by one with SHA-256 comparison and retries; locked files are renamed aside before retrying, while `data`, saves and settings are never touched.
+- **Clear failure handling**: a 25-second watchdog clears the “installing” state and shows a retry hint if the restart does not happen, instead of hanging forever at 100%; static asset cache-busting versions are updated so the new front end loads after restart.
+- **Update log kept**: replacement steps and failed files are written to `data\logs\update-apply.log` for troubleshooting.
+
 ## 2.5.1 更新：统一下载中心（合并「下载」与「下载器」）
 
 ### 中文
