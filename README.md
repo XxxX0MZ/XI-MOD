@@ -2,7 +2,7 @@
 
 **A local-first, all-in-one Mod manager for Windows — built with first-class support for GTA VI ports and community launchers, and ready for every game in your library.**
 
-[![Version](https://img.shields.io/badge/version-2.5.2-7dd3fc?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.5.3-7dd3fc?style=flat-square)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-60a5fa?style=flat-square)](#english)
 [![License](https://img.shields.io/badge/license-MIT-34d399?style=flat-square)](LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-XxxX0MZ%2FXI--MOD-181717?style=flat-square&logo=github)](https://github.com/XxxX0MZ/XI-MOD)

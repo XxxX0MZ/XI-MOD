@@ -1,5 +1,25 @@
 # XI MOD 更新说明 / Release Notes
 
+## 2.5.3 更新：全界面多语言修复（简体中文 / 韩语 / 日语 / 英语）
+
+### 中文
+
+- **正文也跟随语言切换**：修复切换语言后只有导航变化、正文仍是中文的问题；游戏库、GTA VI 专题页、Mod 管理、Mod 浏览、AI 助手、设置页、下载中心和分页提示都会翻译为当前选择的语言。
+- **已安装 Mod 名称可读化**：把下载文件名和 slug 转成可读名称并翻译，例如 `kziox-os-new-phone 1798620986 694180` → `KZIOX OS 新手机 (KZIOX OS New Phone)`、`Kerosene` → `煤油修改器 (Kerosene)`、`StashBag` → `自定义行李包 (StashBag)`；韩语、日语同样处理，并括号保留原英文名。
+- **修复翻译源不稳定**：新增微软 Edge 翻译批量通道，Google / 有道 / MyMemory 作为回退；修复英文与中文混排文本误判为纯英文、导致翻译不生效或原样返回的问题，并修正状态栏与平台名称的本地化。
+- **覆盖动态渲染与路由切换**：修复页面重渲染后观察器失效、只翻译一次的问题；新加载的卡片、弹窗、同步状态和分页信息也会继续翻译。极短中文碎片（如“或 / 共 / 第 / 条”）和分页信息增加本地化词典，避免残留。
+- **缓存升级**：前端界面译文缓存升级到 v3；旧 `data\v2\ui-translations.json` 缓存会重新生成，不删除用户设置、游戏库和 Mod 目录译文缓存。
+- **保留专有名词**：`GTA VI`、`ASI / DLL`、`VISE`、`KEROSENE`、`LARP`、`CNF` 等品牌、文件名缩写和技术术语保留原文，其余界面文字与 Mod 简介按目标语言翻译。
+
+### English
+
+- **All page content follows the selected language**: fixes language switches where only the navigation changed while the page body stayed Chinese. Game Library, GTA VI topic, Mod management, Mod browsing, AI Assistant, Settings, Download Center and pagination now all translate into the selected language.
+- **Readable installed Mod names**: download filenames and slugs are converted into readable names and translated, e.g. `kziox-os-new-phone 1798620986 694180` → `KZIOX OS New Phone` / `KZIOX OS 新手机`, `Kerosene` → local name with `(Kerosene)` kept in parentheses, `StashBag` → `Custom Bag (StashBag)`; Korean and Japanese use localized names with the original English name in parentheses.
+- **Stable translation providers**: adds a Microsoft Edge batch translation channel with Google / Youdao / MyMemory fallbacks; fixes mixed Chinese-English text being misclassified as pure English, which caused unchanged output or failed translations; localizes the status pill and provider labels.
+- **Dynamic rendering and route changes**: fixes the observer being left disconnected after a translation pass, so newly rendered cards, modals, sync progress and pagination keep getting translated. Adds local dictionaries for very short Chinese fragments (`或`, `共`, `第`, `条`) and pager text.
+- **Cache version bump**: frontend UI translation cache moves to v3; the old `data\v2\ui-translations.json` cache is regenerated without touching user settings, game library or catalog translation cache.
+- **Proper nouns preserved**: brands, file abbreviations and technical terms such as `GTA VI`, `ASI / DLL`, `VISE`, `KEROSENE`, `LARP`, `CNF` remain untranslated; all other interface text and Mod summaries follow the target language.
+
 ## 2.5.2 更新：修复自动更新卡在 100% 与黑色命令行弹窗
 
 ### 中文
